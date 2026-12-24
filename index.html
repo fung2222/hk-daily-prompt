@@ -14,6 +14,7 @@
   --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.shot,.au,.uopt,.chip,.minibtn,.upbtn{touch-action:manipulation}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
   padding-bottom:calc(78px + env(safe-area-inset-bottom))}
@@ -62,13 +63,17 @@ nav button.on{color:var(--acc2)}
 /* dialog */
 dialog:not([open]){display:none}
 dialog[open]{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);
-  max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+  max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
+/* 舊 iOS（冇 showModal）時用嘅簡單彈窗模式 */
+body.modal-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50}
+body.modal-fallback dialog[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60}
+body.modal-fallback dialog::backdrop{display:none}
 dialog *{scrollbar-width:thin;scrollbar-color:#3a352c transparent}
 dialog ::-webkit-scrollbar{width:6px}
 dialog ::-webkit-scrollbar-thumb{background:#3a352c;border-radius:3px}
 dialog ::-webkit-scrollbar-track{background:transparent}
 dialog::backdrop{background:rgba(0,0,0,.78)}
-.dscroll{overflow-y:auto;flex:1;min-height:0;padding:20px 18px 8px}
+.dscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding:20px 18px 8px}
 .dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
   border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
 
@@ -258,6 +263,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="upClose" type="button">閂</button>
 </dialog>
 
+<!-- 複製唔到時：顯示文字畀你自己複製 -->
+<dialog id="copyDlg">
+  <div class="dscroll">
+    <div class="utitle">自己複製呢段</div>
+    <p class="upr">你個瀏覽器唔畀我自動複製。下面文字已經揀好——長按 → 複製。</p>
+    <textarea id="copyText" class="upinput" rows="8" readonly></textarea>
+  </div>
+  <button class="dlgclose" id="copyClose" type="button">閂</button>
+</dialog>
+
 <!-- 揀人 -->
 <dialog id="whoDlg">
   <div class="dscroll">
@@ -276,20 +291,28 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   var ME_KEY = "musea.owner";
   var REPO = "fung2222/hk-daily-prompt";
   var $ = function (s) { return document.querySelector(s); };
-  var me = localStorage.getItem(ME_KEY) || "";
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  var me = lsGet(ME_KEY);
   var view = [], viewIdx = -1;
 
   var pendingAfterWho = null;
+  var MODAL_OK = (typeof HTMLDialogElement !== "undefined") && !!document.createElement("dialog").showModal;
+  function dlgOpen(d) { if (MODAL_OK) { if (!d.open) d.showModal(); } else { d.setAttribute("open", ""); document.body.classList.add("modal-open", "modal-fallback"); } }
+  function dlgClose(d) {
+    if (MODAL_OK) { if (d.open) d.close(); }
+    else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
+  }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg"].forEach(function (sel) {
       var d = $(sel);
-      if (d && d.open && d !== keep) d.close();
+      if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
   }
   function openDlg(sel) {
     var d = $(sel);
     closeOtherDialogs(d);
-    if (!d.open) d.showModal();
+    dlgOpen(d);
   }
   function toast(msg) {
     var t = $("#toast");
@@ -297,22 +320,45 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.className = ""; }, 1700);
   }
+  function showCopyFallback(txt) {
+    var ta = $("#copyText");
+    ta.value = txt;
+    dlgOpen($("#copyDlg"));      // 疊上去，唔會閂咗原本嗰個窗
+    setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 60);
+    toast("已揀好，長按 → 複製");
+  }
   function copyText(txt, okMsg) {
-    var done = function () { toast(okMsg || "已複製"); };
+    var ok = function () { toast(okMsg || "已複製"); };
+    var bad = function () {
+      if ($("#viewer").open) { toast("長按上面嘅提示詞自己複製"); return; }
+      showCopyFallback(txt);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
-    } else { fallbackCopy(txt); done(); }
+      navigator.clipboard.writeText(txt).then(ok, function () { if (fallbackCopy(txt)) ok(); else bad(); });
+    } else { if (fallbackCopy(txt)) ok(); else bad(); }
   }
   function fallbackCopy(t) {
     var ta = document.createElement("textarea");
-    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); } catch (e) {}
+    ta.value = t; ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
+    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 唔會放大
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, t.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
     document.body.removeChild(ta);
+    return ok;
   }
   function shareOrCopy(txt, msg) {
     if (navigator.share) {
-      navigator.share({ title: "MUSEA 畫廊", text: txt }).catch(function () { copyText(txt, msg); });
+      try {
+        navigator.share({ title: "MUSEA 畫廊", text: txt })
+          .then(function () { toast("已分享"); })
+          .catch(function (e) {
+            if (e && e.name === "AbortError") return;      // 用戶自己取消
+            copyText(txt, msg);
+          });
+      } catch (e) { copyText(txt, msg); }
     } else { copyText(txt, msg); }
   }
   function joinText() {
@@ -408,7 +454,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   function setMe(owner) {
     me = owner;
-    localStorage.setItem(ME_KEY, owner);
+    if (!lsSet(ME_KEY, owner)) toast("記唔到你身份（無痕模式）");
     $("#whoName").textContent = nameOf(owner);
     renderAll();
     paintAutoRow();
@@ -436,18 +482,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var it = view[viewIdx]; if (!it) return;
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
     $("#vauthor").textContent = nameOf(it.owner);
-    $("#vauthor").onclick = function () { $("#viewer").close(); goAuthor(it.owner); };
+    $("#vauthor").onclick = function () { dlgClose($("#viewer")); goAuthor(it.owner); };
     $("#vdate").textContent = hkDate(it.at);
     $("#vprompt").textContent = it.prompt || "（冇提示詞）";
     $("#vprev").disabled = viewIdx <= 0;
     $("#vnext").disabled = viewIdx >= view.length - 1;
   }
-  $("#vclose").onclick = function () { $("#viewer").close(); };
+  $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg"].forEach(function (sel) {
-    $(sel).addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg"].forEach(function (sel) {
+    $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
   /* ---- 上載 ---- */
@@ -475,7 +521,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "    }";
   }
   function markOpt(id) {
-    ["#upAi", "#upManual"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+    ["#upAi", "#upPick"].forEach(function (s) {
+      var el = $(s);
+      if (el) el.classList.toggle("on", s === id);
+    });
   }
   function revealBody() {
     var d = $("#upDlg .dscroll");
@@ -514,7 +563,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return new TextDecoder().decode(arr);
   }
   async function gh(method, path, body) {
-    var tk = localStorage.getItem(TOKEN_KEY) || "";
+    var tk = lsGet(TOKEN_KEY);
     var res = await fetch("https://api.github.com" + path, {
       method: method,
       headers: { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
@@ -557,7 +606,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
           }, "image/jpeg", q);
         })();
       };
-      img.onerror = function () { reject(new Error("讀唔到張相")); };
+      img.onerror = function () { reject(new Error("讀唔到張相（iPhone HEIC 相可試截圖／轉 JPEG 再上載）")); };
       img.src = URL.createObjectURL(file);
     });
   }
@@ -606,7 +655,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#upFile").click();
   }
   function showForm() {
-    var hasTok = !!localStorage.getItem(TOKEN_KEY);
+    var hasTok = !!lsGet(TOKEN_KEY);
     var h = '<img id="upPrev" class="upprev" alt="">'
       + '<div class="plabel">提示詞（必填）</div>'
       + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="題材、光線、鏡頭、色調、畫風、9:16"></textarea>';
@@ -639,7 +688,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         toast(r.mode === "main" ? "上載成功" : "已交，等主持批准");
         loadGallery();
         setTimeout(function () {
-          $("#upDlg").close(); $("#upBody").innerHTML = ""; markOpt(""); upFile_ = null;
+          dlgClose($("#upDlg")); $("#upBody").innerHTML = ""; markOpt(""); upFile_ = null;
         }, 1400);
       } catch (e) {
         msgEl.textContent = "失敗：" + ((e && e.message) || e);
@@ -655,8 +704,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
     showForm();
   };
+  $("#btnJoinAi").onclick = function () { shareOrCopy(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——貼去你嘅 AI"); };
+  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——貼去你嘅 AI"); };
+  $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——貼去你嘅 AI"); };
   $("#upAi").onclick = showAi;
-  $("#upClose").onclick = function () { $("#upDlg").close(); $("#upBody").innerHTML = ""; markOpt(""); };
+  $("#upClose").onclick = function () { dlgClose($("#upDlg")); $("#upBody").innerHTML = ""; markOpt(""); };
   $("#btnUpload").onclick = function () {
     if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
     openDlg("#upDlg");
@@ -669,7 +722,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
       b.onclick = function () {
-        $("#whoDlg").close();
+        dlgClose($("#whoDlg"));
         setMe(k);
         if (pendingAfterWho === "__pick__") { pendingAfterWho = null; openDlg("#upDlg"); showForm(); }
         else if (pendingAfterWho) { var t = pendingAfterWho; pendingAfterWho = null; openDlg(t); }
@@ -678,7 +731,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     });
     openDlg("#whoDlg");
   }
-  $("#whoClose").onclick = function () { $("#whoDlg").close(); };
+  $("#whoClose").onclick = function () { dlgClose($("#whoDlg")); };
+  $("#copyClose").onclick = function () { dlgClose($("#copyDlg")); };
   $("#btnSwitch").onclick = askWho;
   $("#who").onclick = askWho;
   $("#authorBack").onclick = function () { switchView("mine"); window.scrollTo(0, 0); };
