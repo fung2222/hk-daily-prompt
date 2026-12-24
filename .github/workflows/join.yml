@@ -28,7 +28,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
         run: |
-          gh issue comment "$N" --body "⏳ 收到申請！等主持喺呢條 issue 加 \`approved\` label 就會自動幫你加入（唔使你撳嘢）。"
+          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "⏳ 收到申請！等主持喺呢條 issue 加 \`approved\` label 就會自動幫你加入（唔使你撳嘢）。"
 
   join:
     if: |
@@ -129,8 +129,8 @@ jobs:
           多謝 @${AUTHOR}！— cc @fung2222（新成員加入）
           EOF
           fi
-          gh issue comment "$N" --body-file /tmp/msg.md
-          gh issue close "$N"
+          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body-file /tmp/msg.md
+          gh issue close "$N" -R "${GITHUB_REPOSITORY}"
 
       - name: 留言（失敗）
         if: steps.proc.outputs.exit != '0'
@@ -139,5 +139,5 @@ jobs:
           N: ${{ github.event.issue.number }}
         run: |
           REASON=$(grep '^FAIL' /tmp/out.txt | head -3 | tr '\n' ' ')
-          gh issue comment "$N" --body "❌ 加唔到：$REASON — 改返啱之後可以再開一次，或者搵主持。"
-          gh issue close "$N"
+          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "❌ 加唔到：$REASON — 改返啱之後可以再開一次，或者搵主持。"
+          gh issue close "$N" -R "${GITHUB_REPOSITORY}"
