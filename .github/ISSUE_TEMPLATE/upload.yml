@@ -1,0 +1,48 @@
+name: 上載作品
+description: 交今日（或者補做之前某一日）嘅作品
+title: "作品："
+labels: ["entry"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        填下面幾項就可以。**圖或片**可以由電腦／手機直接拖入個格（自動上載）。
+  - type: input
+    id: day
+    attributes:
+      label: 第幾日
+      description: 例如 1（睇網站「今日」頁左上角）
+      placeholder: "1"
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: 邊個
+      description: roy 或者 friend
+      placeholder: "roy"
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: 標題
+      placeholder: "霧裡的的士"
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: 故事
+      description: 50–150 字，廣東話
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: media
+    attributes:
+      label: 圖或片
+      description: 直接拖圖／片落呢個格，或者貼 URL
+      placeholder: "[貼圖或片]"
+    validations:
+      required: true

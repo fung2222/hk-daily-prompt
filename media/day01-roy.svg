@@ -1,54 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="的士怪">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="霧 — 抽象線條">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
-      <stop offset="0" stop-color="#3a1016"/>
-      <stop offset="1" stop-color="#08080a"/>
+    <linearGradient id="fog" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>
+      <stop offset=".22" stop-color="#00e5ff"/>
+      <stop offset=".62" stop-color="#9b5cff"/>
+      <stop offset=".85" stop-color="#ff2fa0"/>
+      <stop offset="1" stop-color="#ff2fa0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fog2" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#00e5ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#00e5ff"/>
+      <stop offset=".75" stop-color="#ff2fa0"/>
+      <stop offset="1" stop-color="#ff2fa0" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="vig" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#0b1420"/>
+      <stop offset="1" stop-color="#04050a"/>
     </radialGradient>
-    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#ff5f52"/>
-      <stop offset="1" stop-color="#a8120b"/>
-    </linearGradient>
-    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#2a3a44"/>
-      <stop offset="1" stop-color="#0d1418"/>
-    </linearGradient>
   </defs>
-  <rect width="1000" height="1000" fill="url(#bg)"/>
-  <g fill="#16161c">
-    <rect x="40" y="560" width="90" height="260"/><rect x="150" y="480" width="80" height="340"/>
-    <rect x="760" y="500" width="88" height="320"/><rect x="870" y="590" width="90" height="230"/>
-    <rect x="250" y="610" width="60" height="210"/><rect x="660" y="620" width="60" height="200"/>
+  <rect width="1000" height="1000" fill="url(#vig)"/>
+  <g stroke="#1d3450" stroke-width="1.5" opacity=".8">
+    <path d="M0 770 H1000"/><path d="M0 820 H1000"/><path d="M0 880 H1000"/><path d="M0 950 H1000"/>
+    <path d="M500 770 L500 1000"/><path d="M380 770 L230 1000"/><path d="M620 770 L770 1000"/>
+    <path d="M250 770 L20 1000"/><path d="M750 770 L980 1000"/>
   </g>
-  <g fill="#4a3038" opacity="0.6">
-    <rect x="60" y="600" width="14" height="16"/><rect x="90" y="640" width="14" height="16"/>
-    <rect x="172" y="520" width="14" height="16"/><rect x="200" y="580" width="14" height="16"/>
-    <rect x="782" y="540" width="14" height="16"/><rect x="812" y="600" width="14" height="16"/>
-    <rect x="892" y="630" width="14" height="16"/>
+  <g fill="none">
+    <circle cx="500" cy="430" r="252" stroke="url(#fog)" stroke-width="2.5" filter="url(#glow)"/>
+    <circle cx="500" cy="430" r="190" stroke="#00e5ff" stroke-opacity=".3" stroke-width="1"/>
+    <circle cx="500" cy="430" r="126" stroke="#ff2fa0" stroke-opacity=".3" stroke-width="1"/>
+    <path d="M500 178 L500 682" stroke="#00e5ff" stroke-opacity=".18" stroke-width="1"/>
+    <path d="M248 430 L752 430" stroke="#ff2fa0" stroke-opacity=".18" stroke-width="1"/>
   </g>
-  <g>
-    <rect x="486" y="250" width="28" height="90" rx="8" fill="#1c1c22"/>
-    <rect x="400" y="170" width="200" height="96" rx="16" fill="#102a5c"/>
-    <text x="500" y="238" font-size="62" text-anchor="middle" fill="#ffd9a0" font-family="PingFang HK, Noto Sans HK, sans-serif" font-weight="700">的士</text>
+  <g filter="url(#glow)" stroke="url(#fog)" stroke-linecap="round" fill="none">
+    <path d="M70 300 H520" stroke-width="3" opacity=".85"/>
+    <path d="M250 336 H930" stroke-width="2" opacity=".7"/>
+    <path d="M120 372 H640" stroke-width="4" opacity=".5"/>
+    <path d="M330 410 H900" stroke-width="2" opacity=".65"/>
+    <path d="M60 452 H480" stroke-width="3" opacity=".5"/>
+    <path d="M380 496 H940" stroke-width="4" opacity=".45"/>
+    <path d="M110 540 H560" stroke-width="2" opacity=".6"/>
+    <path d="M300 590 H880" stroke-width="3" opacity=".35"/>
   </g>
-  <path d="M190 640 Q200 470 300 420 L700 420 Q800 470 810 640 L810 760 Q810 800 770 800 L230 800 Q190 800 190 760 Z" fill="url(#body)"/>
-  <path d="M270 560 Q300 470 340 460 L660 460 Q700 470 730 560 L730 590 L270 590 Z" fill="url(#glass)"/>
-  <g fill="#ffd84a">
-    <ellipse cx="372" cy="522" rx="30" ry="18"/>
-    <ellipse cx="628" cy="522" rx="30" ry="18"/>
+  <g filter="url(#glow)" stroke="url(#fog2)" stroke-linecap="round" fill="none">
+    <path d="M150 660 H620" stroke-width="2" opacity=".45"/>
+    <path d="M420 706 H900" stroke-width="3" opacity=".3"/>
   </g>
-  <g fill="#1a0d0d">
-    <ellipse cx="372" cy="524" rx="10" ry="14"/>
-    <ellipse cx="628" cy="524" rx="10" ry="14"/>
-  </g>
-  <path d="M400 620 L500 632 L600 620 L596 664 L500 650 L404 664 Z" fill="#2a0705"/>
-  <g fill="#ffd84a">
-    <rect x="250" y="690" width="86" height="46" rx="10"/>
-    <rect x="664" y="690" width="86" height="46" rx="10"/>
-  </g>
-  <g fill="#141418">
-    <circle cx="300" cy="806" r="66"/><circle cx="700" cy="806" r="66"/>
-  </g>
-  <g fill="#5b5b66">
-    <circle cx="300" cy="806" r="28"/><circle cx="700" cy="806" r="28"/>
+  <g fill="#9fe9ff">
+    <circle cx="288" cy="300" r="3" opacity=".8"/>
+    <circle cx="742" cy="336" r="2.4" opacity=".7"/>
+    <circle cx="556" cy="590" r="2.6" opacity=".55"/>
   </g>
 </svg>
