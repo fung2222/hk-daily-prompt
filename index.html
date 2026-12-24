@@ -38,6 +38,10 @@ section[hidden]{display:none}
   background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
 
 /* 畫廊格：三欄、緊貼、直角、細線 */
+.bar2{display:flex;gap:10px;margin:-4px 0 12px}
+.bar2 .minibtn{flex:1;text-align:center}
+.autorow{font-size:12px;color:var(--acc2);border:1px solid var(--line);border-radius:9px;
+  padding:10px 12px;margin:0 0 14px;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
 .cell{position:relative;aspect-ratio:9/16;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
@@ -142,6 +146,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button class="upbtn" id="btnUpload" type="button">上載作品</button>
       <button class="minibtn" id="btnSwitch" type="button">換人</button>
     </div>
+    <div class="bar2">
+      <button class="minibtn" id="btnAutoOn" type="button">每日自動出一張</button>
+      <button class="minibtn" id="btnAutoOff" type="button">關閉每日自動</button>
+    </div>
+    <div class="autorow" id="autoRow" hidden></div>
     <div class="grid" id="mineGrid"></div>
     <div class="empty" id="mineEmpty" hidden></div>
   </section>
@@ -179,6 +188,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <h3>提示詞（必填）</h3>
       <p><b>每張相一定要有 <code>prompt</code></b> —— 朋友就係靠你條提示詞出同一個風格。冇提示詞唔准上載。<br>
       寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
+
+      <h3>每日自動</h3>
+      <p>每個玩家都可以叫自己個 AI <b>每日自動出一張</b>（隨機題材或者指定題材）、自動上載。<br>
+      開關寫喺 <code>data/auto.json</code>，<b>每人只可以改自己個 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
+      <code>enabled: true</code> = 開；<code>false</code> = 關。網站會喺你「我的畫廊」顯示「每日自動：開緊」。<br>
+      點開：撳「每日自動出一張」（會彈分享畀你個 AI）。點關：撳「關閉每日自動」，或者同 AI 講「關閉 MUSEA 每日自動」。</p>
 
       <h3>排序</h3>
       <p>全部同自己畫廊都按 <code>at</code>（ISO 時間，+08:00）<b>新 → 舊</b>。冇手動排序。</p>
@@ -290,6 +305,31 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "3. python3 tools/validate.py 要見 OK\n"
       + "4. 唔准改 index.html／CSS／tools／members，唔准改別人嘅作品";
   }
+  function autoOnText() {
+    var o = me || "roy";
+    return "幫我開 MUSEA 畫廊嘅「每日自動」：每日出一張 9:16 相，自動上載。\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt（先讀 AGENTS.md 同 data/auto.json）\n"
+      + "我嘅 owner：" + o + "\n"
+      + "設定：每日 __:__ ；題材：隨機（或者我指定：____）\n"
+      + "每日要做：\n"
+      + "1. 出一張 9:16（1080×1920）手機桌布，同時寫一段提示詞\n"
+      + "2. 相存 media/" + o + "-<YYYYMMDD>-01.png\n"
+      + "3. 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
+      + "4. 喺 data/auto.json 記開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
+      + "5. python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
+      + "關閉：我講「關閉 MUSEA 每日自動」就停個定時，並且將 auto.json 我個 enabled 改 false\n"
+      + "唔准改 index.html／CSS／tools／members，唔准改別人嘅作品。";
+  }
+  function autoOffText() {
+    var o = me || "roy";
+    return "幫我關閉 MUSEA 畫廊嘅「每日自動」。\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
+      + "我嘅 owner：" + o + "\n"
+      + "1. 停咗每日出圖＋上載嘅定時任務\n"
+      + "2. 喺 data/auto.json 將我（" + o + "）嘅 \"enabled\" 改做 false\n"
+      + "3. python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開 PR\n"
+      + "唔准改 index.html／CSS／tools／members，唔准改別人嘅作品。";
+  }
   function nameOf(owner) {
     var m = (G && G.members && G.members[owner]);
     return (m && m.name) || owner;
@@ -350,6 +390,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     localStorage.setItem(ME_KEY, owner);
     $("#whoName").textContent = nameOf(owner);
     renderAll();
+    paintAutoRow();
     if (!$("#v-mine").hasAttribute("hidden")) renderMine();
   }
   function renderAuthor(owner) {
@@ -437,6 +478,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     };
   }
   $("#btnJoinAi").onclick = function () { shareOrCopy(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——貼去你嘅 AI"); };
+  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——貼去你嘅 AI"); };
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——貼去你嘅 AI"); };
   $("#upAi").onclick = showAi;
   $("#upManual").onclick = showManual;
@@ -481,6 +524,22 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   });
 
   /* ---- 開站 ---- */
+  var AUTO = {};
+  function paintAutoRow() {
+    var row = $("#autoRow");
+    if (!me) { row.hidden = true; return; }
+    var a = AUTO[me];
+    if (a && a.enabled) {
+      row.hidden = false;
+      row.innerHTML = "每日自動：<b>開緊</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
+        + "<br>想關 → 撳「關閉每日自動」，或者同你嘅 AI 講「關閉 MUSEA 每日自動」。";
+    } else { row.hidden = true; row.innerHTML = ""; }
+  }
+  fetch("data/auto.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (d) { AUTO = (d && typeof d === "object") ? d : {}; paintAutoRow(); })
+    .catch(function () { AUTO = {}; });
+
   fetch("data/gallery.json", { cache: "no-store" })
     .then(function (r) { return r.json(); })
     .then(function (data) {
@@ -488,6 +547,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (me && !(G.members || {})[me]) me = "";
       $("#whoName").textContent = me ? nameOf(me) : "—";
       renderAll();
+      paintAutoRow();
     })
     .catch(function (err) {
       $("#allEmpty").hidden = false;

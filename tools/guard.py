@@ -89,7 +89,15 @@ def main():
                 if iid not in n and mine is not None and o[iid].get("owner") != mine:
                     errs.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {iid}")
 
-        # 4) media：新加／改到嘅檔一定要係自己名字
+        # 4) data/auto.json：只准改自己個 key
+        oa = show_json(base, "data/auto.json") or {}
+        na = show_json("HEAD", "data/auto.json") or {}
+        if isinstance(oa, dict) and isinstance(na, dict):
+            keys = {k for k in set(oa) | set(na) if oa.get(k) != na.get(k)}
+            if keys and (mine is None or any(k != mine for k in keys)):
+                errs.append("data/auto.json 只准改自己（你嘅 owner：%r），唔准改別人" % mine)
+
+        # 5) media：新加／改到嘅檔一定要係自己名字
         for p in changed:
             if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg")):
                 continue

@@ -154,6 +154,32 @@ def main():
         elif "T" not in at:
             errs.append(f"{tag}: at {at!r} 唔似 ISO 時間")
 
+    # data/auto.json（每日自動開關；冇呢個檔都得）
+    auto_path = os.path.join(ROOT, "data", "auto.json")
+    auto_n = 0
+    if os.path.isfile(auto_path):
+        try:
+            with open(auto_path, encoding="utf-8") as f:
+                auto = json.load(f)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"auto.json: 唔係有效 JSON（{e}）")
+            auto = {}
+        if not isinstance(auto, dict):
+            errs.append("auto.json: 要係物件，例如 {\"roy\": {\"enabled\": true}}")
+        else:
+            auto_n = len(auto)
+            for k, v in auto.items():
+                if k not in members:
+                    errs.append(f"auto.json: {k!r} 唔喺 members")
+                if not isinstance(v, dict):
+                    errs.append(f"auto.json: {k!r} 要係物件")
+                    continue
+                if not isinstance(v.get("enabled"), bool):
+                    errs.append(f"auto.json: {k!r} 嘅 enabled 要 true／false")
+                pr = v.get("prompt")
+                if pr is not None and (not isinstance(pr, str) or len(pr) > 500):
+                    errs.append(f"auto.json: {k!r} 嘅 prompt 要係字串（≤500 字）")
+
     for w in warns:
         print("WARN —", w)
     if errs:
@@ -162,8 +188,8 @@ def main():
             print("  -", e)
         return 1
 
-    print("OK — 成員 %d 個（%s）；作品 %d 件；提示詞齊全"
-          % (len(members), ", ".join(members), len(items)))
+    print("OK — 成員 %d 個（%s）；作品 %d 件；提示詞齊全；每日自動設定 %d 個"
+          % (len(members), ", ".join(members), len(items), auto_n))
     return 0
 
 

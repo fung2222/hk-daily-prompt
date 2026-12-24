@@ -34,6 +34,27 @@
    - **冇 push 權限**：fork → 改 → 開 Pull Request（PR 都要 validate ＋ guard 綠）。
    - 一次 commit = 一件作品（方便 rollback）。**唔准 force push、唔准 rebase 別人 commit。**
 
+## 每日自動（每日出一張、自動上載）
+
+玩家撳網站「每日自動出一張」會複製一段指示畀你。你收到就照做：
+
+1. **開一個每日一次嘅定時任務**（用你本身有嘅 cron／排程功能）。時間由玩家話你知。
+2. 每次跑：
+   - 出一張 **9:16**（1080×1920）相 ＋ 一段 `prompt`
+   - 題材：玩家指定嘅就照做；冇指定就**隨機**（可以喺 `data/auto.json` 嘅 `prompt` 寫提示方向）
+   - 相存 `media/<owner>-<YYYYMMDD>-01.png`（同一日多一張就 `-02`）
+   - 喺 `data/gallery.json` 嘅 `items` 尾部加一件
+3. **開關寫喺 `data/auto.json`**（每個人只可以改自己個 key）：
+   ```json
+   {
+     "roy": { "enabled": true, "prompt": "隨機：香港街景／霓虹霧夜", "at": "2026-12-25T09:00:00+08:00" }
+   }
+   ```
+   - `enabled: true` = 開；`false` = 關（關咗就唔好再出圖）
+   - 網站會讀呢個檔，喺玩家「我的畫廊」顯示「每日自動：開緊」
+4. **關閉**：玩家講「關閉 MUSEA 每日自動」→ 停定時任務 ＋ 將 `data/auto.json` 自己個 `enabled` 改 `false`，commit `disable auto <owner>`。
+5. 每日自動上載一樣要過 `validate.py`；非主持一樣要開 PR（唔可以繞過 guard）。
+
 ## 刪／改自己嘅作品
 
 - 改：改自己 item 嘅 `prompt`（或者換圖，檔案名唔變）。
