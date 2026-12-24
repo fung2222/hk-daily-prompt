@@ -7,6 +7,10 @@
     },
     "friend": {
       "name": "朋友"
+    },
+    "newbie": {
+      "name": "新朋友",
+      "github": "testplayer"
     }
   },
   "items": [
