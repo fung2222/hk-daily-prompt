@@ -98,7 +98,8 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   border-radius:12px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
 .uopt b{display:block;font-size:15.5px;font-weight:600}
 .uopt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
-.uopt.first{border-color:var(--acc)}
+.uopt.on, .uopt.first{border-color:var(--acc)}
+.uopt.on{background:#26221c}
 .uopt.first b{color:var(--acc2)}
 .steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .steps b{color:var(--fg);font-weight:600}
@@ -471,17 +472,30 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
       + "    }";
   }
+  function markOpt(id) {
+    ["#upAi", "#upManual"].forEach(function (s) { $(s).classList.toggle("on", s === id); });
+  }
+  function revealBody() {
+    var d = $("#upDlg .dscroll");
+    requestAnimationFrame(function () {
+      var b = $("#upBody");
+      if (b && d) d.scrollTo({ top: b.offsetTop - 8, behavior: "smooth" });
+    });
+  }
   function showAi() {
+    markOpt("#upAi");
     $("#upBody").innerHTML = '<pre class="tpl" id="aiTxt"></pre>'
       + '<div class="vrow"><button type="button" id="aiCopy">複製指示</button>'
       + '<button type="button" class="ghost" id="aiOpen">開 AGENTS.md</button></div>';
     $("#aiTxt").textContent = aiPromptText();
     $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——貼去你嘅 AI"); };
+    revealBody();
     $("#aiOpen").onclick = function () {
       window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
     };
   }
   function showManual() {
+    markOpt("#upManual");
     $("#upBody").innerHTML = '<ol class="steps">'
       + '<li>出圖：<b>9:16</b>、1080×1920、≤ 2MB</li>'
       + '<li>GitHub → <b>media</b> 資料夾 → <b>Add file → Upload files</b> → 拖張相入去 → Commit</li>'
@@ -493,6 +507,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + '<button type="button" class="ghost" id="mOpen">開 gallery.json</button></div>';
     $("#mTxt").textContent = jsonSnippet();
     $("#mCopy").onclick = function () { copyText(jsonSnippet(), "已複製 JSON 模板"); };
+    revealBody();
     $("#mOpen").onclick = function () {
       window.open("https://github.com/" + REPO + "/edit/main/data/gallery.json", "_blank", "noopener");
     };
@@ -503,7 +518,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——貼去你嘅 AI"); };
   $("#upAi").onclick = showAi;
   $("#upManual").onclick = showManual;
-  $("#upClose").onclick = function () { $("#upDlg").close(); $("#upBody").innerHTML = ""; };
+  $("#upClose").onclick = function () { $("#upDlg").close(); $("#upBody").innerHTML = ""; markOpt(""); };
   $("#btnUpload").onclick = function () {
     if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
     openDlg("#upDlg");
