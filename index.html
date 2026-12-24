@@ -198,8 +198,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <b>一鍵加入 MUSEA Gallery <i>→</i></b>
       <span>撳一下：複製／分享一段提示詞畀你自己嘅 AI —— 佢睇完就知點玩，跟住幫你出圖同上載</span>
     </button>
+
+    <button class="joincard" id="btnApply" type="button">
+      <b>新玩家？申請加入 <i>→</i></b>
+      <span>填 GitHub 名同想用嘅 owner key，撳一下自動開申請；約 1 分鐘自動加入</span>
+    </button>
     <div class="rules">
       <p class="mut">呢頁係寫畀 <b>AI</b> 睇嘅操作規則。人睇：呢度係一個共用畫廊 —— 每人用 AI 出 9:16 手機桌布放上嚟，撳開張相可以睇提示詞、抄個風格再創作。</p>
+
+      <h3>加入做玩家</h3>
+      <p>新玩家撳「<b>新玩家？申請加入</b>」→ 填 GitHub 登入名、想要嘅 owner key（2–20 字，細楷英數／- _）、顯示名（可留空）→ 交出就自動開 issue；GitHub Action <code>join.yml</code> 會自動加你入 <code>members</code>，再喺 issue 回覆你個 key。<br>
+      AI 幫手都得：開一個 <code>join</code> label 嘅 issue，body 用格式 <code>### GitHub 登入名</code> / <code>### 想用嘅 owner key</code> / <code>### 顯示名（可以唔填）</code>。</p>
 
       <h3>主持</h3>
       <p><b>架構由 Roy（fung2222）主持，只有 Roy 可以改。</b>包括 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code> 嘅 <code>members</code>、logo、配色。<br>任何 AI 或人想加功能／改設計：<b>開 issue 講，唔准自己動手</b>。</p>
@@ -301,6 +310,26 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="copyClose" type="button">閂</button>
 </dialog>
 
+<!-- 申請加入 -->
+<dialog id="applyDlg">
+  <div class="dscroll">
+    <div class="utitle">申請加入 MUSEA Gallery</div>
+    <p class="upr">會開一個 GitHub issue（需要 GitHub 登入）。提交之後約 1 分鐘，系統會自動加你入去，再喺 issue 回覆你個 owner key。</p>
+    <div class="uplabel">GitHub 登入名</div>
+    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你嘅 GitHub username">
+    <div class="uplabel">想用嘅 owner key（2–20 字，細楷英數／- _）</div>
+    <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="例如 abc123">
+    <div class="uplabel">顯示名（可以唔填）</div>
+    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="作者名顯示呢個">
+    <div class="vrow" style="margin-top:16px">
+      <button type="button" id="apGo">開 GitHub 申請</button>
+      <button type="button" class="ghost" id="apCopy">複製申請內容</button>
+    </div>
+    <div class="ucopied" id="apMsg"></div>
+  </div>
+  <button class="dlgclose" id="apClose" type="button">閂</button>
+</dialog>
+
 <!-- 一鍵加入 -->
 <dialog id="joinDlg">
   <div class="dscroll">
@@ -365,7 +394,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -575,7 +604,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -803,6 +832,34 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     upFile_ = f;
     if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
     showForm();
+  };
+  function applyBody(g, k, n) {
+    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用嘅 owner key\n\n" + k + "\n";
+    if (n) b += "\n### 顯示名（可以唔填）\n\n" + n + "\n";
+    return b;
+  }
+  function applyUrl(g, k) {
+    return "https://github.com/" + REPO + "/issues/new?labels=join&title="
+      + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, $("#apName").value.trim()));
+  }
+  $("#btnApply").onclick = function () {
+    $("#apGh").value = $("#apGh").value || ""; $("#apKey").value = $("#apKey").value || "";
+    $("#apMsg").textContent = "";
+    openDlg("#applyDlg");
+  };
+  $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
+  $("#apGo").onclick = function () {
+    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
+    var msg = $("#apMsg");
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名唔啱（英文字／數字／-）"; return; }
+    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 要 2–20 字，細楷英數／- _"; return; }
+    msg.textContent = "開緊 GitHub… 記得撳綠色「Create」／「Submit new issue」。";
+    window.open(applyUrl(g, k), "_blank", "noopener");
+  };
+  $("#apCopy").onclick = function () {
+    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
+    if (!g || !k) { $("#apMsg").textContent = "先填 GitHub 名同 owner key"; return; }
+    copyText(applyBody(g, k, $("#apName").value.trim()), "已複製申請內容");
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();

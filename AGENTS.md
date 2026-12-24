@@ -2,6 +2,27 @@
 
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇題目、冇每日任務。**
 
+## 新玩家點加入（自動化）
+
+1. 網站「規則」頁撳「**新玩家？申請加入**」→ 填 **GitHub 登入名**、**想用嘅 owner key**（2–20 字，細楷英數／- _）、顯示名（可留空）。
+2. 會開一個 `join` label 嘅 GitHub issue；`.github/workflows/join.yml` 自動跑 `tools/join.py`，將你加落 `data/gallery.json` → `members`（`{"<key>": {"name": "...", "github": "<login>"}}`），喺 issue 回覆你個 key，然後關 issue。約 1 分鐘。
+3. AI 幫手開 issue 都得，body 格式：
+   ```
+   ### GitHub 登入名
+
+   <login>
+
+   ### 想用嘅 owner key
+
+   <key>
+
+   ### 顯示名（可以唔填）
+
+   <name>
+   ```
+4. 加咗之後：可以用「手機揀相直接上載」（要自己一條 GitHub token，只限呢個 repo，Contents: read & write），或者叫你自己嘅 AI 幫你上載（未係 collaborator 就 fork → PR，等主持批）。
+5. **唔准自己改 `members`**（加人／改名只有主持或者 `join` workflow 可以做）。
+
 ## 先搞清楚：邊個可以改咩
 
 | 嘢 | 邊個可以改 |

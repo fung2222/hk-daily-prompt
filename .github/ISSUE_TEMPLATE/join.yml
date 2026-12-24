@@ -1,0 +1,34 @@
+name: 申請加入
+
+description: 想加入 MUSEA Gallery 玩？
+title: "申請加入："
+labels: ["join"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        填下面三項就得。撳 **Submit** 之後大約 1 分鐘會自動加你入去，之後就可以上載相。
+  - type: input
+    id: github
+    attributes:
+      label: GitHub 登入名
+      description: 你嘅 GitHub username（唔係顯示名）
+      placeholder: "example"
+    validations:
+      required: true
+  - type: input
+    id: key
+    attributes:
+      label: 想用嘅 owner key
+      description: 2–20 個字，細楷英文／數字／- _（例 roy、friend、abc123）。會記喺每張你上載嘅相
+      placeholder: "abc123"
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: 顯示名（可以唔填）
+      description: 網站上作者名顯示呢個；唔填就用你 GitHub 名
+      placeholder: "阿明"
+    validations:
+      required: false

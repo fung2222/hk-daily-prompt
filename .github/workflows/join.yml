@@ -1,0 +1,84 @@
+name: join
+
+on:
+  issues:
+    types: [opened, labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: join-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  join:
+    if: contains(github.event.issue.labels.*.name, 'join') && github.event.issue.state == 'open'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 處理申請
+        id: proc
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+        run: |
+          set +e
+          python3 tools/join.py > /tmp/out.txt 2>&1
+          code=$?
+          cat /tmp/out.txt
+          echo "---" >> /tmp/out.txt
+          echo "code=$code" >> /tmp/out.txt
+          echo "exit=$code" >> $GITHUB_OUTPUT
+          exit 0
+
+      - name: 驗證
+        if: steps.proc.outputs.exit == '0'
+        run: python3 tools/validate.py
+
+      - name: Commit → 開 PR → 自動合併
+        if: steps.proc.outputs.exit == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          LOGIN: ${{ github.event.issue.user.login }}
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gallery.json
+          if git diff --cached --quiet; then echo "冇改動，跳過"; exit 0; fi
+          BR="join/${LOGIN}-${N}"
+          git checkout -b "$BR"
+          git commit -m "join: ${LOGIN} (#${N})"
+          git push origin "$BR"
+          gh pr create --base main --head "$BR" --title "join: ${LOGIN}" \
+            --body "自動加入申請（issue #${N}）：加 ${LOGIN} 落 members。" --label join
+          gh pr merge "$BR" --auto --merge --delete-branch
+
+      - name: 留言（成功）
+        if: steps.proc.outputs.exit == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          KEY=$(grep -o 'MEMBER_KEY=.*' /tmp/out.txt | cut -d= -f2)
+          gh issue comment "$N" --body "✅ 已處理！你嘅 owner key 係 \`$KEY\`（約 1 分鐘後生效，會自動合併）。返去網站撳「上載作品」：揀相 → 填提示詞 → 上載。"
+          gh issue close "$N"
+
+      - name: 留言（失敗）
+        if: steps.proc.outputs.exit != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          REASON=$(grep '^FAIL' /tmp/out.txt | head -3 | tr '\n' ' ')
+          gh issue comment "$N" --body "❌ 加唔到：$REASON — 改返啱之後可以再開一次，或者搵主持。"
+          gh issue close "$N"
