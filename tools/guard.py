@@ -60,6 +60,11 @@ def main():
 
         old = show_json(base, "data/gallery.json")
         new = show_json("HEAD", "data/gallery.json")
+        mine = None
+        if isinstance(new, dict):
+            for k, v in (new.get("members") or {}).items():
+                if isinstance(v, dict) and str(v.get("github") or "").lower() == actor.lower():
+                    mine = k
         if isinstance(old, dict) and isinstance(new, dict):
             # 2) members 唔准改
             if (old.get("members") or {}) != (new.get("members") or {}):
@@ -70,10 +75,6 @@ def main():
                 return {str(x.get("id")): x for x in (g.get("items") or []) if isinstance(x, dict)}
 
             o, n = by_id(old), by_id(new)
-            mine = None
-            for k, v in (new.get("members") or {}).items():
-                if isinstance(v, dict) and str(v.get("github") or "").lower() == actor.lower():
-                    mine = k
             for iid, item in n.items():
                 if o.get(iid) == item:
                     continue
