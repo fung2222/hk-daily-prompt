@@ -60,8 +60,9 @@ nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-si
 nav button.on{color:var(--acc2)}
 
 /* dialog */
-dialog{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);max-height:92vh;
-  display:flex;flex-direction:column;overflow:hidden}
+dialog:not([open]){display:none}
+dialog[open]{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);
+  max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
 dialog *{scrollbar-width:thin;scrollbar-color:#3a352c transparent}
 dialog ::-webkit-scrollbar{width:6px}
 dialog ::-webkit-scrollbar-thumb{background:#3a352c;border-radius:3px}
@@ -395,7 +396,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   var EMPTY_MINE = function () {
     return me ? "<b>你嘅畫廊未有相。</b><br>撳上面「上載作品」——叫 AI 幫你出圖再上載。"
-              : "<b>先揀你係邊個。</b><br>撳右上角「我係 —」或者「換人」。<br><br>新玩？撳「畀我個 AI 玩（一撳分享）」，貼去你自己嘅 AI。";
+              : "<b>先揀你係邊個。</b><br>撳右上角「我係 —」或者「換人」。<br><br>新玩？去「規則」頁頂撳「畀我個 AI 玩（一撳分享）」，貼去你自己嘅 AI。";
   };
   function renderMine() {
     fill("#mineGrid", "#mineEmpty", sortedItems().filter(function (it) { return it.owner === me; }), EMPTY_MINE());
