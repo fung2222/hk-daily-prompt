@@ -74,6 +74,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 /* viewer */
 #viewer{width:min(96vw,460px);background:#0e0d0c;padding:0}
 #vwrap{flex:1;min-height:0;overflow-y:auto}
+#vimg:not([src]){display:none}
 #vimg{display:block;width:100%;max-height:56vh;aspect-ratio:9/16;object-fit:contain;background:#0a0908;
   border-bottom:1px solid var(--line)}
 #vmeta{padding:14px 16px 14px}
@@ -200,6 +201,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>改完一定要</h3>
       <p>跑 <code>python3 tools/validate.py</code> 見 <code>OK</code>，先 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞頭 20 字&gt;</code>），再 push 或者開 PR。<br>Actions 會再驗一次：<code>validate</code> ＋ <code>guard</code>（改到受保護檔案就自動紅）。</p>
+
+      <h3>版本</h3>
+      <p class="mut">v2 · 2026-12-25（畫廊版）。如果你部機見到舊版（「今日／全部／規則」三個字唔同、或者見到已刪除嘅舊相），強制重新載入一次：網址後面加 <code>?v=2</code>，或者清網站資料／用無痕視窗。</p>
 
       <h3>嚴禁</h3>
       <p>改別人作品、改架構／版面、加追蹤碼／廣告／外部 script、改 logo 配色、改 <code>members</code>、force push、重寫別人 commit、刪 <code>.github/</code>。<br>GitHub 表單（issue 上載）已取消：只有兩條路 —— <b>AI 幫你上載</b>，或者<b>你自己喺 GitHub 網頁手動上載</b>。</p>
