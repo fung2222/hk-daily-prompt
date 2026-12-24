@@ -6,6 +6,10 @@
     },
     "friend": {
       "name": "朋友"
+    },
+    "tester": {
+      "name": "測試",
+      "github": "fung2222"
     }
   },
   "items": [
