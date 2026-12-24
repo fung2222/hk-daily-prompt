@@ -1,0 +1,271 @@
+# HANDOVER.md — MUSEA Gallery 交接報告（畀接手嘅 AI 睇）
+
+> 最後更新：2026-12-25（由 Roy 嘅 Hermes 寫）
+> 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
+
+---
+
+## 1. 一句講清
+
+**MUSEA Gallery** ＝ 一個人人都可以加入嘅共用畫廊。每個玩家用自己嘅 AI 生成 **9:16 手機桌布**放上去，撳開張相可以睇**提示詞**（可以複製）再照住抄風格創作。純靜態網頁（GitHub Pages），冇後台、冇資料庫、冇 build step。所有資料放喺 repo 入面嘅 JSON 檔。
+
+- 網站：https://fung2222.github.io/hk-daily-prompt/
+- Repo：https://github.com/fung2222/hk-daily-prompt
+- 主持：**Roy（GitHub @fung2222）** — 唯一可以改架構嘅人
+
+---
+
+## 2. 技術棧
+
+| 項目 | 內容 |
+|---|---|
+| 前端 | 單一 `index.html`（HTML＋CSS＋原生 JS，無框架、無 build、無外部 CDN） |
+| 部署 | GitHub Pages（push 去 `main` 自動 deploy，約 1 分鐘，CDN 快取 10 分鐘） |
+| 資料 | `data/gallery.json`（作品＋成員）、`data/auto.json`（每日自動開關） |
+| 相片 | `media/`（jpg／png／webp／svg，≤ 2MB） |
+| 自動化 | GitHub Actions：`validate.yml`（驗證＋架構保護）、`join.yml`（申請加入） |
+| 保護 | 規則集（ruleset）＋ `tools/guard.py` ＋ `.github/CODEOWNERS` ＋ repo secret |
+
+---
+
+## 3. 檔案地圖
+
+```
+index.html                     成個網站（三個 tab、所有彈窗、全部 JS）
+data/gallery.json              成員名單 + 全部作品（唯一資料來源）
+data/auto.json                 每日自動開關（每人自己一個 key）
+media/                         相片（檔名 <owner>-<YYYYMMDD>-<NN>.jpg）
+media/favicon.svg, placeholder.svg   保留，唔好玩
+AGENTS.md                      規則（畀 AI 睇嘅操作指示）
+README.md                      簡介
+HANDOVER.md                    呢份
+tools/validate.py              資料驗證（ids、owner、檔案、大小、9:16、prompt 必填）
+tools/guard.py                 架構保護（非主持改到受保護檔案 / 別人作品 → FAIL）
+tools/join.py                  處理「申請加入」issue（解析 -> 改 members）
+.github/workflows/validate.yml push/PR：跑 validate.py + guard.py
+.github/workflows/join.yml     issues 事件：waiting（等批准留言）＋ join（真正加入）
+.github/ISSUE_TEMPLATE/join.yml 申請加入表單
+.github/CODEOWNERS             受保護路徑要 @fung2222 批
+```
+
+---
+
+## 4. 資料格式
+
+### `data/gallery.json`
+
+```json
+{
+  "title": "MUSEA",
+  "members": {
+    "roy":    { "name": "Roy",  "github": "fung2222" },
+    "friend": { "name": "朋友" }
+  },
+  "items": [
+    {
+      "id": "roy-20261225-01",
+      "owner": "roy",
+      "media": "media/roy-20261225-01.jpg",
+      "prompt": "題材、光線、鏡頭、色調、畫風、9:16",
+      "at": "2026-12-25T09:30:00+08:00"
+    }
+  ]
+}
+```
+
+規則：
+- `id`：`<owner>-<YYYYMMDD>-<NN>`，全球唯一，只可以用英數 `- _ .`
+- `owner`：一定要喺 `members`
+- `media`：一定要 `media/` 之下、檔案存在、係圖、**≤ 2MB**；建議 **9:16**（唔係 9:16 只會 WARN）
+- `prompt`：**必填**（朋友係靠佢抄風格）
+- `at`：ISO 時間（`+08:00`）。**所有排序都係按 `at` 新 → 舊，冇手動排序**
+- 同一個人一日可以上載好多張（`-01`、`-02`、`-03`…），**冇次數上限**
+
+### `data/auto.json`
+
+```json
+{ "roy": { "enabled": true, "prompt": "隨機：香港街景／霓虹霧夜", "at": "2026-12-25T09:00:00+08:00" } }
+```
+
+`enabled: true/false` = 每日自動開關；網站會喺「我的畫廊」顯示「每日自動：開緊」。
+
+---
+
+## 5. 前端 `index.html` 結構
+
+### HTML 段落
+- `header`：logo ＋「我的檔案」掣（`#btnProfile`）
+- `main` 入面四個 section：
+  - `#v-mine` 我的畫廊（上載作品 / 每日自動出圖 / 關閉每日自動 / 自己嘅 3 欄格）
+  - `#v-all` 全部（成員名單 `#membersLine` ＋全部作品 3 欄格）
+  - `#v-rules` 規則（頂：兩張大卡「一鍵加入」「申請加入」＋規則文字）
+  - （冇另一頁：作者畫廊係**彈窗**）
+- `nav` 底部三個掣：`我的畫廊 / 全部 / 規則`
+- 彈窗（`<dialog>`）：
+  - `#viewer` 放大睇（大圖、作者、日期、提示詞、複製、上一張／下一張）
+  - `#upDlg` 上載作品（叫 AI 上載／手機揀相直接上載／分享畀我個 AI）
+  - `#authorDlg` 作者畫廊（3 欄、向下無限、撳相放大）
+  - `#profDlg` 我的檔案、`#whoDlg` 揀你係邊個、`#joinDlg` 一鍵加入、`#applyDlg` 申請加入、`#copyDlg` 複製唔到時嘅文字窗
+- `#toast` 提示條
+
+### CSS 重點
+- 深色金調：`--bg:#171513 --fg:#f4f3f1 --mut:#9a9079 --line:#3a352c --card:#211e1a --acc:#baa16f --acc2:#e8c571`
+- **`dialog:not([open]){display:none}` 一定要有**（因為 `dialog[open]` 用 `display:flex`；冇呢句三個舊式彈窗會永遠顯示）— 呢個係踩過嘅大坑
+- `body.modal-open / modal-fallback`：舊 iOS 冇 `showModal` 時嘅備用彈窗
+- 畫廊格：`.grid{grid-template-columns:repeat(3,1fr);gap:2px}`、`.cell{aspect-ratio:9/16}`、`.au{pointer-events:none}`（作者名唔可撳，撳相任何位置都係開相）
+
+### JS 主要函數（全部喺一個 IIFE 入面）
+| 函數 | 做咩 |
+|---|---|
+| `loadGallery()` | `fetch("data/gallery.json?t="+Date.now())`（加 timestamp 破 CDN 快取）→ `G` → `renderAll()` |
+| `paintMembers()` | 全部頁頂顯示「而家玩緊：A、B」 |
+| `sortedItems()` | 按 `at` 新 → 舊 |
+| `cellEl(item, list)` | 產生一張格（相掣＋作者標籤） |
+| `fill(gridId, emptyId, items, emptyHtml)` | 填 3 欄格 or 顯示空狀態 |
+| `renderAll()` / `renderMine()` | 重畫全部／自己 |
+| `openViewer(item, list)` / `paintViewer()` | 放大睇（**`dlgOpen`，唔會閂下面嘅窗**） |
+| `goAuthor(owner)` | 自己 → 轉去我的畫廊；其他人 → `#authorDlg` 彈窗 |
+| `renderAuthor(owner)` / `authorAppend()` | 作者畫廊，每次 30 張，捲到底再加 |
+| `openDlg(sel)` / `dlgClose(el)` / `closeOtherDialogs(keep)` | 彈窗開關（保證同一時間一個；`#copyDlg` 例外可以疊） |
+| `askWho()` / `setMe(owner)` | 揀身份（`localStorage: musea.owner`） |
+| `paintProfile()` | 我的檔案彈窗內容 |
+| `shareOrCopy(txt,msg)` | `navigator.share` → 失敗／冇 → `copyText` |
+| `copyText(txt,msg)` / `fallbackCopy()` / `showCopyFallback()` | 複製；失敗就開 `#copyDlg` 顯示文字畀你自己揀 |
+| `aiPromptText()` / `joinText()` / `autoOnText()` / `autoOffText()` | 四段可以複製畀 AI 嘅指示 |
+| `showPick()` / `showForm()` / `compressImage()` / `doUpload()` | 手機揀相上載：裁 9:16 → 1080×1920 JPEG →≤2MB → GitHub Contents API 寫入 |
+| `applyBody()/applyUrl()` | 申請加入：砌 GitHub issue URL（label=join） |
+| `gh()/ghFile()/ghPut()` | GitHub REST 呼叫（用 `localStorage: musea.token`） |
+
+### localStorage
+- `musea.owner`：你係邊個（owner key）
+- `musea.token`：你嘅 GitHub 鑰匙（手機直接上載用）
+
+---
+
+## 6. 三條主要流程
+
+### A. 手機揀相直接上載（要用戶自己一條 GitHub token）
+1. 「我的畫廊」→「上載作品」→「手機揀相直接上載」
+2. 揀相 → `compressImage()` 自動裁 9:16、1080×1920、JPEG、≤2MB
+3. 填提示詞（必填）＋（第一次）填 token（classic `repo` scope，或 fine-grained：呢個 repo、Contents R/W）
+4. `doUpload()`：讀 `gallery.json` → 計新 `id` → `PUT media/<id>.jpg` → `PUT data/gallery.json`
+   - 如果推唔到 main（例如未係協作者）→ 自動改為開 branch + PR
+5. 成功即刻 push 入本地 `G.items` 並重畫（唔使等 Pages 更新）
+
+### B. 叫 AI 上載（唔使 token）
+上載窗「叫 AI 幫我上載」→ 複製 `aiPromptText()` → 貼去任何 AI → 佢跟 `AGENTS.md` 做（寫 item → validate → commit → push／PR）
+
+### C. 申請加入（自動化）
+1. 規則頁「新玩家？申請加入」→ 填 GitHub 登入名 / owner key / 顯示名 → 開 GitHub issue（`labels=join`，body 用 `### <標題>` 分段）
+2. issue 開咗但未有 `approved` label → workflow `waiting` job 留言「等主持批准」
+3. 主持喺 issue 加 **`approved`** label → `join` job：
+   - `tools/join.py` 解析 body → 檢查登入名 == issue 作者 → 加 `members`（或改名）
+   - `validate.py` → 開 branch → commit → PR → `gh pr merge --auto` → 自動合併
+   - `JOIN_ADMIN_TOKEN` secret → 自動 invite 做 collaborator（只限新成員）
+   - 留言「✅ 已加入 + owner key + 下一步」→ 關 issue
+4. 新成員之後就可以用 A 或者 B
+
+---
+
+## 7. 保護（架構唔會亂）
+
+1. **ruleset（id 30440220）**：main 要經 PR（0 個批准亦可合併）、禁 force push、禁刪 branch。`RepositoryRole 5（admin）` 可以繞過 → Roy 照舊直推；bot（Actions）都要開 PR。
+   - ⚠ 冇咗「必須通過 status check」：因為 Actions 用 `GITHUB_TOKEN` 開嘅 PR 唔會自動跑 workflow（會變成要人手批准）。所以檢查照跑、紅就係紅，但唔阻止合併。
+2. **`tools/guard.py`**（validate.yml 入面跑）：非主持（`fung2222` 或 `github-actions[bot]`）改到 `index.html`／`tools/`／`.github/`／`AGENTS.md`／`README.md`、改 `members`、改／刪別人 item、`media` 檔名唔係自己名、改別人 `data/auto.json` → **FAIL**
+3. **`.github/CODEOWNERS`**：受保護路徑自動要求 Roy review
+4. **repo secret `JOIN_ADMIN_TOKEN`**：join workflow 邀請 collaborator 用（Roy 嘅 classic token）。唔想用可以刪，join 就會跳過邀請
+5. **workflow 權限設定**：`Settings → Actions → General` 已開「Allow GitHub Actions to create and approve pull requests」＆ `allow_auto_merge`
+
+---
+
+## 8. 常見改動指引
+
+| 想做 | 改邊 |
+|---|---|
+| 加成員（唔經 issue） | 主持改 `data/gallery.json` → `members`（要帶 `github`） |
+| 改規則文案 | `index.html` 的 `#v-rules` ＋ `AGENTS.md` |
+| 改版面色／字 | `index.html` 開頭 `:root` 變數 |
+| 加新欄位（例如 title） | `tools/validate.py` 加檢查 ＋ `index.html` 顯示 ＋ `AGENTS.md` 講明 |
+| 改比例（例如 4:5） | `index.html`：CSS `aspect-ratio`、`compressImage()` 入面 `T`、canvas 尺寸；`tools/validate.py` 的 `TARGET` |
+| 加「今日推薦」之類 | 只能改 `index.html` JS（主持先可以）＋ 記得 `AGENTS.md` 更新 |
+| 支援其他 host（唔止 Roy） | 要改 `REPO` 常數、`--url`、ruleset 設定；建議唔好，除非開 fork |
+
+改完一定要：
+```bash
+python3 tools/validate.py     # 要見到 OK
+python3 tools/guard.py        # 要見到 guard OK
+python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844）
+```
+測試完 push；Pages 1 分鐘後更新（前端 fetch 已加 `?t=` 破快取，但 HTML 本身有 10 分鐘 CDN 快取 → 睇新版要加 `?v=xxx`）。
+
+---
+
+## 9. 測試 checklist（改完行一次）
+
+- [ ] 三個 tab 撳得、內容正確
+- [ ] 「我的檔案」彈窗、揀人、換人
+- [ ] 全部 → 撳相開 viewer（提示詞有、複製有 toast／fallback 窗、上／下一張、關窗）
+- [ ] 撳作者名 → 別人的畫廊彈窗（3 欄、無限滾）；自己 → 轉我的畫廊
+- [ ] 上載窗三條路（叫 AI／手機揀相／分享）
+- [ ] 每日自動出圖／關閉（會開 copy fallback 窗，因為 headless 冇 clipboard）
+- [ ] 規則頁兩張卡（一鍵加入／申請加入）
+- [ ] 冇 JS error（headless 檢查 `window.__errs`）；可見圖 0 張爛圖；`scrollHeight == innerHeight`
+- [ ] iOS 模擬（UA 改 iPhone）：`navigator.share` 路徑、dialog fallback（`delete HTMLDialogElement.prototype.showModal`）
+- [ ] `validate.py` / `guard.py` OK
+
+---
+
+## 10. 已知限制同踩過嘅坑
+
+1. **`dialog{display:flex}` 會令關閉咗嘅 dialog 顯示出嚟** → 一定要寫 `dialog:not([open]){display:none}`（踩過，成個版面爛）
+2. **GitHub Pages CDN 10 分鐘快取** → 前端 fetch 一定加 `?t=Date.now()`；睇新 HTML 用 `?v=xxx`
+3. **Actions 用 GITHUB_TOKEN 開嘅 PR 唔會跑 workflow**（等於要人手批准） → 所以冇 required status check
+4. **`gh` 命令唔喺 git repo 入面會報 `not a git repository`** → 要加 `-R "${GITHUB_REPOSITORY}"`
+5. **workflow `permissions`**：`contents: write`、`issues: write`、`pull-requests: write` 都要齊，否則開 PR 被拒
+6. **ruleset 唔支持 GitHub Actions app 做 bypass**（個人 repo）→ 唯有用 admin role bypass；bot 要開 PR
+7. **iPhone**：無痕模式 `localStorage.setItem` 會 throw（已 try/catch 並提示）；舊 iOS 冇 `showModal`（已 fallback）；HEIC 相可能讀唔到（已提示）；輸入框 <16px 會自動放大（已用 16px）
+8. **複製**：headless／部分環境 copy 失敗 → 已 fallback 開文字窗顯示文字
+9. **作者名唔可以喺格仔撳**（會誤觸）→ 只可以放大之後撳
+10. **token 存 localStorage**：朋友自己手機、只限呢個 repo 嘅 fine-grained token 最安全
+11. **每人每日無限張**，但 `gallery.json` 會一路變大（1000 張左右要考慮分頁）
+12. **media 檔名一定要 `<owner>-…`**，否則 guard FAIL
+
+---
+
+## 11. 唔准／要問主持
+
+- 唔准改 `index.html`、CSS、`tools/`、`.github/`、`AGENTS.md`、`members`（除非你係 Roy，或者 Roy 批准咗嘅 PR）
+- 唔准改／刪別人作品
+- 唔准加追蹤碼、廣告、外部 script／CDN
+- 要加功能：開 issue 講，唔好自己落手
+
+---
+
+## 12. 重要歷史（commit 主題）
+
+| Commit | 內容 |
+|---|---|
+| 900c9a1 | 由「怪獸卡」改成「香港每日題目」 |
+| d4f9d16 | 改版：共用畫廊（我的畫廊／全部／規則）、9:16 三欄、viewer、作者畫廊、guard＋CODEOWNERS |
+| 4194e41 | 手機揀相直接上載（GitHub Contents API）＋清走測試上載 |
+| 84e5955 | 修彈窗重疊（同一時間一個 dialog）＋規則：不限次數 |
+| 87fb513 | 上載表單 UI（預覽細、16px 輸入、成功面板、即刻顯示） |
+| 3f2f1dc | 修 4 個掣冇綁定 ＋ iPhone 相容 |
+| 7ad9f25 | 取消「換人」→「我的檔案」；作者畫廊改彈窗 |
+| de762c0 | 格仔作者名唔可撳 |
+| eb85698 | 規則頁「一鍵加入」大卡片 |
+| 1824cce | 申請加入自動化（join.py / join.yml / ruleset） |
+| 4bbfc84 | join 之後自動邀請 collaborator（JOIN_ADMIN_TOKEN） |
+| 0c3dbb0 | approved label 關卡、改名機制、下一步留言、成員名單 |
+| 1285e38 | gh -R 修正 |
+
+---
+
+## 13. 可以再做嘅嘢（未做）
+
+- 畫廊搜尋／按作者篩選
+- 提示詞「一鍵生成同款」（開 AI 對答）
+- 成員名單做個人主頁（頭像、作品數）
+- 圖片分頁／縮圖（人多之後）
+- 用 Image CDN 或者 WebP 壓細
+- 「已批准但唔想畀 collaborator」嘅選項

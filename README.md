@@ -25,6 +25,8 @@
 
 技術細節畀 AI：`AGENTS.md`。
 
+**接手改呢個 project：睇 [`HANDOVER.md`](HANDOVER.md)**（檔案地圖、資料格式、JS 函數、保護設定、測試 checklist、踩過嘅坑）。
+
 ## 架構由主持（Roy / fung2222）主持
 
 `index.html`、CSS、`tools/`、`.github/`、`members` 只有主持可以改。
