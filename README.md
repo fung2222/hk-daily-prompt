@@ -8,6 +8,10 @@
 - 圖／片：`media/`
 - 檢查：`python3 tools/validate.py`
 
+## 規則同方法（雙方共用）
+
+睇 [`PLAYERS.md`](PLAYERS.md)：規則、三條交法（GitHub 表單／你嘅 AI／直接改檔）、改删作品、加 collaborator。
+
 ## 玩法
 
 - 每日（香港時間）自動有一個題目：`day = (今日 − start) + 1`，題目 = `prompts[(day−1) % 100]`。

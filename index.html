@@ -111,12 +111,11 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
   <section id="v-rules" hidden>
     <div class="h2">規則</div>
     <div class="rules">
-      <p>每日一個<b>提示字詞</b>。你同朋友各自根據提示，改寫、加長、或者自己作一個故事，出一件作品：<b>圖或片＋故事文字</b>。</p>
-      <p><b>冇分數、冇排行榜</b>。只有每日任務。</p>
-      <p>過咗嘅日子<b>可以返轉頭做</b>（隨時補交）。</p>
-      <p class="mut">題目由 100 個題庫自動輪住出（按日期計）。</p>
-      <p>交作品：撳「<b>上載作品</b>」→ 用 GitHub 表單，或者畀你嘅 AI 跟 <code>AGENTS.md</code> 做。</p>
-      <p class="mut">直接改檔：<code>data/entries.json</code> ＋ <code>media/</code>，跑 <code>python3 tools/validate.py</code>，push。</p>
+      <p>每日一個<b>提示字詞</b>。雙方各自根據提示，改寫、加長、或者自己作一個故事，出一件作品：<b>圖或片＋故事文字</b>。</p>
+      <p><b>雙方同一套規則</b>：每人<b>每日一件</b>（標題 ≤ 40 字、故事 ≤ 1000 字、圖 1024×1024 ≤ 1.5MB 或片 ≤ 10 秒 ≤ 15MB）；<b>冇分數、冇排行榜</b>；過咗嘅日子<b>可以返轉頭補做</b>；<b>唔准改別人嘅作品</b>。</p>
+      <p class="mut">題目由 100 個題庫自動輪住出（按日期計，雙方同一題）。所有改動要過 <code>tools/validate.py</code>。</p>
+      <p><b>三條交法</b>：① 撳「<b>上載作品</b>」→ GitHub 表單（拖圖即可，唔使識 code）② 畀你嘅 AI 跟 <code>AGENTS.md</code> 做（上載 sheet 有指示可以複製）③ 協作者直接改 <code>data/entries.json</code> ＋ <code>media/</code>，跑 <code>python3 tools/validate.py</code>，push。</p>
+      <p class="mut">詳細規則同方法（雙方共用）：<a href="https://github.com/fung2222/hk-daily-prompt/blob/main/PLAYERS.md">PLAYERS.md</a></p>
     </div>
   </section>
 </main>
