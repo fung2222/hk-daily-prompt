@@ -148,7 +148,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button class="minibtn" id="btnSwitch" type="button">換人</button>
     </div>
     <div class="bar2">
-      <button class="minibtn" id="btnAutoOn" type="button">每日自動出一張</button>
+      <button class="minibtn" id="btnAutoOn" type="button">每日自動出圖</button>
       <button class="minibtn" id="btnAutoOff" type="button">關閉每日自動</button>
     </div>
     <div class="autorow" id="autoRow" hidden></div>
@@ -184,14 +184,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>上載規格</h3>
       <p><b>9:16 直幅</b>（建議 1080×1920）、<code>png / jpg / webp</code>、≤ 2MB。題材隨意，想上載就上載。<br>
-      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 同檔名一樣（唔要 ext）。</p>
+      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 同檔名一樣（唔要 ext）。<br>
+      <b>冇次數上限</b>：每日想上載幾多都得，<b>可以一次過大量上載</b>（10 張、20 張都 OK）。每張一個 item，<code>id</code> 唔好撞、<code>-NN</code> 順序排（-01、-02、-03…）。</p>
 
       <h3>提示詞（必填）</h3>
       <p><b>每張相一定要有 <code>prompt</code></b> —— 朋友就係靠你條提示詞出同一個風格。冇提示詞唔准上載。<br>
       寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
 
       <h3>每日自動</h3>
-      <p>每個玩家都可以叫自己個 AI <b>每日自動出一張</b>（隨機題材或者指定題材）、自動上載。<br>
+      <p>每個玩家都可以叫自己個 AI <b>每日自動出圖</b>（隨機題材或者指定題材）、自動上載 —— <b>每日一張或者每日多次、一次多張都得，冇上限</b>。<br>
       開關寫喺 <code>data/auto.json</code>，<b>每人只可以改自己個 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
       <code>enabled: true</code> = 開；<code>false</code> = 關。網站會喺你「我的畫廊」顯示「每日自動：開緊」。<br>
       點開：撳「每日自動出一張」（會彈分享畀你個 AI）。點關：撳「關閉每日自動」，或者同 AI 講「關閉 MUSEA 每日自動」。</p>
@@ -275,6 +276,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   var me = localStorage.getItem(ME_KEY) || "";
   var view = [], viewIdx = -1;
 
+  var pendingAfterWho = null;
+  function closeOtherDialogs(keep) {
+    ["#viewer", "#upDlg", "#whoDlg"].forEach(function (sel) {
+      var d = $(sel);
+      if (d && d.open && d !== keep) d.close();
+    });
+  }
+  function openDlg(sel) {
+    var d = $(sel);
+    closeOtherDialogs(d);
+    if (!d.open) d.showModal();
+  }
   function toast(msg) {
     var t = $("#toast");
     t.textContent = msg; t.className = "on";
@@ -311,16 +324,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   function autoOnText() {
     var o = me || "roy";
-    return "幫我開 MUSEA 畫廊嘅「每日自動」：每日出一張 9:16 相，自動上載。\n"
+    return "幫我開 MUSEA 畫廊嘅「每日自動」：每日自動出 9:16 相再上載（不限張數，每日一張或者多張都可以）。\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt（先讀 AGENTS.md 同 data/auto.json）\n"
       + "我嘅 owner：" + o + "\n"
-      + "設定：每日 __:__ ；題材：隨機（或者我指定：____）\n"
+      + "設定：每日 __:__ ；數量：每日 __ 張（唔填就 1 張）；題材：隨機（或者我指定：____）\n"
       + "每日要做：\n"
       + "1. 出一張 9:16（1080×1920）手機桌布，同時寫一段提示詞\n"
       + "2. 相存 media/" + o + "-<YYYYMMDD>-01.png\n"
       + "3. 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
       + "4. 喺 data/auto.json 記開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
-      + "5. python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
+      + "5. 每日可以出多張（-01、-02、-03…），冇上限\n"
+      + "6. python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
       + "關閉：我講「關閉 MUSEA 每日自動」就停個定時，並且將 auto.json 我個 enabled 改 false\n"
       + "唔准改 index.html／CSS／tools／members，唔准改別人嘅作品。";
   }
@@ -413,7 +427,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function openViewer(item, list) {
     view = list; viewIdx = list.indexOf(item);
     paintViewer();
-    $("#viewer").showModal();
+    openDlg("#viewer");
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
@@ -429,7 +443,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  $("#viewer").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  ["#viewer", "#upDlg", "#whoDlg"].forEach(function (sel) {
+    $(sel).addEventListener("click", function (e) { if (e.target === this) this.close(); });
+  });
 
   /* ---- 上載 ---- */
   function aiPromptText() {
@@ -489,8 +505,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#upManual").onclick = showManual;
   $("#upClose").onclick = function () { $("#upDlg").close(); $("#upBody").innerHTML = ""; };
   $("#btnUpload").onclick = function () {
-    if (!me) { askWho(); return; }
-    $("#upDlg").showModal();
+    if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
+    openDlg("#upDlg");
   };
 
   /* ---- 揀人 ---- */
@@ -499,10 +515,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     Object.keys((G && G.members) || {}).forEach(function (k) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
-      b.onclick = function () { $("#whoDlg").close(); setMe(k); };
+      b.onclick = function () {
+        $("#whoDlg").close();
+        setMe(k);
+        if (pendingAfterWho) { var t = pendingAfterWho; pendingAfterWho = null; openDlg(t); }
+      };
       wrap.appendChild(b);
     });
-    $("#whoDlg").showModal();
+    openDlg("#whoDlg");
   }
   $("#whoClose").onclick = function () { $("#whoDlg").close(); };
   $("#btnSwitch").onclick = askWho;
