@@ -13,6 +13,13 @@
       "title": "霧裡的叮叮",
       "story": "叮叮慢咗一半，車長話乜都睇唔到。車尾個細路指住霧入面話有兩點黃光，愈行愈近。下一站，語音報站講咗一個冇人聽過嘅站名。",
       "media": "media/day01-friend.svg"
+    },
+    {
+      "day": 2,
+      "owner": "roy",
+      "title": "測試作品",
+      "story": "呢件係測試 issue 自動入站嘅作品，測試完會刪走。",
+      "media": "media/day02-roy.svg"
     }
   ]
 }

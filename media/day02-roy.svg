@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="未有作品">
+  <defs>
+    <linearGradient id="p1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2a45"/>
+      <stop offset="1" stop-color="#0a0b14"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#p1)"/>
+  <g stroke="#4b4870" stroke-width="1.2" opacity=".55">
+    <path d="M0 1000 L1000 0"/><path d="M0 880 L880 0"/><path d="M120 1000 L1000 120"/>
+    <path d="M0 760 L760 0"/><path d="M240 1000 L1000 240"/>
+    <path d="M0 640 L640 0"/><path d="M360 1000 L1000 360"/>
+  </g>
+  <rect x="350" y="350" width="300" height="300" fill="none" stroke="#6b67a0" stroke-width="1.5"/>
+  <path d="M350 350 L650 650 M650 350 L350 650" stroke="#6b67a0" stroke-width="1" opacity=".5"/>
+</svg>
