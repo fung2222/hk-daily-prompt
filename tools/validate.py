@@ -1,105 +1,169 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""香港每日題目 — data/*.json 驗證器。
+"""MUSEA 畫廊 — data/gallery.json 驗證器。
 
 用法：python3 tools/validate.py
-	exit 0 = 全部通過；exit 1 = 有錯（會列印原因）。
+	exit 0 = 通過；exit 1 = 有錯（會列印原因）。
 
 規則：
-	- data/game.json: title、start（YYYY-MM-DD）、owners（至少 1 個）
-	- data/prompts.json: prompts 係非空字串陣列（題庫，建議 100 個）
-	- data/entries.json: entries —
-		* day 整數 ≥ 1
-		* owner 要喺 owners 裡面
-		* title 必填（≤ 40 字）、story 必填（≤ 1000 字）
-		* media 要喺 media/ 之下、個檔存在、ext 係圖或片
-		* 同一 day 同一個 owner 只可以有一件作品
+	- data/gallery.json: members（非空）、items（陣列）
+	- 每個 member 要有 name
+	- 每個 item：
+		* id：非空、唯一、[a-z0-9-_.]
+		* owner：一定要喺 members 裡面
+		* media：喺 media/ 之下、個檔存在、係圖、≤ 2MB
+		* prompt：必填、非空（≤ 2000 字）——朋友靠佢抄風格
+		* at：ISO 時間（例 2026-12-25T09:30:00+08:00）
+		* 建議 9:16 直幅（唔係 9:16 只會 WARN，唔算錯）
 """
 import json
 import os
 import re
+import struct
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MEDIA_EXT = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg", ".mp4", ".webm", ".mov"}
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
+MAX_BYTES = 2 * 1024 * 1024
+ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+TARGET = 9 / 16
 
 
-def load(name):
-    with open(os.path.join(ROOT, "data", name), encoding="utf-8") as f:
-        return json.load(f)
+def dims_of(path):
+    """讀 PNG / JPEG / WebP / SVG 邊長（讀唔到就 return None）。"""
+    ext = os.path.splitext(path)[1].lower()
+    try:
+        if ext == ".svg":
+            head = open(path, encoding="utf-8", errors="ignore").read(2000)
+            m = re.search(r'viewBox="\s*[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)', head)
+            if m:
+                return float(m.group(1)), float(m.group(2))
+            w = re.search(r'width="([\d.]+)', head)
+            h = re.search(r'height="([\d.]+)', head)
+            if w and h:
+                return float(w.group(1)), float(h.group(1))
+            return None
+        with open(path, "rb") as f:
+            head = f.read(4096)
+        if ext == ".png" and head[:8] == b"\x89PNG\r\n\x1a\n":
+            w, h = struct.unpack(">II", head[16:24])
+            return w, h
+        if ext in (".jpg", ".jpeg"):
+            f = open(path, "rb")
+            f.seek(2)
+            while True:
+                b = f.read(1)
+                if not b:
+                    return None
+                if b != b"\xff":
+                    continue
+                marker = f.read(1)
+                if marker in (b"\xc0", b"\xc1", b"\xc2", b"\xc3", b"\xc5", b"\xc6", b"\xc7",
+                              b"\xc9", b"\xca", b"\xcb", b"\xcd", b"\xce", b"\xcf"):
+                    f.read(3)
+                    h, w = struct.unpack(">HH", f.read(4))
+                    f.close()
+                    return w, h
+                if marker in (b"\xd8", b"\xd9"):
+                    continue
+                seg = f.read(2)
+                if len(seg) < 2:
+                    return None
+                f.seek(struct.unpack(">H", seg)[0] - 2, 1)
+        if ext == ".webp" and head[:4] == b"RIFF":
+            if head[12:16] == b"VP8X":
+                w = 1 + int.from_bytes(head[24:27], "little")
+                h = 1 + int.from_bytes(head[27:30], "little")
+                return w, h
+            return None
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def main():
-    errs = []
+    errs, warns = [], []
+    path = os.path.join(ROOT, "data", "gallery.json")
     try:
-        game = load("game.json")
-        prompts = load("prompts.json")
-        entries = load("entries.json")
+        with open(path, encoding="utf-8") as f:
+            gal = json.load(f)
     except Exception as e:  # noqa: BLE001
-        print(f"FAIL 讀唔到 data/*.json: {e}")
+        print(f"FAIL 讀唔到 data/gallery.json: {e}")
         return 1
 
-    owners = game.get("owners") or {}
-    if not owners:
-        errs.append("game.json: owners 係空")
-    if not DATE_RE.match(str(game.get("start") or "")):
-        errs.append("game.json: start 要係 YYYY-MM-DD")
-    if not str(game.get("title") or "").strip():
-        errs.append("game.json: 冇 title")
+    members = gal.get("members")
+    if not isinstance(members, dict) or not members:
+        errs.append("gallery.json: members 係空或唔係物件")
+        members = {}
+    for k, v in members.items():
+        if not isinstance(v, dict) or not str(v.get("name") or "").strip():
+            errs.append(f"gallery.json: member {k!r} 要有 name")
 
-    ps = prompts.get("prompts")
-    if not isinstance(ps, list) or not ps:
-        errs.append("prompts.json: prompts 要係非空陣列")
-        ps = []
-    if len(ps) != len(set(ps)):
-        errs.append("prompts.json: 有重複題目")
-    for i, p in enumerate(ps):
-        if not isinstance(p, str) or not p.strip():
-            errs.append(f"prompts.json: 第 {i+1} 個唔係非空字串")
+    items = gal.get("items")
+    if not isinstance(items, list):
+        errs.append("gallery.json: items 要係陣列")
+        items = []
 
-    es = entries.get("entries")
-    if not isinstance(es, list):
-        errs.append("entries.json: entries 要係陣列")
-        es = []
+    seen_ids = set()
+    for i, it in enumerate(items):
+        tag = f"item#{i+1}"
+        if not isinstance(it, dict):
+            errs.append(f"{tag}: 唔係物件")
+            continue
+        iid = str(it.get("id") or "")
+        if not iid.strip():
+            errs.append(f"{tag}: 冇 id")
+        elif not ID_RE.match(iid):
+            errs.append(f"{tag}: id {iid!r} 只可以用英文字母／數字／- _ .")
+        elif iid in seen_ids:
+            errs.append(f"{tag}: id {iid!r} 重複")
+        seen_ids.add(iid)
 
-    seen = set()
-    for i, e in enumerate(es):
-        tag = f"entry#{i+1}"
-        day = e.get("day")
-        if isinstance(day, bool) or not isinstance(day, int) or day < 1:
-            errs.append(f"{tag}: day={day!r} 要係整數 ≥ 1")
-        if e.get("owner") not in owners:
-            errs.append(f"{tag}: owner {e.get('owner')!r} 不在 owners")
-        key = (day, e.get("owner"))
-        if key in seen:
-            errs.append(f"{tag}: 第 {day} 日 {e.get('owner')} 已有作品（每日每人只可以一件）")
-        seen.add(key)
-        t = str(e.get("title") or "")
-        s = str(e.get("story") or "")
-        if not t.strip():
-            errs.append(f"{tag}: 冇 title")
-        elif len(t) > 40:
-            errs.append(f"{tag}: title 太長（{len(t)} > 40）")
-        if not s.strip():
-            errs.append(f"{tag}: 冇 story（作品一定要有故事文字）")
-        elif len(s) > 1000:
-            errs.append(f"{tag}: story 太長（{len(s)} > 1000）")
-        m = str(e.get("media") or "")
-        if not m.startswith("media/"):
+        owner = it.get("owner")
+        if owner not in members:
+            errs.append(f"{tag}: owner {owner!r} 唔喺 members")
+
+        media = str(it.get("media") or "")
+        full = os.path.join(ROOT, media)
+        if not media.startswith("media/"):
             errs.append(f"{tag}: media 要喺 media/ 之下")
-        elif not os.path.isfile(os.path.join(ROOT, m)):
-            errs.append(f"{tag}: 搵唔到檔案 {m}")
-        elif os.path.splitext(m)[1].lower() not in MEDIA_EXT:
-            errs.append(f"{tag}: 檔案類型唔支援 {m}")
+        elif not os.path.isfile(full):
+            errs.append(f"{tag}: 搵唔到檔案 {media}")
+        else:
+            ext = os.path.splitext(media)[1].lower()
+            if ext not in IMG_EXT:
+                errs.append(f"{tag}: {media} 唔係圖（要用 png/jpg/webp/svg）")
+            size = os.path.getsize(full)
+            if size > MAX_BYTES:
+                errs.append(f"{tag}: {media} 太大（{size/1048576:.2f}MB > 2MB）")
+            d = dims_of(full)
+            if d and d[0] and d[1]:
+                ratio = d[0] / d[1]
+                if abs(ratio - TARGET) > 0.02:
+                    warns.append(f"{tag}: {media} 係 {int(d[0])}×{int(d[1])}（比例 {ratio:.3f}），唔係 9:16")
 
+        prompt = str(it.get("prompt") or "")
+        if not prompt.strip():
+            errs.append(f"{tag}: 冇 prompt（每張相一定要有提示詞）")
+        elif len(prompt) > 2000:
+            errs.append(f"{tag}: prompt 太長（{len(prompt)} > 2000）")
+
+        at = str(it.get("at") or "")
+        if not at.strip():
+            errs.append(f"{tag}: 冇 at（ISO 時間，例 2026-12-25T09:30:00+08:00）")
+        elif "T" not in at:
+            errs.append(f"{tag}: at {at!r} 唔似 ISO 時間")
+
+    for w in warns:
+        print("WARN —", w)
     if errs:
         print("FAIL — 有 %d 個問題：" % len(errs))
         for e in errs:
             print("  -", e)
         return 1
 
-    print("OK — 題庫 %d 條；作品 %d 件；owners=%s" % (len(ps), len(es), list(owners)))
+    print("OK — 成員 %d 個（%s）；作品 %d 件；提示詞齊全"
+          % (len(members), ", ".join(members), len(items)))
     return 0
 
 

@@ -1,34 +1,61 @@
-# AGENTS.md — 交每日作品（畀 AI agent 睇）
+# AGENTS.md — MUSEA 畫廊（畀 AI agent 睇）
 
-呢個 repo 係一個兩個人玩嘅遊戲「**香港每日題目（MUSEA DAILY）**」：每日一個提示字詞，每人各自用自己嘅 AI 出一件作品（**圖或片＋故事文字**），放入 `data/entries.json`。push 之後 GitHub Pages 自動更新。**冇分數、冇排行榜；每日任務可以返轉頭補做。**
+呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇題目、冇每日任務。**
 
-## 你嘅工作：幫玩家交今日（或補做某一日）嘅作品
+## 先搞清楚：邊個可以改咩
 
-1. 讀 `data/game.json`（`start`、`owners`）、`data/prompts.json`（題庫）、`data/entries.json`（作品）。
-2. 計日子（香港時間 YYYY-MM-DD）：
-   - `day = (今日 − start) + 1`；題目 = `prompts[(day − 1) % prompts.length]`
-   - 補做：用玩家指定嘅 `day`（1 至今日）
-3. 檢查 `entries.json`：同一個 `day` + `owner` 已經有作品就**唔好重複**（每人每日只可以一件）。
-4. **創作故事**：根據題目改寫／加長／自己作，廣東話，大約 50–150 字。
-5. **出圖或片**：
-   - 圖：1024×1024、插畫風 → `media/day<DD>-<owner>.png`（或 `.jpg`），≤ 1.5MB
-   - 片：≤ 10 秒、≤ 15MB → `media/day<DD>-<owner>.mp4`
-6. 喺 `entries` 陣列**尾部**加一件（其他作品唔好郁）：
+| 嘢 | 邊個可以改 |
+|---|---|
+| `index.html`、CSS／版面、`tools/`、`.github/`、`AGENTS.md`、`README.md` | **只有主持 Roy（fung2222）** |
+| `data/gallery.json` 嘅 `members`（加人、改名） | **只有主持** |
+| `data/gallery.json` 內**自己 owner** 嘅 item | 每個人自己 |
+| `media/<自己名字>-*` 嘅檔 | 每個人自己 |
+
+**你要當自己係客人**：唔准改架構、版面、logo、配色、`members`、別人嘅作品。
+想加功能／改設計 → **開 issue 講**，唔好自己動手。
+
+## 幫人上載一件作品（標準流程）
+
+1. 讀 `data/gallery.json`：`members`（睇下你嘅 `owner` key）、`items`（現有作品）。
+2. 問清楚／確認 **owner key**（例如 `roy`、`friend`）。唔肯定就唔好做。
+3. **出圖**：**9:16 直幅**（建議 1080×1920）、png／jpg／webp、**≤ 2MB**。題材隨意。
+4. **寫提示詞（必填！）**：講清楚題材、光線、鏡頭、色調、構圖、畫風、比例。
+   例：`霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字`
+5. 檔名：`media/<owner>-<YYYYMMDD>-<NN>.<ext>`（同一個人同一日第 2 張就 `-02`）。
+   `id` = 檔名唔要 ext，例如 `roy-20261225-01`。
+6. 喺 `items` 陣列**尾部**加一件（其他 item 一個字都唔好郁，格式跟返現有縮排）：
    ```json
-   {"day": 1, "owner": "roy", "title": "標題（≤40字）", "story": "故事（≤1000字）", "media": "media/day01-roy.png"}
+   {"id": "roy-20261225-01", "owner": "roy", "media": "media/roy-20261225-01.png",
+    "prompt": "…提示詞…", "at": "2026-12-25T09:30:00+08:00"}
    ```
-7. 跑 `python3 tools/validate.py`，要見到 `OK — …`；紅就改返。
-8. `git add data/entries.json media/<file>` → `git commit -m "day 1 roy: <title>"` → `git push`。
-   - 冇 push 權限：fork → 改 → 開 Pull Request。
+   `at` 用 ISO 時間（+08:00）。全部頁同自己畫廊都係按 `at` 新 → 舊，冇手動排序。
+7. 跑 `python3 tools/validate.py`，要見到 `OK`。有 `FAIL` 就唔准 commit。
+8. `git add data/gallery.json media/<file>` → `git commit -m "gallery <owner>: <提示詞頭 20 字>"` → `git push`
+   - **冇 push 權限**：fork → 改 → 開 Pull Request（PR 都要 validate ＋ guard 綠）。
+   - 一次 commit = 一件作品（方便 rollback）。**唔准 force push、唔准 rebase 別人 commit。**
 
-## 規矩
+## 刪／改自己嘅作品
 
-- 一次 commit 只交一件作品（容易 rollback）。
-- **唔好改人哋嘅作品**；有意見就開 issue／PR 講。
-- 唔好改 `index.html`（除非同另一方講清楚係改規則）。
-- 題目係自動輪住出，唔使改 `prompts.json`（除非兩邊同意加新題目）。
-- 作品一定要有 `title` 同 `story` 文字。
+- 改：改自己 item 嘅 `prompt`（或者換圖，檔案名唔變）。
+- 刪：移除自己 item，同時刪對應 `media/` 檔。
+- 別人嘅作品：**唔准**。
 
-## 另一條路：GitHub 表單（人手用，唔使 AI）
+## 技術檢查（會自動擋錯）
 
-網站「上載作品」→「用 GitHub 表單交」→ `.github/ISSUE_TEMPLATE/upload.yml`（填日子／owner／標題／故事＋拖圖）→ 提交後 GitHub Action `issue-entry` 會自動寫入 `data/entries.json`、commit、覆你「已加入」再關 issue。
+- `tools/validate.py`：id 唯一、owner 存在、media 檔存在而且係圖、≤2MB、`prompt` 非空、`at` 係 ISO；唔係 9:16 會 WARN。
+- `tools/guard.py`：睇 `git diff` —— 非主持改到受保護檔案、改 `members`、改／刪別人 item、media 檔名唔係自己名 → **直接 FAIL**。
+- `.github/CODEOWNERS`：受保護路徑一定要 Roy 批准。
+
+## 絕對唔准
+
+- 改 `index.html`、CSS、`tools/`、`.github/`、`AGENTS.md`
+- 改 `members`（加人／改名）
+- 改或刪別人嘅作品、重寫別人 commit、force push
+- 加追蹤碼、廣告、外部 script、外部字型
+- 用 GitHub issue 表單交作品（已取消）
+
+## 常見問題
+
+- **圖唔係 9:16 得唔得？** 得，但 validate 會 WARN，網站格仔會 cropped，唔好睇。盡量 9:16。
+- **同一個人一日上載兩張？** 可以，第 2 張用 `-02`，id 唔好撞。
+- **想加新朋友？** 只有主持可以改 `members`；成員名單係 `{"<key>": {"name": "顯示名", "github": "GitHub login"}}`。

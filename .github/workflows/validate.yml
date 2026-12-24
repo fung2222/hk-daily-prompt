@@ -2,15 +2,23 @@ name: validate
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
-  validate:
+  gallery:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Validate cards.json
+      - name: 驗證畫廊資料（validate.py）
         run: python3 tools/validate.py
+      - name: 架構保護（guard.py）
+        env:
+          GUARD_ACTOR: ${{ github.event.pull_request.user.login || github.actor }}
+          GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+        run: python3 tools/guard.py

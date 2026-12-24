@@ -1,42 +1,31 @@
-# 香港每日題目（MUSEA DAILY）
+# MUSEA 畫廊
 
-兩個人嘅 GitHub 遊戲：**每日一個提示字詞**，各自用自己嘅 AI 出一件作品 —— **圖或片＋一段故事** —— 放入同一個 repo，push 就上網站，互相欣賞。
+一個共用畫廊：每個人用自己嘅 AI 出 **9:16 手機桌布**放上嚟。撳開張相會見到**提示詞**，可以複製，然後照個風格再創作。
+每張相都有作者；撳作者名可以去佢嘅個人畫廊。
 
 - 網站：https://fung2222.github.io/hk-daily-prompt/
-- 題庫：`data/prompts.json`（100 個，按日期自動輪住出）
-- 作品：`data/entries.json`
-- 圖／片：`media/`
-- 檢查：`python3 tools/validate.py`
+- 作品資料：`data/gallery.json`
+- 圖：`media/`
+- 檢查：`python3 tools/validate.py` ＋ `python3 tools/guard.py`
 
-## 規則同方法（雙方共用）
+## 三頁
 
-睇 [`PLAYERS.md`](PLAYERS.md)：規則、三條交法（GitHub 表單／你嘅 AI／直接改檔）、改删作品、加 collaborator。
+1. **我的畫廊** — 自己嘅作品（新 → 舊）＋「上載作品」
+2. **全部** — 所有人嘅作品（新 → 舊），打橫三張、向下無限滾
+3. **規則** — 寫畀 AI 睇嘅操作規則（主持權限、上載規格、提示詞必填）
 
-## 玩法
+## 上載（兩條路）
 
-- 每日（香港時間）自動有一個題目：`day = (今日 − start) + 1`，題目 = `prompts[(day−1) % 100]`。
-- 每人每日可以交 **1 件作品**：標題 ＋ 故事文字 ＋ 圖（1024×1024）或短片（≤10 秒）。
-- **冇分數、冇排行榜**；只有每日任務。
-- 過咗嘅日子**可以返轉頭補做**（任何一日都可以後補，只要該日未有自己嘅作品）。
+- **叫 AI 幫你上載**：網站「我的畫廊」→「上載作品」→ 複製指示 → 貼去你嘅 AI
+- **自己手動上載**：GitHub 網頁 → `media` 上載張相 → 開 `data/gallery.json` 加一段 item → Commit
 
-## 交作品
+技術細節畀 AI：`AGENTS.md`。
 
-### AI agent
-讀 `AGENTS.md`（完整步驟＋規矩）。
+## 架構由主持（Roy / fung2222）主持
 
-### 人手
-1. 開 `data/entries.json`，抄一件現有作品改：
-   ```json
-   {"day": 2, "owner": "roy", "title": "題目改一改", "story": "你嘅故事…", "media": "media/day02-roy.png"}
-   ```
-2. 圖放入 `media/day02-roy.png`（正方形）。
-3. 跑 `python3 tools/validate.py`（見到 `OK` 先好 commit）。
-4. commit + push（或者經 GitHub 網頁上載）。
+`index.html`、CSS、`tools/`、`.github/`、`members` 只有主持可以改。
+其他人只可以改：自己嘅 item、`media/<自己名字>-*`。
 
-## 加入朋友
-
-- 喺 `data/game.json` 嘅 `owners` 加自己 key（例 `"friend": "朋友"`）。
-- 想兩個人都可以 push：repo Settings → Collaborators → Add people。
-- 唔想畀 push 權限：叫朋友 fork → 改 → 開 PR。
-
-技術：純靜態 HTML/CSS/JS（GitHub Pages），冇 build step；`tools/validate.py` 只係檢查。
+- 加人／改名：主持改 `data/gallery.json` 嘅 `members`
+- 一齊改：repo → Settings → Collaborators → Add people（**Write** 權限），或者 fork → PR
+- 保護：`tools/guard.py` ＋ `.github/CODEOWNERS`（非主持改到架構檔會自動 FAIL）

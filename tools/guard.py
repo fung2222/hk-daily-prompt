@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""MUSEA 畫廊 — 架構保護（guard）。
+
+用途：喺 GitHub Action 睇今次改動，防止「別人嘅 AI」改到架構／別人嘅作品。
+用法：
+	GUARD_BASE=<ref> GUARD_ACTOR=<github login> python3 tools/guard.py
+	（如果冇 GUARD_ACTOR，就當係主持自己，唔會擋）
+
+出錯即 exit 1。
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HOST = "fung2222"                      # 主持（唯一可以改架構）
+
+# 只有主持可以改嘅路徑（前綴／檔名）
+PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md"]
+ITEM_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True)
+
+
+def show_json(ref, path):
+    r = git("show", f"{ref}:{path}")
+    if r.returncode != 0:
+        return None
+    try:
+        return json.loads(r.stdout)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def main():
+    base = os.environ.get("GUARD_BASE") or os.environ.get("GITHUB_EVENT_BEFORE") or ""
+    actor = (os.environ.get("GUARD_ACTOR") or os.environ.get("GITHUB_ACTOR") or "").strip()
+    errs = []
+
+    if not base:
+        base = "HEAD~1"
+    if git("rev-parse", "--verify", base).returncode != 0:
+        print(f"guard: 搵唔到 base {base!r} — 跳過（例如首次 commit）")
+        return 0
+
+    changed = [p for p in git("diff", "--name-only", f"{base}..HEAD").stdout.splitlines() if p.strip()]
+    is_host = (not actor) or actor.lower() == HOST.lower()
+
+    if not is_host:
+        # 1) 架構檔唔准改
+        for p in changed:
+            for bad in PROTECTED:
+                if p == bad or p.startswith(bad):
+                    errs.append(f"{actor} 唔可以改架構檔：{p}（只有 {HOST} 可以改）")
+
+        old = show_json(base, "data/gallery.json")
+        new = show_json("HEAD", "data/gallery.json")
+        if isinstance(old, dict) and isinstance(new, dict):
+            # 2) members 唔准改
+            if (old.get("members") or {}) != (new.get("members") or {}):
+                errs.append("members 唔准改（加人／改名只有主持可以做）")
+
+            # 3) 只可以動自己 owner 嘅 item
+            def by_id(g):
+                return {str(x.get("id")): x for x in (g.get("items") or []) if isinstance(x, dict)}
+
+            o, n = by_id(old), by_id(new)
+            mine = None
+            for k, v in (new.get("members") or {}).items():
+                if isinstance(v, dict) and str(v.get("github") or "").lower() == actor.lower():
+                    mine = k
+            for iid, item in n.items():
+                if o.get(iid) == item:
+                    continue
+                if mine is None:
+                    # 未登記 github 對應 → 只准新增，唔准改別人
+                    if iid in o:
+                        errs.append(f"改到現有作品 {iid}，但 {actor} 未喺 members 登記 github 名")
+                    continue
+                if item.get("owner") != mine:
+                    errs.append(f"{actor}（{mine}）只可以改自己嘅作品，唔准改 {item.get('owner')} 嘅 {iid}")
+            for iid in o:
+                if iid not in n and mine is not None and o[iid].get("owner") != mine:
+                    errs.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {iid}")
+
+        # 4) media：新加／改到嘅檔一定要係自己名字
+        for p in changed:
+            if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg")):
+                continue
+            owner_of_file = os.path.basename(p).split("-")[0]
+            if mine is None or owner_of_file != mine:
+                errs.append(f"media 檔 {p} 唔係你自己名字開頭（要 media/<owner>-YYYYMMDD-NN.ext）")
+
+    if errs:
+        print("FAIL — guard 唔過（有 %d 個問題）：" % len(errs))
+        for e in errs:
+            print("  -", e)
+        print("\n規矩見 AGENTS.md 同網站「規則」頁；要改架構請開 issue 搵主持。")
+        return 1
+
+    print("guard OK — 改動 %d 個檔，actor=%s%s" % (len(changed), actor or "(本地)", "" if is_host else "（非主持，已過保護檢查）"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

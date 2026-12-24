@@ -3,80 +3,119 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>香港每日題目 · MUSEA DAILY</title>
-<meta name="description" content="MUSEA DAILY（香港每日題目）— 每日一個提示字詞，兩個人各自用 AI 出作品（圖或片＋故事）。冇分數，只有每日任務。">
+<title>MUSEA · 畫廊</title>
+<meta name="description" content="MUSEA 畫廊 — 每個人用 AI 出嘅 9:16 手機桌布。撳開張相睇提示詞，抄個風格再創作。">
 <meta name="theme-color" content="#171513">
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <style>
 :root{
   --bg:#171513; --fg:#f4f3f1; --mut:#9a9079; --line:#3a352c; --card:#211e1a;
-  --acc:#baa16f; --acc2:#e8c571;
+  --acc:#baa16f; --acc2:#e8c571; --gap:2px;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
-  padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
-header{padding:26px 20px 16px;border-bottom:1px solid var(--line)}
+header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
 .word{display:flex;flex-direction:column;line-height:1}
 .w1{font-size:20px;font-weight:600;letter-spacing:.26em;color:var(--fg)}
 .w2{font-size:10px;letter-spacing:.58em;color:var(--acc);margin-top:5px}
-main{padding:8px 20px 20px}
+.who{font-size:11px;color:var(--mut);letter-spacing:.06em;cursor:pointer;padding:6px 0}
+.who b{color:var(--acc2);font-weight:600}
+main{padding:10px 14px 24px}
 section[hidden]{display:none}
-.h2{font-size:12px;letter-spacing:.18em;color:var(--mut);margin:30px 0 10px;font-weight:600}
-.dayline{font-size:12px;letter-spacing:.22em;color:var(--acc);margin-top:24px}
-.prompt{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.15;margin:10px 0 0;letter-spacing:.01em;word-break:break-word}
-.dateline{font-size:12px;color:var(--mut);margin-top:10px}
-.upbtn{display:block;width:100%;margin-top:18px;padding:15px;border:1px solid var(--acc);border-radius:12px;
-  background:transparent;color:var(--acc2);font:inherit;font-size:16px;font-weight:600;letter-spacing:.04em;cursor:pointer}
-.entry{margin-top:28px}
-.entry .media{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:var(--card);
-  border:1px solid var(--line)}
-.entry video.media{aspect-ratio:auto;max-height:70vh}
-.entry.ghost .media{opacity:.55}
-.who{font-size:12px;color:var(--mut);margin-top:10px}
-.etitle{font-size:19px;font-weight:600;margin-top:4px}
-.story{font-size:15px;line-height:1.75;margin-top:8px}
-.missline{font-size:14px;color:var(--mut);margin-top:6px}
-/* all days */
-#allList{list-style:none;margin:0;padding:0}
-#allList li{border-bottom:1px solid var(--line)}
-#allList button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;
-  border:0;color:inherit;font:inherit;padding:15px 0;text-align:left;cursor:pointer}
-.ad{font-size:12px;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
-.ap{font-size:17px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ac{font-size:12px;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
-.ac.todo{color:var(--acc)}
-/* rules */
-.rules p{font-size:15px;line-height:1.75;margin:0 0 14px}
-.rules p.mut{color:var(--mut);font-size:14px}
-.rules code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px}
-/* nav */
+.bar{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
+.upbtn{flex:1;padding:14px;border:1px solid var(--acc);border-radius:10px;background:transparent;
+  color:var(--acc2);font:inherit;font-size:15px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.minibtn{padding:14px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--mut);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.h2{font-size:11px;letter-spacing:.2em;color:var(--mut);margin:0 0 12px;font-weight:600}
+.back{display:inline-block;margin:2px 0 12px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;
+  background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
+
+/* 畫廊格：三欄、緊貼、直角、細線 */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.cell{position:relative;aspect-ratio:9/16;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.au{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;border:0;cursor:pointer;
+  background:linear-gradient(transparent,rgba(0,0,0,.62));color:#f4f3f1;font:inherit;font-size:9.5px;
+  letter-spacing:.06em;text-align:left;opacity:.72}
+.empty{font-size:14px;color:var(--mut);line-height:1.85;padding:22px 2px}
+.empty b{color:var(--fg);font-weight:600}
+
+/* 底欄 */
 nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(23,21,19,.96);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
   padding-bottom:env(safe-area-inset-bottom);z-index:10}
 nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:18px 0 17px;cursor:pointer}
 nav button.on{color:var(--acc2)}
-/* dialogs */
-dialog{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(92vw,440px);max-height:88vh}
-dialog::backdrop{background:rgba(0,0,0,.72)}
-.dscroll{overflow-y:auto;max-height:88vh;padding:22px 20px 10px}
-.dlgday{font-size:12px;letter-spacing:.2em;color:var(--acc)}
-.dlgprompt{font-size:34px;font-weight:700;line-height:1.2;margin:8px 0 0}
-.dlgclose{display:block;width:calc(100% - 40px);margin:14px 20px 20px;padding:13px;border:0;border-radius:10px;
-  background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
-.utitle{font-size:22px;font-weight:700}
-.upr{margin:10px 0 0;font-size:14px;line-height:1.65;color:var(--mut)}
-.uopt{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;
-  background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
-.uopt b{display:block;font-size:16px;font-weight:600}
+
+/* dialog */
+dialog{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);max-height:92vh;
+  display:flex;flex-direction:column;overflow:hidden}
+dialog *{scrollbar-width:thin;scrollbar-color:#3a352c transparent}
+dialog ::-webkit-scrollbar{width:6px}
+dialog ::-webkit-scrollbar-thumb{background:#3a352c;border-radius:3px}
+dialog ::-webkit-scrollbar-track{background:transparent}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.dscroll{overflow-y:auto;flex:1;min-height:0;padding:20px 18px 8px}
+.dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
+  border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+
+/* viewer */
+#viewer{width:min(96vw,460px);background:#0e0d0c;padding:0}
+#vwrap{flex:1;min-height:0;overflow-y:auto}
+#vimg{display:block;width:100%;max-height:56vh;aspect-ratio:9/16;object-fit:contain;background:#0a0908;
+  border-bottom:1px solid var(--line)}
+#vmeta{padding:14px 16px 14px}
+#vauthor{display:inline-block;padding:0;border:0;background:none;color:var(--acc2);font:inherit;font-size:14px;
+  font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
+#vdate{font-size:11px;color:var(--mut);margin-left:8px;letter-spacing:.04em}
+.plabel{font-size:10px;letter-spacing:.2em;color:var(--mut);margin:14px 0 6px}
+.prompt{font-size:14px;line-height:1.7;color:var(--fg);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px 13px;white-space:pre-wrap;word-break:break-word}
+.vrow{display:flex;gap:10px;margin-top:12px}
+.vrow button{flex:1;padding:13px;border-radius:10px;border:1px solid var(--acc);background:transparent;
+  color:var(--acc2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.vrow button.ghost{border-color:var(--line);color:var(--mut);font-weight:400}
+.vrow button:disabled{opacity:.35;cursor:default}
+
+/* 上載／揀人 */
+.utitle{font-size:20px;font-weight:700}
+.upr{margin:10px 0 0;font-size:13.5px;line-height:1.68;color:var(--mut)}
+.upr b{color:var(--fg)}
+.uopt{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.uopt b{display:block;font-size:15.5px;font-weight:600}
 .uopt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
 .uopt.first{border-color:var(--acc)}
 .uopt.first b{color:var(--acc2)}
-.ucopied{margin-top:12px;font-size:13px;color:var(--acc2);min-height:18px}
+.steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--mut)}
+.steps b{color:var(--fg);font-weight:600}
+pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e0d0c;
+  font-size:11.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#d8d3c9;
+  font-family:ui-monospace,Menlo,monospace;max-height:34vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{padding:13px 18px;border:1px solid var(--acc);border-radius:10px;background:transparent;
+  color:var(--acc2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+
+/* 規則 */
+.rules p{font-size:14.5px;line-height:1.78;margin:0 0 13px}
+.rules p.mut{color:var(--mut);font-size:13.5px}
+.rules b{color:var(--fg)}
+.rules code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+.rules h3{font-size:11px;letter-spacing:.2em;color:var(--mut);margin:26px 0 10px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:#2c2822;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
+  font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -90,230 +129,351 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
     </svg>
     <div class="word">
       <span class="w1">MUSEA</span>
-      <span class="w2">DAILY</span>
+      <span class="w2">GALLERY</span>
     </div>
   </div>
+  <div class="who" id="who">我係 <b id="whoName">—</b></div>
 </header>
+
 <main>
-  <section id="v-today">
-    <div class="dayline" id="dayline"></div>
-    <div class="prompt" id="prompt"></div>
-    <div class="dateline" id="dateline"></div>
-    <button class="upbtn" id="btnUpload" type="button">上載作品</button>
-    <div id="todayEntries"></div>
+  <!-- 我的畫廊 -->
+  <section id="v-mine">
+    <div class="bar">
+      <button class="upbtn" id="btnUpload" type="button">上載作品</button>
+      <button class="minibtn" id="btnSwitch" type="button">換人</button>
+    </div>
+    <div class="grid" id="mineGrid"></div>
+    <div class="empty" id="mineEmpty" hidden></div>
   </section>
 
+  <!-- 全部 -->
   <section id="v-all" hidden>
-    <div class="h2">全部日子（可以返轉頭補做）</div>
-    <ol id="allList"></ol>
+    <div class="grid" id="allGrid"></div>
+    <div class="empty" id="allEmpty" hidden></div>
   </section>
 
+  <!-- 作者畫廊 -->
+  <section id="v-author" hidden>
+    <button class="back" id="authorBack" type="button">← 返我嘅畫廊</button>
+    <div class="h2" id="authorHead"></div>
+    <div class="grid" id="authorGrid"></div>
+    <div class="empty" id="authorEmpty" hidden></div>
+  </section>
+
+  <!-- 規則 -->
   <section id="v-rules" hidden>
-    <div class="h2">規則</div>
     <div class="rules">
-      <p>每日一個<b>提示字詞</b>。雙方各自根據提示，改寫、加長、或者自己作一個故事，出一件作品：<b>圖或片＋故事文字</b>。</p>
-      <p><b>雙方同一套規則</b>：每人<b>每日一件</b>（標題 ≤ 40 字、故事 ≤ 1000 字、圖 1024×1024 ≤ 1.5MB 或片 ≤ 10 秒 ≤ 15MB）；<b>冇分數、冇排行榜</b>；過咗嘅日子<b>可以返轉頭補做</b>；<b>唔准改別人嘅作品</b>。</p>
-      <p class="mut">題目由 100 個題庫自動輪住出（按日期計，雙方同一題）。所有改動要過 <code>tools/validate.py</code>。</p>
-      <p><b>三條交法</b>：① 撳「<b>上載作品</b>」→ GitHub 表單（拖圖即可，唔使識 code）② 畀你嘅 AI 跟 <code>AGENTS.md</code> 做（上載 sheet 有指示可以複製）③ 協作者直接改 <code>data/entries.json</code> ＋ <code>media/</code>，跑 <code>python3 tools/validate.py</code>，push。</p>
-      <p class="mut">詳細規則同方法（雙方共用）：<a href="https://github.com/fung2222/hk-daily-prompt/blob/main/PLAYERS.md">PLAYERS.md</a></p>
+      <p class="mut">呢頁係寫畀 <b>AI</b> 睇嘅操作規則。人睇：呢度係一個共用畫廊 —— 每人用 AI 出 9:16 手機桌布放上嚟，撳開張相可以睇提示詞、抄個風格再創作。</p>
+
+      <h3>主持</h3>
+      <p><b>架構由 Roy（fung2222）主持，只有 Roy 可以改。</b>包括 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code> 嘅 <code>members</code>、logo、配色。<br>任何 AI 或人想加功能／改設計：<b>開 issue 講，唔准自己動手</b>。</p>
+
+      <h3>每個人只可以改嘅兩樣</h3>
+      <p>① <code>data/gallery.json</code> 內<b>自己 owner 嘅 item</b>（加、改提示詞、刪）。<br>② <code>media/</code> 內<b>自己名字嘅檔</b>（<code>&lt;owner&gt;-*</code>）。<br><b>唔准改別人嘅作品</b>、唔准改別人名字、唔准改 <code>members</code>。</p>
+
+      <h3>上載規格</h3>
+      <p><b>9:16 直幅</b>（建議 1080×1920）、<code>png / jpg / webp</code>、≤ 2MB。題材隨意，想上載就上載。<br>
+      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 同檔名一樣（唔要 ext）。</p>
+
+      <h3>提示詞（必填）</h3>
+      <p><b>每張相一定要有 <code>prompt</code></b> —— 朋友就係靠你條提示詞出同一個風格。冇提示詞唔准上載。<br>
+      寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
+
+      <h3>排序</h3>
+      <p>全部同自己畫廊都按 <code>at</code>（ISO 時間，+08:00）<b>新 → 舊</b>。冇手動排序。</p>
+
+      <h3>改完一定要</h3>
+      <p>跑 <code>python3 tools/validate.py</code> 見 <code>OK</code>，先 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞頭 20 字&gt;</code>），再 push 或者開 PR。<br>Actions 會再驗一次：<code>validate</code> ＋ <code>guard</code>（改到受保護檔案就自動紅）。</p>
+
+      <h3>嚴禁</h3>
+      <p>改別人作品、改架構／版面、加追蹤碼／廣告／外部 script、改 logo 配色、改 <code>members</code>、force push、重寫別人 commit、刪 <code>.github/</code>。<br>GitHub 表單（issue 上載）已取消：只有兩條路 —— <b>AI 幫你上載</b>，或者<b>你自己喺 GitHub 網頁手動上載</b>。</p>
     </div>
   </section>
 </main>
 
 <nav>
-  <button data-v="today" class="on">今日</button>
+  <button data-v="mine" class="on">我的畫廊</button>
   <button data-v="all">全部</button>
   <button data-v="rules">規則</button>
 </nav>
 
-<dialog id="dlg">
-  <div class="dscroll" id="dscroll"></div>
-  <button class="dlgclose" id="dclose">閂</button>
+<!-- 放大睇 -->
+<dialog id="viewer">
+  <div id="vwrap">
+    <img id="vimg" alt="">
+    <div id="vmeta">
+      <button id="vauthor" type="button"></button><span id="vdate"></span>
+      <div class="plabel">提示詞 PROMPT</div>
+      <div class="prompt" id="vprompt"></div>
+      <div class="vrow">
+        <button id="vcopy" type="button">複製提示詞</button>
+        <button id="vprev" type="button" class="ghost">上一張</button>
+        <button id="vnext" type="button" class="ghost">下一張</button>
+      </div>
+    </div>
+  </div>
+  <button class="dlgclose" id="vclose" type="button">閂</button>
 </dialog>
 
+<!-- 上載 -->
 <dialog id="upDlg">
   <div class="dscroll">
     <div class="utitle">上載作品</div>
-    <p class="upr">最簡單：用 GitHub 表單填日子、標題、故事，將圖或片拖入去，提交就自動加入網站。</p>
-    <a class="uopt first" href="https://github.com/fung2222/hk-daily-prompt/issues/new?template=upload.yml" target="_blank" rel="noopener">
-      <b>用 GitHub 表單交</b><span>開新視窗（要 GitHub 登入）</span>
-    </a>
-    <button class="uopt" id="uCopy" type="button">
-      <b>畀你嘅 AI 幫你交</b><span>複製一段指示，貼去你嘅 AI</span>
+    <p class="upr"><b>9:16</b> 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB。每張相一定要有你嘅<b>提示詞</b>。</p>
+    <button class="uopt first" id="upAi" type="button">
+      <b>叫 AI 幫我上載</b><span>複製一段指示，貼去你嘅 AI（最快）</span>
     </button>
-    <a class="uopt" href="https://github.com/fung2222/hk-daily-prompt/edit/main/data/entries.json" target="_blank" rel="noopener">
-      <b>直接改 entries.json</b><span>協作者用（識 JSON 先好）</span>
-    </a>
-    <div class="ucopied" id="ucopied"></div>
+    <button class="uopt" id="upManual" type="button">
+      <b>我自己手動上載</b><span>GitHub 網頁：上圖 ＋ 加一段 JSON</span>
+    </button>
+    <div id="upBody"></div>
   </div>
-  <button class="dlgclose" id="upClose">閂</button>
+  <button class="dlgclose" id="upClose" type="button">閂</button>
 </dialog>
 
+<!-- 揀人 -->
+<dialog id="whoDlg">
+  <div class="dscroll">
+    <div class="utitle">你係邊個？</div>
+    <p class="upr">揀你自己嘅名（記喺呢部手機）。</p>
+    <div class="chips" id="whoChips"></div>
+  </div>
+  <button class="dlgclose" id="whoClose" type="button">閂</button>
+</dialog>
+
+<div id="toast"></div>
+
 <script>
-(function(){
-  var G = null, P = null, E = null;
-  var $ = function(s){ return document.querySelector(s); };
-  var PLACEHOLDER = "media/placeholder.svg";
+(function () {
+  var G = null;
+  var ME_KEY = "musea.owner";
+  var REPO = "fung2222/hk-daily-prompt";
+  var $ = function (s) { return document.querySelector(s); };
+  var me = localStorage.getItem(ME_KEY) || "";
+  var view = [], viewIdx = -1;
 
-  function hkToday(){
-    return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg; t.className = "on";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = ""; }, 1700);
   }
-  function ms(d){ return Date.parse(d + "T00:00:00Z"); }
-  function dayOf(dateStr){
-    return Math.floor((ms(dateStr) - ms(G.start)) / 86400000) + 1;
-  }
-  function dateOfDay(n){
-    return new Date(ms(G.start) + (n - 1) * 86400000).toISOString().slice(0, 10);
-  }
-  function promptOfDay(n){
-    return P.prompts[(n - 1) % P.prompts.length];
-  }
-  function entriesOf(day, owner){
-    return E.entries.filter(function(e){ return e.day === day && (!owner || e.owner === owner); });
-  }
-  function owners(){ return Object.keys(G.owners); }
-
-  function mediaEl(path){
-    var isV = /\.(mp4|webm|mov)$/i.test(path);
-    var el;
-    if (isV) {
-      el = document.createElement("video");
-      el.controls = true; el.playsInline = true; el.preload = "metadata";
-      el.src = path;
-    } else {
-      el = document.createElement("img");
-      el.loading = "lazy"; el.alt = ""; el.src = path;
-    }
-    el.className = "media";
-    return el;
-  }
-  function entryEl(e){
-    var box = document.createElement("div");
-    box.className = "entry";
-    if (e.media) box.appendChild(mediaEl(e.media));
-    var who = document.createElement("div"); who.className = "who";
-    who.textContent = (G.owners[e.owner] || e.owner) + " ・ 第 " + e.day + " 日";
-    var t = document.createElement("div"); t.className = "etitle"; t.textContent = e.title;
-    var s = document.createElement("div"); s.className = "story"; s.textContent = e.story || "";
-    box.appendChild(who); box.appendChild(t); box.appendChild(s);
-    return box;
-  }
-  function ghostEl(o){
-    var box = document.createElement("div");
-    box.className = "entry ghost";
-    var img = document.createElement("img");
-    img.className = "media"; img.loading = "lazy"; img.alt = ""; img.src = PLACEHOLDER;
-    var who = document.createElement("div"); who.className = "who"; who.textContent = G.owners[o] || o;
-    var m = document.createElement("div"); m.className = "missline"; m.textContent = "未交・可以後補";
-    box.appendChild(img); box.appendChild(who); box.appendChild(m);
-    return box;
-  }
-
-  function renderToday(){
-    var n = dayOf(hkToday());
-    var wrap = $("#todayEntries");
-    wrap.innerHTML = "";
-    if (n < 1) {
-      $("#dayline").textContent = "未開始";
-      $("#prompt").textContent = "";
-      $("#dateline").textContent = "第 1 日係 " + G.start;
-      return;
-    }
-    $("#dayline").textContent = "第 " + n + " 日";
-    $("#prompt").textContent = promptOfDay(n);
-    $("#dateline").textContent = dateOfDay(n);
-    owners().forEach(function(o){
-      var list = entriesOf(n, o);
-      if (!list.length) wrap.appendChild(ghostEl(o));
-      else list.forEach(function(e){ wrap.appendChild(entryEl(e)); });
-    });
-  }
-
-  function openDay(n){
-    var sc = $("#dscroll");
-    sc.innerHTML = "";
-    var d = document.createElement("div"); d.className = "dlgday";
-    d.textContent = "第 " + n + " 日 ・ " + dateOfDay(n);
-    var p = document.createElement("div"); p.className = "dlgprompt";
-    p.textContent = promptOfDay(n);
-    sc.appendChild(d); sc.appendChild(p);
-    owners().forEach(function(o){
-      var list = entriesOf(n, o);
-      if (!list.length) sc.appendChild(ghostEl(o));
-      else list.forEach(function(e){ sc.appendChild(entryEl(e)); });
-    });
-    $("#dlg").showModal();
-  }
-
-  function renderAll(){
-    var nToday = dayOf(hkToday());
-    var list = $("#allList");
-    list.innerHTML = "";
-    var max = Math.max(nToday, 1);
-    for (var n = max; n >= 1; n--) {
-      (function(n){
-        var li = document.createElement("li");
-        var b = document.createElement("button");
-        b.type = "button";
-        var ad = document.createElement("span"); ad.className = "ad"; ad.textContent = "第 " + n + " 日";
-        var ap = document.createElement("span"); ap.className = "ap"; ap.textContent = promptOfDay(n);
-        var cnt = entriesOf(n).length;
-        var ac = document.createElement("span");
-        ac.className = "ac" + (cnt < owners().length ? " todo" : "");
-        ac.textContent = cnt + "/" + owners().length;
-        b.appendChild(ad); b.appendChild(ap); b.appendChild(ac);
-        b.onclick = function(){ openDay(n); };
-        li.appendChild(b);
-        list.appendChild(li);
-      })(n);
-    }
-  }
-
-  function switchView(v){
-    ["today", "all", "rules"].forEach(function(k){
-      var sec = $("#v-" + k);
-      if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
-    });
-    document.querySelectorAll("nav button").forEach(function(b){
-      b.className = (b.dataset.v === v) ? "on" : "";
-    });
-    window.scrollTo(0, 0);
-  }
-  document.querySelectorAll("nav button").forEach(function(b){
-    b.onclick = function(){ switchView(b.dataset.v); };
-  });
-  $("#dclose").onclick = function(){ $("#dlg").close(); };
-  $("#upClose").onclick = function(){ $("#upDlg").close(); };
-  $("#btnUpload").onclick = function(){ $("#upDlg").showModal(); };
-  $("#uCopy").onclick = function(){
-    var n = dayOf(hkToday());
-    var txt = "幫我交「香港每日題目」作品。Repo：https://github.com/fung2222/hk-daily-prompt — 先讀 AGENTS.md，跟住做。"
-      + (n >= 1 ? ("今日係第 " + n + " 日，題目「" + promptOfDay(n) + "」。") : "");
-    var done = function(){ $("#ucopied").textContent = "已複製，去貼畀你嘅 AI。"; };
+  function copyText(txt, okMsg) {
+    var done = function () { toast(okMsg || "已複製"); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt); done(); });
+      navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt); done(); });
     } else { fallbackCopy(txt); done(); }
-  };
-  function fallbackCopy(t){
+  }
+  function fallbackCopy(t) {
     var ta = document.createElement("textarea");
     ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
     document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); } catch (e) {}
     document.body.removeChild(ta);
   }
+  function nameOf(owner) {
+    var m = (G && G.members && G.members[owner]);
+    return (m && m.name) || owner;
+  }
+  function isoLocal(d) {
+    var off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-";
+    var hh = String(Math.floor(Math.abs(off) / 60)).padStart(2, "0");
+    var mm = String(Math.abs(off) % 60).padStart(2, "0");
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+      + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":00" + sign + hh + ":" + mm;
+  }
+  function hkDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || "";
+    return d.toLocaleDateString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" });
+  }
+  function sortedItems() {
+    return (G.items || []).slice().sort(function (a, b) { return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
+  }
 
-  Promise.all([
-    fetch("data/game.json", {cache: "no-store"}).then(function(r){ return r.json(); }),
-    fetch("data/prompts.json", {cache: "no-store"}).then(function(r){ return r.json(); }),
-    fetch("data/entries.json", {cache: "no-store"}).then(function(r){ return r.json(); })
-  ]).then(function(arr){
-    G = arr[0]; P = arr[1]; E = arr[2];
-    renderToday(); renderAll();
-  }).catch(function(err){
-    $("#prompt").textContent = "";
-    $("#dayline").textContent = "讀唔到資料";
-    $("#dateline").textContent = String(err && err.message || err);
+  function cellEl(item, list) {
+    var cell = document.createElement("div"); cell.className = "cell";
+    var shot = document.createElement("button");
+    shot.type = "button"; shot.className = "shot";
+    var img = document.createElement("img");
+    img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
+    shot.appendChild(img);
+    shot.onclick = function () { openViewer(item, list); };
+    var au = document.createElement("button");
+    au.type = "button"; au.className = "au"; au.textContent = nameOf(item.owner);
+    au.onclick = function (ev) { ev.stopPropagation(); goAuthor(item.owner); };
+    cell.appendChild(shot); cell.appendChild(au);
+    return cell;
+  }
+  function fill(gridId, emptyId, items, emptyHtml) {
+    var grid = $(gridId), empty = $(emptyId);
+    grid.innerHTML = "";
+    if (!items.length) { empty.hidden = false; empty.innerHTML = emptyHtml; return; }
+    empty.hidden = true;
+    var frag = document.createDocumentFragment();
+    items.forEach(function (it) { frag.appendChild(cellEl(it, items)); });
+    grid.appendChild(frag);
+  }
+  var EMPTY_MINE = function () {
+    return me ? "<b>你嘅畫廊未有相。</b><br>撳上面「上載作品」——叫 AI 幫你出圖再上載。"
+              : "<b>先揀你係邊個。</b><br>撳右上角「我係 —」或者「換人」。";
+  };
+  function renderMine() {
+    fill("#mineGrid", "#mineEmpty", sortedItems().filter(function (it) { return it.owner === me; }), EMPTY_MINE());
+  }
+  function renderAll() {
+    fill("#allGrid", "#allEmpty", sortedItems(),
+      "<b>未有作品。</b><br>撳「我的畫廊」→「上載作品」，第一張由你開始。");
+    renderMine();
+  }
+  function setMe(owner) {
+    me = owner;
+    localStorage.setItem(ME_KEY, owner);
+    $("#whoName").textContent = nameOf(owner);
+    renderAll();
+    if (!$("#v-mine").hasAttribute("hidden")) renderMine();
+  }
+  function renderAuthor(owner) {
+    $("#authorHead").textContent = nameOf(owner) + " 嘅畫廊";
+    fill("#authorGrid", "#authorEmpty", sortedItems().filter(function (it) { return it.owner === owner; }),
+      "<b>" + nameOf(owner) + "</b> 未有作品。");
+  }
+  function goAuthor(owner) {
+    if (owner === me) { switchView("mine"); return; }
+    renderAuthor(owner);
+    switchView("author");
+    window.scrollTo(0, 0);
+  }
+
+  /* ---- viewer ---- */
+  function openViewer(item, list) {
+    view = list; viewIdx = list.indexOf(item);
+    paintViewer();
+    $("#viewer").showModal();
+  }
+  function paintViewer() {
+    var it = view[viewIdx]; if (!it) return;
+    $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
+    $("#vauthor").textContent = nameOf(it.owner);
+    $("#vauthor").onclick = function () { $("#viewer").close(); goAuthor(it.owner); };
+    $("#vdate").textContent = hkDate(it.at);
+    $("#vprompt").textContent = it.prompt || "（冇提示詞）";
+    $("#vprev").disabled = viewIdx <= 0;
+    $("#vnext").disabled = viewIdx >= view.length - 1;
+  }
+  $("#vclose").onclick = function () { $("#viewer").close(); };
+  $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
+  $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
+  $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
+  $("#viewer").addEventListener("click", function (e) { if (e.target === this) this.close(); });
+
+  /* ---- 上載 ---- */
+  function aiPromptText() {
+    var o = me || "roy";
+    return "幫我上載一張作品去 MUSEA 畫廊。\n"
+      + "Repo：https://github.com/" + REPO + " —— 先讀 AGENTS.md，跟住做。\n"
+      + "我嘅 owner：" + o + "\n"
+      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材我話你知\n"
+      + "2. 同時寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
+      + "3. 存做 media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
+      + "4. 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
+      + "5. python3 tools/validate.py 見到 OK\n"
+      + "6. git add → commit \"gallery " + o + ": <提示詞頭20字>\" → push（或開 PR）\n"
+      + "唔准改 index.html、CSS、tools/、members、或者別人嘅作品。";
+  }
+  function jsonSnippet() {
+    var o = me || "roy";
+    return "    {\n"
+      + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
+      + "      \"owner\": \"" + o + "\",\n"
+      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
+      + "      \"prompt\": \"你嘅提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
+      + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
+      + "    }";
+  }
+  function showAi() {
+    $("#upBody").innerHTML = '<pre class="tpl" id="aiTxt"></pre>'
+      + '<div class="vrow"><button type="button" id="aiCopy">複製指示</button>'
+      + '<button type="button" class="ghost" id="aiOpen">開 AGENTS.md</button></div>';
+    $("#aiTxt").textContent = aiPromptText();
+    $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——貼去你嘅 AI"); };
+    $("#aiOpen").onclick = function () {
+      window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
+    };
+  }
+  function showManual() {
+    $("#upBody").innerHTML = '<ol class="steps">'
+      + '<li>出圖：<b>9:16</b>、1080×1920、≤ 2MB</li>'
+      + '<li>GitHub → <b>media</b> 資料夾 → <b>Add file → Upload files</b> → 拖張相入去 → Commit</li>'
+      + '<li>開 <b>data/gallery.json</b> → 鉛筆（Edit）→ 喺 <code>items</code> 最後加一段（改返檔名／提示詞／時間）→ Commit</li>'
+      + '<li>等約 1 分鐘：Actions 跑 <code>validate</code>；綠就上到網站</li>'
+      + '</ol>'
+      + '<pre class="tpl" id="mTxt"></pre>'
+      + '<div class="vrow"><button type="button" id="mCopy">複製 JSON</button>'
+      + '<button type="button" class="ghost" id="mOpen">開 gallery.json</button></div>';
+    $("#mTxt").textContent = jsonSnippet();
+    $("#mCopy").onclick = function () { copyText(jsonSnippet(), "已複製 JSON 模板"); };
+    $("#mOpen").onclick = function () {
+      window.open("https://github.com/" + REPO + "/edit/main/data/gallery.json", "_blank", "noopener");
+    };
+  }
+  $("#upAi").onclick = showAi;
+  $("#upManual").onclick = showManual;
+  $("#upClose").onclick = function () { $("#upDlg").close(); $("#upBody").innerHTML = ""; };
+  $("#btnUpload").onclick = function () {
+    if (!me) { askWho(); return; }
+    $("#upDlg").showModal();
+  };
+
+  /* ---- 揀人 ---- */
+  function askWho() {
+    var wrap = $("#whoChips"); wrap.innerHTML = "";
+    Object.keys((G && G.members) || {}).forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
+      b.onclick = function () { $("#whoDlg").close(); setMe(k); };
+      wrap.appendChild(b);
+    });
+    $("#whoDlg").showModal();
+  }
+  $("#whoClose").onclick = function () { $("#whoDlg").close(); };
+  $("#btnSwitch").onclick = askWho;
+  $("#who").onclick = askWho;
+  $("#authorBack").onclick = function () { switchView("mine"); window.scrollTo(0, 0); };
+
+  /* ---- 分頁 ---- */
+  function switchView(v) {
+    ["mine", "all", "rules", "author"].forEach(function (k) {
+      var sec = $("#v-" + k);
+      if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
+    });
+    document.querySelectorAll("nav button").forEach(function (b) {
+      b.className = (b.dataset.v === v) ? "on" : "";
+    });
+  }
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.onclick = function () {
+      if (b.dataset.v === "mine") renderMine();
+      switchView(b.dataset.v);
+      window.scrollTo(0, 0);
+    };
   });
+
+  /* ---- 開站 ---- */
+  fetch("data/gallery.json", { cache: "no-store" })
+    .then(function (r) { return r.json(); })
+    .then(function (data) {
+      G = data;
+      if (me && !(G.members || {})[me]) me = "";
+      $("#whoName").textContent = me ? nameOf(me) : "—";
+      renderAll();
+    })
+    .catch(function (err) {
+      $("#allEmpty").hidden = false;
+      $("#mineEmpty").hidden = false;
+      var msg = "<b>讀唔到資料。</b><br>" + String((err && err.message) || err);
+      $("#allEmpty").innerHTML = msg;
+    });
 })();
 </script>
 </body>
