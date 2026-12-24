@@ -6,6 +6,7 @@
 <title>香港每日題目 · MUSEA DAILY</title>
 <meta name="description" content="MUSEA DAILY（香港每日題目）— 每日一個提示字詞，兩個人各自用 AI 出作品（圖或片＋故事）。冇分數，只有每日任務。">
 <meta name="theme-color" content="#171513">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <style>
 :root{
   --bg:#171513; --fg:#f4f3f1; --mut:#9a9079; --line:#3a352c; --card:#211e1a;
@@ -17,9 +18,12 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
   padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
-header{padding:30px 20px 16px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.03em}
-.sub{margin-top:7px;font-size:11px;letter-spacing:.26em;color:var(--acc)}
+header{padding:26px 20px 16px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
+.mark{width:36px;height:36px;flex:0 0 auto}
+.word{display:flex;flex-direction:column;line-height:1}
+.w1{font-size:21px;font-weight:600;letter-spacing:.26em;color:var(--fg)}
+.w2{font-size:10px;letter-spacing:.58em;color:var(--acc);margin-top:7px}
 main{padding:8px 20px 20px}
 section[hidden]{display:none}
 .h2{font-size:12px;letter-spacing:.18em;color:var(--mut);margin:30px 0 10px;font-weight:600}
@@ -77,8 +81,18 @@ dialog::backdrop{background:rgba(0,0,0,.72)}
 </head>
 <body>
 <header>
-  <h1>香港每日題目</h1>
-  <div class="sub">MUSEA DAILY</div>
+  <div class="logo">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 2.5 L37.5 20 L20 37.5 L2.5 20 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M20 11 L29 20 L20 29 L11 20 Z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M20 2.5 V37.5 M2.5 20 H37.5" stroke="currentColor" stroke-width=".6" opacity=".55"/>
+      <circle cx="20" cy="20" r="1.7" fill="currentColor"/>
+    </svg>
+    <div class="word">
+      <span class="w1">MUSEA</span>
+      <span class="w2">DAILY</span>
+    </div>
+  </div>
 </header>
 <main>
   <section id="v-today">
