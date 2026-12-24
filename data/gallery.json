@@ -2,14 +2,11 @@
   "title": "MUSEA",
   "members": {
     "roy": {
-      "name": "Roy"
+      "name": "Roy",
+      "github": "fung2222"
     },
     "friend": {
       "name": "朋友"
-    },
-    "tester": {
-      "name": "測試",
-      "github": "fung2222"
     }
   },
   "items": [
