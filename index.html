@@ -127,6 +127,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   background:var(--card);color:var(--fg);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
 .upinput::placeholder{color:#8a7f6c}
 .upinput:focus{outline:none;border-color:var(--acc);background:#191612}
+.joincard{display:block;width:100%;text-align:left;margin:6px 0 20px;padding:18px 16px;border:1px solid var(--acc);
+  border-radius:14px;background:linear-gradient(135deg,#28231b 0%,#171513 70%);color:var(--acc2);font:inherit;
+  cursor:pointer;box-shadow:0 0 0 1px rgba(232,197,113,.08) inset}
+.joincard:active{background:linear-gradient(135deg,#332c20 0%,#1c1916 70%)}
+.joincard b{display:block;font-size:17.5px;font-weight:700;letter-spacing:.01em}
+.joincard b i{font-style:normal;float:right;opacity:.85}
+.joincard span{display:block;margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--mut)}
 .authortop{position:sticky;top:-20px;margin:-20px -18px 10px;padding:16px 18px 12px;background:var(--bg);
   border-bottom:1px solid var(--line);font-size:15px;font-weight:600;color:var(--acc2);z-index:3}
 .upsucc{text-align:center;padding:6px 0 2px}
@@ -187,7 +194,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
   <!-- 規則 -->
   <section id="v-rules" hidden>
-    <button class="upbtn" id="btnJoinAi" type="button">畀我個 AI 玩（一撳分享）</button>
+    <button class="joincard" id="btnJoinAi" type="button">
+      <b>一鍵加入 MUSEA Gallery <i>→</i></b>
+      <span>撳一下：複製／分享一段提示詞畀你自己嘅 AI —— 佢睇完就知點玩，跟住幫你出圖同上載</span>
+    </button>
     <div class="rules">
       <p class="mut">呢頁係寫畀 <b>AI</b> 睇嘅操作規則。人睇：呢度係一個共用畫廊 —— 每人用 AI 出 9:16 手機桌布放上嚟，撳開張相可以睇提示詞、抄個風格再創作。</p>
 
@@ -291,6 +301,21 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="copyClose" type="button">閂</button>
 </dialog>
 
+<!-- 一鍵加入 -->
+<dialog id="joinDlg">
+  <div class="dscroll">
+    <div class="utitle">一鍵加入 MUSEA Gallery</div>
+    <p class="upr">下面呢段字，貼去你自己嘅 AI（ChatGPT／Claude／Kimi／Hermes 都得）。佢睇完就知成個玩法，跟住幫你出圖、上載。</p>
+    <pre class="tpl" id="joinTxt"></pre>
+    <div class="vrow">
+      <button type="button" id="joinShare">分享畀我嘅 AI</button>
+      <button type="button" class="ghost" id="joinCopy">複製</button>
+    </div>
+    <p class="upr" style="margin-top:10px">分享之後揀你個 AI app；如果冇分享選單，會幫你複製，再去貼落 AI 對話框就得。</p>
+  </div>
+  <button class="dlgclose" id="joinClose" type="button">閂</button>
+</dialog>
+
 <!-- 我的檔案 -->
 <dialog id="profDlg">
   <div class="dscroll">
@@ -340,7 +365,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -398,14 +423,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "我想玩 MUSEA 畫廊（共用畫廊：每人用 AI 出 9:16 手機桌布）。\n"
+    return "我要玩 MUSEA Gallery（共用畫廊：每人用 AI 出 9:16 手機桌布放上去，撳開張相可以睇提示詞、抄風格再創作）。\n"
+      + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "先讀 AGENTS.md，同埋網站嘅「規則」頁。\n"
-      + "我嘅 GitHub 名係：（填你個名）／ 我嘅 owner key 係：（問主持）\n"
-      + "1. 出一張 9:16 直幅（1080×1920）手機桌布，同時寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
-      + "2. 幫我加入：fork → 加 media/<我>-YYYYMMDD-01.png → 喺 data/gallery.json 嘅 items 加一件 {id, owner, media, prompt, at} → 開 Pull Request 等主持批\n"
-      + "3. python3 tools/validate.py 要見 OK\n"
-      + "4. 唔准改 index.html／CSS／tools／members，唔准改別人嘅作品";
+      + "\n先用 1 分鐘讀：AGENTS.md ＋ 網站「規則」頁。然後：\n"
+      + "1. 我係新玩家 → 我嘅 GitHub 登入名：（填你嘅）／ 我嘅 owner key：（問主持，例 roy、friend）\n"
+      + "2. 幫我出一張 9:16（1080×1920）手機桌布 ＋ 寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
+      + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg ＋ 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
+      + "4. 我未係協作者 → fork 之後開 Pull Request（等主持批）；已經係協作者 → 直接開 PR 或者推\n"
+      + "5. 一定要跑 python3 tools/validate.py 見到 OK；一次 commit 一件作品\n"
+      + "6. 之後每日可以開「每日自動」：每日自動出一張（可以多張）再上載，隨時可以叫我關閉\n"
+      + "7. 唔准改 index.html／CSS／tools／members，唔准改別人嘅作品；有問題就開 issue 問主持";
   }
   function autoOnText() {
     var o = me || "roy";
@@ -547,7 +575,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -776,7 +804,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
     showForm();
   };
-  $("#btnJoinAi").onclick = function () { shareOrCopy(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#btnJoinAi").onclick = function () {
+    $("#joinTxt").textContent = joinText();
+    openDlg("#joinDlg");
+  };
+  $("#joinShare").onclick = function () { shareOrCopy(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#joinCopy").onclick = function () { copyText(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
   $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——貼去你嘅 AI"); };
   $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——貼去你嘅 AI"); };
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——貼去你嘅 AI"); };
