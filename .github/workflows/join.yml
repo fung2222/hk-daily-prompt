@@ -30,6 +30,7 @@ jobs:
         id: proc
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
           set +e
           python3 tools/join.py > /tmp/out.txt 2>&1
@@ -63,6 +64,24 @@ jobs:
           gh pr create --base main --head "$BR" --title "join: ${LOGIN}" \
             --body "自動加入申請（issue #${N}）：加 ${LOGIN} 落 members。" --label join
           gh pr merge "$BR" --auto --merge --delete-branch
+
+      - name: 自動邀請做協作者（如果有 JOIN_ADMIN_TOKEN）
+        if: steps.proc.outputs.exit == '0'
+        env:
+          ADMIN_TOKEN: ${{ secrets.JOIN_ADMIN_TOKEN }}
+          LOGIN: ${{ github.event.issue.user.login }}
+        run: |
+          set +e
+          if [ -z "$ADMIN_TOKEN" ]; then
+            echo "冇設 JOIN_ADMIN_TOKEN，跳過自動邀請（主持要自己喺 Settings → Collaborators 加）"
+            exit 0
+          fi
+          CODE=$(curl -s -o /tmp/inv.json -w '%{http_code}' -X PUT \
+            -H "Authorization: Bearer $ADMIN_TOKEN" -H "Accept: application/vnd.github+json" \
+            -d '{"permission":"push"}' \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/collaborators/${LOGIN}")
+          echo "邀請 ${LOGIN} 做協作者 → HTTP ${CODE}"
+          cat /tmp/inv.json || true
 
       - name: 留言（成功）
         if: steps.proc.outputs.exit == '0'

@@ -51,6 +51,12 @@ def main():
     if not GH_RE.match(login):
         print(f"FAIL GitHub 登入名唔啱：{login!r}")
         return 1
+
+    author = os.environ.get("ISSUE_AUTHOR", "").strip()
+    if author and author.lower() != login.lower():
+        print(f"FAIL 你填嘅 GitHub 登入名（{login}）同開 issue 嗰個帳號（{author}）唔同 —— "
+              f"請用你自己嘅 GitHub 帳號開申請，再填返同一個名")
+        return 1
     if not KEY_RE.match(key):
         print(f"FAIL owner key 要 2–20 字細楷英文字母／數字／- _：{key!r}")
         return 1
