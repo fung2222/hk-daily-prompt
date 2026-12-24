@@ -116,6 +116,19 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 .chip{padding:13px 18px;border:1px solid var(--acc);border-radius:10px;background:transparent;
   color:var(--acc2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
 
+.ucopied{margin-top:10px;font-size:12.5px;color:var(--acc2);min-height:18px}
+.upform{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0e0d0c}
+.upprev{display:block;margin:0 auto;max-height:38vh;max-width:64%;width:auto;aspect-ratio:9/16;object-fit:cover;
+  border:1px solid var(--line);border-radius:10px;background:#000}
+.uplabel{font-size:10.5px;letter-spacing:.18em;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.upinput{display:block;width:100%;margin:0;padding:12px 13px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--fg);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
+.upinput::placeholder{color:#8a7f6c}
+.upinput:focus{outline:none;border-color:var(--acc);background:#191612}
+.upsucc{text-align:center;padding:6px 0 2px}
+.upsucc .big{font-size:19px;font-weight:700;color:var(--acc2)}
+.upsucc .sm{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.7}
+
 /* 規則 */
 .rules p{font-size:14.5px;line-height:1.78;margin:0 0 13px}
 .rules p.mut{color:var(--mut);font-size:13.5px}
@@ -626,12 +639,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
     var media = "media/" + id + ".jpg";
     var msg = "gallery " + o + ": " + promptText.slice(0, 20);
-    data.items.push({ id: id, owner: o, media: media, prompt: promptText, at: isoLocal(new Date()) });
+    var newItem = { id: id, owner: o, media: media, prompt: promptText, at: isoLocal(new Date()) };
+    data.items.push(newItem);
     var jsonB64 = strToB64(JSON.stringify(data, null, 2) + "\n");
     try {
       await ghPut(media, b64FromBuf(buf), msg, "main");
       await ghPut("data/gallery.json", jsonB64, msg, "main", g.sha);
-      return { mode: "main", id: id };
+      return { mode: "main", id: id, item: newItem };
     } catch (e) {
       if (e.status !== 403 && e.status !== 409 && e.status !== 422) throw e;
     }
@@ -645,7 +659,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       title: msg, head: branch, base: "main",
       body: "由網站直接上載（owner: " + o + "）。請主持批。"
     });
-    return { mode: "pr", id: id };
+    return { mode: "pr", id: id, item: newItem };
   }
 
   function showPick() {
@@ -656,19 +670,19 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   function showForm() {
     var hasTok = !!lsGet(TOKEN_KEY);
-    var h = '<img id="upPrev" class="upprev" alt="">'
-      + '<div class="plabel">提示詞（必填）</div>'
+    var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
+      + '<div class="uplabel">提示詞（必填）</div>'
       + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="題材、光線、鏡頭、色調、畫風、9:16"></textarea>';
     if (!hasTok) {
-      h += '<div class="plabel">GitHub 鑰匙（只記喺呢部手機）</div>'
+      h += '<div class="uplabel">GitHub 鑰匙（只記喺呢部手機）</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或者 github_pat_…">'
         + '<p class="upr" style="margin:8px 0 0">冇鑰匙？去 '
         + '<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a>'
         + ' 造一個 classic token，勾 <b>repo</b>。</p>';
     }
-    h += '<div class="vrow"><button type="button" id="upGo">上載</button>'
+    h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">上載</button>'
       + '<button type="button" class="ghost" id="upCancel">取消</button></div>'
-      + '<div class="ucopied" id="upMsg"></div>';
+      + '<div class="ucopied" id="upMsg"></div></div>';
     $("#upBody").innerHTML = h;
     var img = $("#upPrev");
     compressImage(upFile_).then(function (b) { img.src = URL.createObjectURL(b); })
@@ -684,15 +698,31 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       btn.disabled = true; msgEl.textContent = "上載中…";
       try {
         var r = await doUpload(upFile_, pr);
-        msgEl.textContent = r.mode === "main" ? "上載成功！" : "已交，等主持批准（PR）";
-        toast(r.mode === "main" ? "上載成功" : "已交，等主持批准");
-        loadGallery();
-        setTimeout(function () {
+        // 即刻寫入本地資料，唔使等 GitHub Pages 更新
+        if (r.mode === "main" && G && Array.isArray(G.items)) {
+          G.items.push(r.item);
+          renderAll();
+          if (!$("#v-mine").hasAttribute("hidden")) renderMine();
+        }
+        $("#upBody").innerHTML =
+          '<div class="upsucc"><div class="big">'
+          + (r.mode === "main" ? "上載成功" : "已交，等主持批准")
+          + '</div><div class="sm">'
+          + (r.mode === "main" ? "已經加入你嘅畫廊（新 → 舊會排最上）。" : "主持批准後就會出現喺「全部」。")
+          + '<br>提示詞：' + String(pr).slice(0, 60).replace(/</g, "&lt;") + '</div></div>'
+          + '<div class="vrow"><button type="button" id="upDone">睇我嘅畫廊</button>'
+          + '<button type="button" class="ghost" id="upMore">再上載一張</button></div>';
+        $("#upDone").onclick = function () {
           dlgClose($("#upDlg")); $("#upBody").innerHTML = ""; markOpt(""); upFile_ = null;
-        }, 1400);
+          switchView("mine"); window.scrollTo(0, 0);
+        };
+        $("#upMore").onclick = function () { $("#upBody").innerHTML = ""; markOpt(""); showPick(); };
+        toast(r.mode === "main" ? "上載成功" : "已交，等主持批准");
+        setTimeout(function () { loadGallery(); }, 4000);   // 背景再同步一次
       } catch (e) {
         msgEl.textContent = "失敗：" + ((e && e.message) || e);
-      } finally { btn.disabled = false; }
+        btn.disabled = false;
+      }
     };
     revealBody();
   }
@@ -773,7 +803,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     .catch(function () { AUTO = {}; });
 
   function loadGallery() {
-    return fetch("data/gallery.json", { cache: "no-store", headers: { "Cache-Control": "no-cache" } })
+    return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (data) {
         G = data;
