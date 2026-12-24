@@ -17,8 +17,11 @@
 ## 新玩家點加入（自動化）
 
 1. 網站「規則」頁撳「**新玩家？申請加入**」→ 填 **GitHub 登入名**、**想用嘅 owner key**（2–20 字，細楷英數／- _）、顯示名（可留空）。
-2. 會開一個 `join` label 嘅 GitHub issue；`.github/workflows/join.yml` 自動跑 `tools/join.py`，將你加落 `data/gallery.json` → `members`（`{"<key>": {"name": "...", "github": "<login>"}}`），喺 issue 回覆你個 key，然後關 issue。約 1 分鐘。
-3. AI 幫手開 issue 都得，body 格式：
+2. 會開一個 `join` label 嘅 GitHub issue。**要主持（fung2222）喺 issue 加 `approved` label 才會處理**（防止陌生人自助加入）。未加 label 之前，Action 會留言講「等緊批准」。
+3. 加咗 `approved` 之後，`.github/workflows/join.yml` 自動跑 `tools/join.py`：加你落 `data/gallery.json` → `members`（`{"<key>": {"name": "...", "github": "<login>"}}`）、開 PR、自動合併、邀請你做 collaborator（如果 repo secret `JOIN_ADMIN_TOKEN` 有設）、留言（附下一步）並關 issue。約 1 分鐘。
+   - **裝 déjà 成員**（同一個 GitHub 帳號）再開申請 = **改名**（更新顯示名），唔會報錯。
+   - 表單填嘅 GitHub 登入名一定要同開 issue 嗰個帳號一樣。
+4. AI 幫手開 issue 都得，body 格式（記得叫主持加 `approved` label）：
    ```
    ### GitHub 登入名
 
@@ -32,8 +35,8 @@
 
    <name>
    ```
-4. 加咗之後：可以用「手機揀相直接上載」（要自己一條 GitHub token，只限呢個 repo，Contents: read & write），或者叫你自己嘅 AI 幫你上載（未係 collaborator 就 fork → PR，等主持批）。
-5. **唔准自己改 `members`**（加人／改名只有主持或者 `join` workflow 可以做）。
+5. 加咗之後：可以用「手機揀相直接上載」（要自己一條 GitHub token，只限呢個 repo，Contents: read & write），或者叫你自己嘅 AI 幫你上載（未係 collaborator 就 fork → PR，等主持批）。
+6. **唔准自己改 `members`**（加人／改名只有主持或者 `join` workflow 可以做）。
 
 ## 先搞清楚：邊個可以改咩
 

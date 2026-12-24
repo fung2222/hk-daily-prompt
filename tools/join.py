@@ -66,13 +66,27 @@ def main():
         gal = json.load(f)
 
     members = gal.setdefault("members", {})
+
+    # 已經係成員？→ 當係改名（更新顯示名），唔好報錯
+    existing = None
+    for k, v in members.items():
+        if str(v.get("github") or "").lower() == login.lower():
+            existing = k
+            break
+    if existing:
+        if name and name[:20] != members[existing].get("name"):
+            members[existing]["name"] = name[:20]
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(gal, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+        print(f"UPDATED {existing} ↔ {login}（顯示名：{members[existing].get('name')}）")
+        print(f"MEMBER_KEY={existing}")
+        print("MEMBER_ACTION=update")
+        return 0
+
     if key in members:
         print(f"FAIL owner key {key!r} 已經有人用")
         return 1
-    for k, v in members.items():
-        if str(v.get("github") or "").lower() == login.lower():
-            print(f"FAIL GitHub 帳號 {login} 已經係成員（{k}）")
-            return 1
 
     members[key] = {"name": name[:20], "github": login}
     gal["members"] = members
@@ -82,6 +96,7 @@ def main():
 
     print(f"JOINED {key} ↔ {login}（{name[:20]}）")
     print(f"MEMBER_KEY={key}")
+    print("MEMBER_ACTION=add")
     return 0
 
 

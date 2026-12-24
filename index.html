@@ -41,6 +41,8 @@ section[hidden]{display:none}
   background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
 
 /* 畫廊格：三欄、緊貼、直角、細線 */
+.membersline{font-size:11.5px;color:var(--mut);letter-spacing:.02em;margin:2px 0 12px;line-height:1.6}
+.membersline b{color:var(--acc2);font-weight:600}
 .bar2{display:flex;gap:10px;margin:-4px 0 12px}
 .bar2 .minibtn{flex:1;text-align:center}
 .autorow{font-size:12px;color:var(--acc2);border:1px solid var(--line);border-radius:9px;
@@ -188,6 +190,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
   <!-- 全部 -->
   <section id="v-all" hidden>
+    <div class="membersline" id="membersLine"></div>
     <div class="grid" id="allGrid"></div>
     <div class="empty" id="allEmpty" hidden></div>
   </section>
@@ -208,7 +211,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>加入做玩家</h3>
       <p class="mut"><b>流程（畀 AI 睇）</b>：新玩家撳「新玩家？申請加入」→ 自動開 `join` issue → Action 自動加 `members`、開 PR、自動合併、關 issue。想用「手機揀相直接上載」先要主持喺 GitHub <b>Settings → Collaborators</b> 加佢做協作者；加完主持要喺 `members` 補 `"github": "佢登入名"`，guard 先認得佢只可以改自己嘅相。未做協作者都可以用 fork → PR 交作品。</p>
-      <p>新玩家撳「<b>新玩家？申請加入</b>」→ 填 GitHub 登入名、想要嘅 owner key（2–20 字，細楷英數／- _）、顯示名（可留空）→ 交出就自動開 issue；GitHub Action <code>join.yml</code> 會自動加你入 <code>members</code>，再喺 issue 回覆你個 key。<br>
+      <p>新玩家撳「<b>新玩家？申請加入</b>」→ 填 GitHub 登入名、想要嘅 owner key（2–20 字，細楷英數／- _）、顯示名（可留空）→ 交出就自動開 issue。<b>主持喺 issue 撳 <code>approved</code> label 之後</b>，Action 會自動加你入 <code>members</code>、邀請你做協作者、回覆你個 key。同一個 GitHub 帳號再申請 ＝ 改名（更新顯示名）。<br>
       AI 幫手都得：開一個 <code>join</code> label 嘅 issue，body 用格式 <code>### GitHub 登入名</code> / <code>### 想用嘅 owner key</code> / <code>### 顯示名（可以唔填）</code>。</p>
 
       <h3>主持</h3>
@@ -540,7 +543,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function renderMine() {
     fill("#mineGrid", "#mineEmpty", sortedItems().filter(function (it) { return it.owner === me; }), EMPTY_MINE());
   }
+  function paintMembers() {
+    var ms = (G && G.members) || {};
+    var keys = Object.keys(ms);
+    var el = $("#membersLine");
+    if (!el) return;
+    el.innerHTML = keys.length
+      ? "而家玩緊：" + keys.map(function (k) { return "<b>" + nameOf(k) + "</b>"; }).join("、")
+      : "";
+  }
   function renderAll() {
+    paintMembers();
     fill("#allGrid", "#allEmpty", sortedItems(),
       "<b>未有作品。</b><br>撳「我的畫廊」→「上載作品」，第一張由你開始。");
     renderMine();
