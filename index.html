@@ -461,9 +461,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
     shot.appendChild(img);
     shot.onclick = function () { openViewer(item, list); };
-    var au = document.createElement("button");
-    au.type = "button"; au.className = "au"; au.textContent = nameOf(item.owner);
-    au.onclick = function (ev) { ev.stopPropagation(); goAuthor(item.owner); };
+    var au = document.createElement("span");
+    au.className = "au"; au.textContent = nameOf(item.owner);   // 只係標籤，撳佢都會開相
     cell.appendChild(shot); cell.appendChild(au);
     return cell;
   }
