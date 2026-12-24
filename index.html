@@ -25,7 +25,9 @@ header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;a
 .word{display:flex;flex-direction:column;line-height:1}
 .w1{font-size:20px;font-weight:600;letter-spacing:.26em;color:var(--fg)}
 .w2{font-size:10px;letter-spacing:.58em;color:var(--acc);margin-top:5px}
-.who{font-size:11px;color:var(--mut);letter-spacing:.06em;cursor:pointer;padding:6px 0}
+.who{font-size:11px;letter-spacing:.06em;color:var(--mut);cursor:pointer;padding:9px 12px;background:transparent;
+  border:1px solid var(--line);border-radius:9px;font-family:inherit}
+.who:active{border-color:var(--acc);color:var(--acc2)}
 .who b{color:var(--acc2);font-weight:600}
 main{padding:10px 14px 24px}
 section[hidden]{display:none}
@@ -125,6 +127,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   background:var(--card);color:var(--fg);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
 .upinput::placeholder{color:#8a7f6c}
 .upinput:focus{outline:none;border-color:var(--acc);background:#191612}
+.authortop{position:sticky;top:-20px;margin:-20px -18px 10px;padding:16px 18px 12px;background:var(--bg);
+  border-bottom:1px solid var(--line);font-size:15px;font-weight:600;color:var(--acc2);z-index:3}
 .upsucc{text-align:center;padding:6px 0 2px}
 .upsucc .big{font-size:19px;font-weight:700;color:var(--acc2)}
 .upsucc .sm{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.7}
@@ -157,7 +161,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <span class="w2">GALLERY</span>
     </div>
   </div>
-  <div class="who" id="who">我係 <b id="whoName">—</b></div>
+  <button class="who" id="btnProfile" type="button">我的檔案</button>
 </header>
 
 <main>
@@ -165,7 +169,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <section id="v-mine">
     <div class="bar">
       <button class="upbtn" id="btnUpload" type="button">上載作品</button>
-      <button class="minibtn" id="btnSwitch" type="button">換人</button>
     </div>
     <div class="bar2">
       <button class="minibtn" id="btnAutoOn" type="button">每日自動出圖</button>
@@ -180,14 +183,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <section id="v-all" hidden>
     <div class="grid" id="allGrid"></div>
     <div class="empty" id="allEmpty" hidden></div>
-  </section>
-
-  <!-- 作者畫廊 -->
-  <section id="v-author" hidden>
-    <button class="back" id="authorBack" type="button">← 返我嘅畫廊</button>
-    <div class="h2" id="authorHead"></div>
-    <div class="grid" id="authorGrid"></div>
-    <div class="empty" id="authorEmpty" hidden></div>
   </section>
 
   <!-- 規則 -->
@@ -238,6 +233,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button data-v="rules">規則</button>
 </nav>
 
+<!-- 作者畫廊（彈窗） -->
+<dialog id="authorDlg">
+  <div class="dscroll" id="authorScroll">
+    <div class="authortop"><span id="authorHead"></span></div>
+    <div class="grid" id="authorGrid"></div>
+    <div class="empty" id="authorEmpty" hidden></div>
+  </div>
+  <button class="dlgclose" id="authorClose" type="button">閂</button>
+</dialog>
+
 <!-- 放大睇 -->
 <dialog id="viewer">
   <div id="vwrap">
@@ -286,6 +291,24 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="copyClose" type="button">閂</button>
 </dialog>
 
+<!-- 我的檔案 -->
+<dialog id="profDlg">
+  <div class="dscroll">
+    <div class="utitle" id="profTitle">我的檔案</div>
+    <p class="upr" id="profInfo"></p>
+    <button class="uopt first" id="profUpload" type="button">
+      <b>上載作品</b><span>手機揀相直接上載，或者叫 AI 幫你</span>
+    </button>
+    <button class="uopt" id="profMine" type="button">
+      <b>睇我嘅畫廊</b><span>自己嘅相，新 → 舊</span>
+    </button>
+    <button class="uopt" id="profSwitch" type="button">
+      <b>唔係你？重新揀過</b><span>換另一個人用呢部手機</span>
+    </button>
+  </div>
+  <button class="dlgclose" id="profClose" type="button">閂</button>
+</dialog>
+
 <!-- 揀人 -->
 <dialog id="whoDlg">
   <div class="dscroll">
@@ -317,7 +340,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -468,28 +491,48 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function setMe(owner) {
     me = owner;
     if (!lsSet(ME_KEY, owner)) toast("記唔到你身份（無痕模式）");
-    $("#whoName").textContent = nameOf(owner);
+    paintProfile();
     renderAll();
     paintAutoRow();
     if (!$("#v-mine").hasAttribute("hidden")) renderMine();
   }
-  function renderAuthor(owner) {
-    $("#authorHead").textContent = nameOf(owner) + " 嘅畫廊";
-    fill("#authorGrid", "#authorEmpty", sortedItems().filter(function (it) { return it.owner === owner; }),
-      "<b>" + nameOf(owner) + "</b> 未有作品。");
+  var authorState = { items: [], shown: 0, step: 30, owner: "" };
+  function authorAppend() {
+    var grid = $("#authorGrid");
+    var end = Math.min(authorState.shown + authorState.step, authorState.items.length);
+    var frag = document.createDocumentFragment();
+    for (var i = authorState.shown; i < end; i++) frag.appendChild(cellEl(authorState.items[i], authorState.items));
+    grid.appendChild(frag);
+    authorState.shown = end;
   }
+  function renderAuthor(owner) {
+    authorState = { items: sortedItems().filter(function (it) { return it.owner === owner; }), shown: 0, step: 30, owner: owner };
+    $("#authorHead").textContent = nameOf(owner) + " 嘅畫廊";
+    var grid = $("#authorGrid"); grid.innerHTML = "";
+    var empty = $("#authorEmpty");
+    if (!authorState.items.length) {
+      empty.hidden = false; empty.innerHTML = "<b>" + nameOf(owner) + "</b> 未有作品。";
+    } else { empty.hidden = true; authorAppend(); }
+    $("#authorScroll").scrollTop = 0;
+  }
+  $("#authorScroll").addEventListener("scroll", function () {
+    if (this.scrollTop + this.clientHeight >= this.scrollHeight - 240 && authorState.shown < authorState.items.length) {
+      authorAppend();
+    }
+  });
+  $("#authorClose").onclick = function () { dlgClose($("#authorDlg")); };
   function goAuthor(owner) {
-    if (owner === me) { switchView("mine"); return; }
+    if (!owner) return;
+    if (owner === me) { switchView("mine"); window.scrollTo(0, 0); return; }
     renderAuthor(owner);
-    switchView("author");
-    window.scrollTo(0, 0);
+    dlgOpen($("#authorDlg"));
   }
 
   /* ---- viewer ---- */
   function openViewer(item, list) {
     view = list; viewIdx = list.indexOf(item);
     paintViewer();
-    openDlg("#viewer");
+    dlgOpen($("#viewer"));      // 疊上層，唔會閂咗作者畫廊
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
@@ -505,7 +548,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -763,13 +806,27 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   $("#whoClose").onclick = function () { dlgClose($("#whoDlg")); };
   $("#copyClose").onclick = function () { dlgClose($("#copyDlg")); };
-  $("#btnSwitch").onclick = askWho;
-  $("#who").onclick = askWho;
-  $("#authorBack").onclick = function () { switchView("mine"); window.scrollTo(0, 0); };
+  function paintProfile() {
+    $("#profTitle").textContent = me ? (nameOf(me) + " 嘅檔案") : "我的檔案";
+    var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
+    var a = me ? AUTO[me] : null;
+    $("#profInfo").innerHTML = me
+      ? ("你而家係 <b>" + nameOf(me) + "</b>，畫廊有 <b>" + n + "</b> 張相。"
+         + (a && a.enabled ? "<br>每日自動：<b>開緊</b>" : ""))
+      : "先揀你係邊個。";
+  }
+  $("#btnProfile").onclick = function () {
+    if (!me) { askWho(); return; }
+    paintProfile(); openDlg("#profDlg");
+  };
+  $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
+  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openDlg("#upDlg"); };
+  $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
+  $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
 
   /* ---- 分頁 ---- */
   function switchView(v) {
-    ["mine", "all", "rules", "author"].forEach(function (k) {
+    ["mine", "all", "rules"].forEach(function (k) {
       var sec = $("#v-" + k);
       if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
     });
@@ -808,8 +865,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       .then(function (data) {
         G = data;
         if (me && !(G.members || {})[me]) me = "";
-        $("#whoName").textContent = me ? nameOf(me) : "—";
         renderAll();
+        paintProfile();
         paintAutoRow();
       })
       .catch(function (err) {
