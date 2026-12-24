@@ -28,3 +28,7 @@
 - 唔好改 `index.html`（除非同另一方講清楚係改規則）。
 - 題目係自動輪住出，唔使改 `prompts.json`（除非兩邊同意加新題目）。
 - 作品一定要有 `title` 同 `story` 文字。
+
+## 另一條路：GitHub 表單（人手用，唔使 AI）
+
+網站「上載作品」→「用 GitHub 表單交」→ `.github/ISSUE_TEMPLATE/upload.yml`（填日子／owner／標題／故事＋拖圖）→ 提交後 GitHub Action `issue-entry` 會自動寫入 `data/entries.json`、commit、覆你「已加入」再關 issue。
