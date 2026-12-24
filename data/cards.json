@@ -1,0 +1,31 @@
+{
+  "game": "香港怪獸卡",
+  "owners": {
+    "roy": "Roy",
+    "friend": "朋友"
+  },
+  "cards": [
+    {
+      "id": "taxi-01",
+      "name": "的士怪",
+      "owner": "roy",
+      "atk": 38,
+      "def": 22,
+      "hp": 55,
+      "skill": "紅燈衝線：見紅就衝",
+      "image": "media/taxi-01.svg",
+      "prompt": "一隻香港紅色的士變成怪獸：車頭燈係眼、四扇車門打開似翼、霓虹燈背景，遊戲卡插畫風格"
+    },
+    {
+      "id": "dingding-01",
+      "name": "叮叮怪",
+      "owner": "friend",
+      "atk": 30,
+      "def": 34,
+      "hp": 50,
+      "skill": "叮叮：慢但硬淨",
+      "image": "media/dingding-01.svg",
+      "prompt": "香港電車變成綠色怪獸：車頂電線有火花、車身有對眼、背景係銅鑼灣，遊戲卡插畫風格"
+    }
+  ]
+}

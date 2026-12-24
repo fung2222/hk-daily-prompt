@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-label="的士怪">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#3a1016"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </radialGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff5f52"/>
+      <stop offset="1" stop-color="#a8120b"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2a3a44"/>
+      <stop offset="1" stop-color="#0d1418"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="1000" fill="url(#bg)"/>
+  <g fill="#16161c">
+    <rect x="40" y="560" width="90" height="260"/><rect x="150" y="480" width="80" height="340"/>
+    <rect x="760" y="500" width="88" height="320"/><rect x="870" y="590" width="90" height="230"/>
+    <rect x="250" y="610" width="60" height="210"/><rect x="660" y="620" width="60" height="200"/>
+  </g>
+  <g fill="#4a3038" opacity="0.6">
+    <rect x="60" y="600" width="14" height="16"/><rect x="90" y="640" width="14" height="16"/>
+    <rect x="172" y="520" width="14" height="16"/><rect x="200" y="580" width="14" height="16"/>
+    <rect x="782" y="540" width="14" height="16"/><rect x="812" y="600" width="14" height="16"/>
+    <rect x="892" y="630" width="14" height="16"/>
+  </g>
+  <g>
+    <rect x="486" y="250" width="28" height="90" rx="8" fill="#1c1c22"/>
+    <rect x="400" y="170" width="200" height="96" rx="16" fill="#102a5c"/>
+    <text x="500" y="238" font-size="62" text-anchor="middle" fill="#ffd9a0" font-family="PingFang HK, Noto Sans HK, sans-serif" font-weight="700">的士</text>
+  </g>
+  <path d="M190 640 Q200 470 300 420 L700 420 Q800 470 810 640 L810 760 Q810 800 770 800 L230 800 Q190 800 190 760 Z" fill="url(#body)"/>
+  <path d="M270 560 Q300 470 340 460 L660 460 Q700 470 730 560 L730 590 L270 590 Z" fill="url(#glass)"/>
+  <g fill="#ffd84a">
+    <ellipse cx="372" cy="522" rx="30" ry="18"/>
+    <ellipse cx="628" cy="522" rx="30" ry="18"/>
+  </g>
+  <g fill="#1a0d0d">
+    <ellipse cx="372" cy="524" rx="10" ry="14"/>
+    <ellipse cx="628" cy="524" rx="10" ry="14"/>
+  </g>
+  <path d="M400 620 L500 632 L600 620 L596 664 L500 650 L404 664 Z" fill="#2a0705"/>
+  <g fill="#ffd84a">
+    <rect x="250" y="690" width="86" height="46" rx="10"/>
+    <rect x="664" y="690" width="86" height="46" rx="10"/>
+  </g>
+  <g fill="#141418">
+    <circle cx="300" cy="806" r="66"/><circle cx="700" cy="806" r="66"/>
+  </g>
+  <g fill="#5b5b66">
+    <circle cx="300" cy="806" r="28"/><circle cx="700" cy="806" r="28"/>
+  </g>
+</svg>

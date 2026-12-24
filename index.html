@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>香港怪獸卡</title>
+<meta name="description" content="香港怪獸卡 — 兩個人，各自用 AI 出卡，互相對戰。">
+<meta name="theme-color" content="#08080a">
+<style>
+:root{
+  --bg:#08080a; --fg:#f4f4f0; --mut:#93938d; --line:#1e1e24; --card:#101013; --acc:#ff453a;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+a{color:var(--acc);text-decoration:none}
+header{padding:30px 20px 6px}
+h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.02em}
+.sub{margin-top:6px;font-size:11px;letter-spacing:.24em;color:var(--mut)}
+main{padding:8px 20px 20px}
+section[hidden]{display:none}
+.h2{font-size:13px;letter-spacing:.14em;color:var(--mut);margin:26px 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
+.card{cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+.card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:var(--card)}
+.card .n{margin-top:9px;font-size:17px;font-weight:600}
+.card .o{margin-top:2px;font-size:12px;color:var(--mut)}
+.card .s{margin-top:4px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.card .k{margin-top:2px;font-size:12px;color:var(--fg);opacity:.72}
+.empty{color:var(--mut);font-size:14px;padding:20px 0}
+/* battle */
+.pick{margin:14px 0 0}
+.pick .lab{font-size:12px;color:var(--mut);margin-bottom:8px}
+.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:6px 12px 6px 6px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
+.chip img{width:34px;height:34px;border-radius:7px;object-fit:cover}
+.chip.on{border-color:var(--acc)}
+.vs{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mut);margin:14px 0 0}
+#btnFight{display:block;width:100%;margin:18px 0 0;padding:16px;border:0;border-radius:12px;background:var(--acc);
+  color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+#btnFight:disabled{opacity:.35;cursor:default}
+.result{margin-top:22px}
+.win{font-size:24px;font-weight:700}
+.win small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:6px}
+.log{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.log li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.log li b{font-weight:600}
+.log li span{color:var(--mut);font-variant-numeric:tabular-nums}
+.log li.crit,.log li.crit span{color:var(--acc)}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);
+  font-size:15px}
+.board li span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+/* rules */
+.rules p{font-size:15px;line-height:1.75;margin:0 0 14px;color:var(--fg)}
+.rules p.mut{color:var(--mut);font-size:14px}
+.rules code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px}
+/* nav */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,8,10,.88);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:18px 0 17px;cursor:pointer}
+nav button.on{color:var(--fg)}
+/* dialog */
+dialog{border:0;padding:0;background:var(--card);color:var(--fg);border-radius:14px;width:min(92vw,420px);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
+.dbody{padding:16px 18px 18px}
+.dbody .n{font-size:21px;font-weight:700}
+.dbody .s{font-size:13px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+.dbody .k{margin-top:10px;font-size:15px}
+.dbody .p{margin-top:12px;font-size:13px;line-height:1.6;color:var(--mut)}
+.dbody button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:#1c1c22;color:var(--fg);
+  font:inherit;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>香港怪獸卡</h1>
+  <div class="sub">HK MONSTER CARDS</div>
+</header>
+<main>
+  <section id="v-cards">
+    <div class="h2">卡冊</div>
+    <div id="grid" class="grid"></div>
+  </section>
+
+  <section id="v-battle" hidden>
+    <div class="h2">排行榜</div>
+    <ol id="board" class="board"></ol>
+    <div class="h2">揀卡對戰</div>
+    <div id="picks"></div>
+    <div class="vs">VS</div>
+    <button id="btnFight" disabled>開戰</button>
+    <div id="result" class="result"></div>
+  </section>
+
+  <section id="v-rules" hidden>
+    <div class="h2">規則</div>
+    <div class="rules">
+      <p>每張卡：<b>攻 10–50</b>、<b>防 0–40</b>、<b>血 20–60</b>；三樣加埋 <b>≤ 120</b>。</p>
+      <p>對戰：攻高嗰張先手。每回合傷害 = 攻 − 對方防 ÷ 2（最少 1）；每第 3 回合<b>暴擊 ×1.5</b>。血跌到 0 就輸。</p>
+      <p class="mut">同兩張卡打幾多次都會係同一個結果（冇隨機）。技能文字係風味，唔影響數字。</p>
+      <p>出卡：改 <code>data/cards.json</code>，圖放入 <code>media/</code>，跑 <code>python3 tools/validate.py</code>，然後 push。<br>詳細步驟：<code>AGENTS.md</code>。</p>
+      <p class="mut">呢個遊戲由兩個人一齊玩：各自用自己嘅 AI 出卡，互相欣賞、互相打。</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="cards" class="on">卡冊</button>
+  <button data-v="battle">對戰</button>
+  <button data-v="rules">規則</button>
+</nav>
+
+<dialog id="dlg">
+  <img id="dimg" alt="">
+  <div class="dbody">
+    <div class="n" id="dn"></div>
+    <div class="s" id="ds"></div>
+    <div class="k" id="dk"></div>
+    <div class="p" id="dp"></div>
+    <button id="dclose">閂</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var D = null;
+  var sel = {A: null, B: null};
+  var $ = function(s){ return document.querySelector(s); };
+
+  function ownerList(){
+    return Object.keys(D.owners);
+  }
+  function cardsOf(owner){
+    return D.cards.filter(function(c){ return c.owner === owner; });
+  }
+  function byId(id){
+    return D.cards.filter(function(c){ return c.id === id; })[0];
+  }
+  function statLine(c){
+    return "攻 " + c.atk + " ・ 防 " + c.def + " ・ 血 " + c.hp;
+  }
+
+  function renderGrid(){
+    var g = $("#grid");
+    g.innerHTML = "";
+    if (!D.cards.length) { g.innerHTML = '<div class="empty">仲未有卡。睇 AGENTS.md 出第一張。</div>'; return; }
+    D.cards.forEach(function(c){
+      var b = document.createElement("button");
+      b.className = "card";
+      b.type = "button";
+      var img = document.createElement("img");
+      img.src = c.image; img.alt = c.name; img.loading = "lazy";
+      var n = document.createElement("div"); n.className = "n"; n.textContent = c.name;
+      var o = document.createElement("div"); o.className = "o"; o.textContent = D.owners[c.owner] || c.owner;
+      var s = document.createElement("div"); s.className = "s"; s.textContent = statLine(c);
+      var k = document.createElement("div"); k.className = "k"; k.textContent = c.skill || "";
+      b.appendChild(img); b.appendChild(n); b.appendChild(o); b.appendChild(s); b.appendChild(k);
+      b.onclick = function(){ openDetail(c); };
+      g.appendChild(b);
+    });
+  }
+
+  function openDetail(c){
+    $("#dimg").src = c.image; $("#dimg").alt = c.name;
+    $("#dn").textContent = c.name;
+    $("#ds").textContent = (D.owners[c.owner] || c.owner) + " ・ " + statLine(c);
+    $("#dk").textContent = c.skill || "（冇技能字）";
+    $("#dp").textContent = c.prompt ? ("Prompt：" + c.prompt) : "";
+    $("#dlg").showModal();
+  }
+
+  function simulate(a, b){
+    var first = (a.atk > b.atk || (a.atk === b.atk && a.id < b.id)) ? a : b;
+    var second = (first === a) ? b : a;
+    var hp = {}; hp[first.id] = first.hp; hp[second.id] = second.hp;
+    var log = [], turn = 1, att = first, def = second;
+    while (hp[first.id] > 0 && hp[second.id] > 0 && turn <= 200) {
+      var dmg = Math.max(1, Math.floor(att.atk - def.def / 2));
+      var crit = (turn % 3 === 0);
+      if (crit) dmg = Math.floor(dmg * 1.5);
+      hp[def.id] = Math.max(0, hp[def.id] - dmg);
+      log.push({turn: turn, att: att.name, def: def.name, dmg: dmg, crit: crit, left: hp[def.id]});
+      var tmp = att; att = def; def = tmp; turn++;
+    }
+    var winner = hp[first.id] > 0 ? first : second;
+    return {log: log, winner: winner, hpLeft: hp[winner.id]};
+  }
+
+  function ownerPairs(){
+    var os = ownerList();
+    var pairs = [];
+    for (var i = 0; i < os.length; i++) for (var j = i + 1; j < os.length; j++) pairs.push([os[i], os[j]]);
+    return pairs;
+  }
+
+  function renderBoard(){
+    var board = $("#board");
+    board.innerHTML = "";
+    var tally = {};
+    var any = false;
+    ownerPairs().forEach(function(p){
+      cardsOf(p[0]).forEach(function(a){
+        cardsOf(p[1]).forEach(function(b){
+          any = true;
+          var r = simulate(a, b);
+          [a, b].forEach(function(c){
+            if (!tally[c.id]) tally[c.id] = {card: c, w: 0, l: 0};
+          });
+          tally[r.winner.id].w++;
+          tally[r.winner.id === a.id ? b.id : a.id].l++;
+        });
+      });
+    });
+    if (!any) { board.innerHTML = '<li><span>未有兩邊嘅卡，未開到戰</span></li>'; return; }
+    var arr = Object.keys(tally).map(function(k){ return tally[k]; });
+    arr.sort(function(x, y){
+      if (y.w !== x.w) return y.w - x.w;
+      var yr = y.w / (y.w + y.l || 1), xr = x.w / (x.w + x.l || 1);
+      if (yr !== xr) return yr - xr;
+      return x.card.id < y.card.id ? -1 : 1;
+    });
+    arr.forEach(function(t){
+      var li = document.createElement("li");
+      li.innerHTML = '<span></span>';
+      var nm = document.createElement("b"); nm.textContent = t.card.name;
+      li.insertBefore(nm, li.firstChild);
+      li.lastChild.textContent = t.w + " 勝 " + t.l + " 負 ・ " + (D.owners[t.card.owner] || t.card.owner);
+      board.appendChild(li);
+    });
+  }
+
+  function renderPicks(){
+    var wrap = $("#picks");
+    wrap.innerHTML = "";
+    var os = ownerList();
+    os.forEach(function(o, idx){
+      var key = idx === 0 ? "A" : "B";
+      var block = document.createElement("div");
+      block.className = "pick";
+      var lab = document.createElement("div");
+      lab.className = "lab";
+      lab.textContent = (D.owners[o] || o) + " 嘅卡";
+      var row = document.createElement("div");
+      row.className = "row";
+      var list = cardsOf(o);
+      if (!list.length) {
+        var e = document.createElement("div"); e.className = "empty"; e.textContent = "未有卡";
+        block.appendChild(lab); block.appendChild(e); wrap.appendChild(block); return;
+      }
+      if (!sel[key] || (byId(sel[key]) || {}).owner !== o) sel[key] = list[0].id;
+      list.forEach(function(c){
+        var b = document.createElement("button");
+        b.className = "chip" + (sel[key] === c.id ? " on" : "");
+        b.type = "button";
+        var img = document.createElement("img"); img.src = c.image; img.alt = "";
+        var t = document.createElement("span"); t.textContent = c.name;
+        b.appendChild(img); b.appendChild(t);
+        b.onclick = function(){ sel[key] = c.id; renderPicks(); $("#result").innerHTML = ""; };
+        row.appendChild(b);
+      });
+      block.appendChild(lab); block.appendChild(row); wrap.appendChild(block);
+    });
+    var a = sel.A ? byId(sel.A) : null, b = sel.B ? byId(sel.B) : null;
+    $("#btnFight").disabled = !(a && b);
+  }
+
+  function doFight(){
+    var a = byId(sel.A), b = byId(sel.B);
+    if (!a || !b) return;
+    var r = simulate(a, b);
+    var res = $("#result");
+    res.innerHTML = "";
+    var w = document.createElement("div");
+    w.className = "win";
+    w.textContent = r.winner.name + " 贏！";
+    var sm = document.createElement("small");
+    sm.textContent = "剩 " + r.hpLeft + " 血 ・ 共 " + r.log.length + " 回合";
+    w.appendChild(sm);
+    var ul = document.createElement("ul");
+    ul.className = "log";
+    r.log.forEach(function(l){
+      var li = document.createElement("li");
+      if (l.crit) li.className = "crit";
+      var b1 = document.createElement("b"); b1.textContent = l.att;
+      var s1 = document.createElement("span");
+      s1.textContent = " → " + l.def + "　-" + l.dmg + (l.crit ? " 暴擊" : "") + "（剩 " + l.left + "）";
+      li.appendChild(b1); li.appendChild(s1);
+      ul.appendChild(li);
+    });
+    res.appendChild(w); res.appendChild(ul);
+  }
+
+  function switchView(v){
+    ["cards", "battle", "rules"].forEach(function(k){
+      var sec = $("#v-" + k);
+      if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
+    });
+    document.querySelectorAll("nav button").forEach(function(b){
+      b.className = (b.dataset.v === v) ? "on" : "";
+    });
+    window.scrollTo(0, 0);
+  }
+
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.onclick = function(){ switchView(b.dataset.v); };
+  });
+  $("#btnFight").onclick = doFight;
+  $("#dclose").onclick = function(){ $("#dlg").close(); };
+
+  fetch("data/cards.json", {cache: "no-store"})
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      D = d;
+      renderGrid(); renderBoard(); renderPicks();
+    })
+    .catch(function(e){
+      $("#grid").innerHTML = '<div class="empty">讀唔到 data/cards.json（' + e.message + '）</div>';
+    });
+})();
+</script>
+</body>
+</html>
