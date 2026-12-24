@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>香港怪獸卡</title>
-<meta name="description" content="香港怪獸卡 — 兩個人，各自用 AI 出卡，互相對戰。">
+<title>香港每日題目</title>
+<meta name="description" content="香港每日題目 — 每日一個提示字詞，兩個人各自用 AI 出作品（圖或片＋故事）。冇分數，只有每日任務。">
 <meta name="theme-color" content="#08080a">
 <style>
 :root{
@@ -17,46 +17,34 @@ body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-s
   padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
 header{padding:30px 20px 6px}
-h1{margin:0;font-size:30px;font-weight:700;letter-spacing:.02em}
+h1{margin:0;font-size:28px;font-weight:700;letter-spacing:.02em}
 .sub{margin-top:6px;font-size:11px;letter-spacing:.24em;color:var(--mut)}
 main{padding:8px 20px 20px}
 section[hidden]{display:none}
-.h2{font-size:13px;letter-spacing:.14em;color:var(--mut);margin:26px 0 12px;font-weight:600}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}
-.card{cursor:pointer;background:none;border:0;padding:0;color:inherit;text-align:left;font:inherit}
-.card img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:var(--card)}
-.card .n{margin-top:9px;font-size:17px;font-weight:600}
-.card .o{margin-top:2px;font-size:12px;color:var(--mut)}
-.card .s{margin-top:4px;font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
-.card .k{margin-top:2px;font-size:12px;color:var(--fg);opacity:.72}
-.empty{color:var(--mut);font-size:14px;padding:20px 0}
-/* battle */
-.pick{margin:14px 0 0}
-.pick .lab{font-size:12px;color:var(--mut);margin-bottom:8px}
-.row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.row::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
-  border-radius:10px;padding:6px 12px 6px 6px;color:var(--fg);font:inherit;font-size:13px;cursor:pointer}
-.chip img{width:34px;height:34px;border-radius:7px;object-fit:cover}
-.chip.on{border-color:var(--acc)}
-.vs{text-align:center;font-size:12px;letter-spacing:.2em;color:var(--mut);margin:14px 0 0}
-#btnFight{display:block;width:100%;margin:18px 0 0;padding:16px;border:0;border-radius:12px;background:var(--acc);
-  color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
-#btnFight:disabled{opacity:.35;cursor:default}
-.result{margin-top:22px}
-.win{font-size:24px;font-weight:700}
-.win small{display:block;font-size:13px;font-weight:400;color:var(--mut);margin-top:6px}
-.log{margin:14px 0 0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.log li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
-.log li b{font-weight:600}
-.log li span{color:var(--mut);font-variant-numeric:tabular-nums}
-.log li.crit,.log li.crit span{color:var(--acc)}
-.board{list-style:none;margin:0;padding:0}
-.board li{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);
-  font-size:15px}
-.board li span{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums}
+.h2{font-size:13px;letter-spacing:.14em;color:var(--mut);margin:30px 0 10px;font-weight:600}
+.dayline{font-size:12px;letter-spacing:.2em;color:var(--mut);margin-top:24px}
+.prompt{font-size:clamp(40px,12vw,64px);font-weight:700;line-height:1.15;margin:8px 0 0;letter-spacing:.01em;word-break:break-word}
+.dateline{font-size:12px;color:var(--mut);margin-top:10px}
+.entry{margin-top:28px}
+.entry .media{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:12px;background:var(--card)}
+.entry video.media{aspect-ratio:auto;max-height:70vh}
+.who{font-size:12px;color:var(--mut);margin-top:10px}
+.etitle{font-size:19px;font-weight:600;margin-top:4px}
+.story{font-size:15px;line-height:1.75;margin-top:8px}
+.miss{border-bottom:1px solid var(--line);padding:18px 0;font-size:14px;color:var(--mut)}
+.miss b{color:var(--fg);font-weight:600;margin-right:6px}
+.soon{font-size:15px;color:var(--mut);margin-top:22px}
+/* all days */
+#allList{list-style:none;margin:0;padding:0}
+#allList li{border-bottom:1px solid var(--line)}
+#allList button{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:12px;background:none;
+  border:0;color:inherit;font:inherit;padding:15px 0;text-align:left;cursor:pointer}
+.ad{font-size:12px;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ap{font-size:17px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ac{font-size:12px;color:var(--mut);flex:0 0 auto;font-variant-numeric:tabular-nums}
+.ac.todo{color:var(--acc)}
 /* rules */
-.rules p{font-size:15px;line-height:1.75;margin:0 0 14px;color:var(--fg)}
+.rules p{font-size:15px;line-height:1.75;margin:0 0 14px}
 .rules p.mut{color:var(--mut);font-size:14px}
 .rules code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:13px}
 /* nav */
@@ -66,239 +54,178 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,8,10,.
 nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:18px 0 17px;cursor:pointer}
 nav button.on{color:var(--fg)}
 /* dialog */
-dialog{border:0;padding:0;background:var(--card);color:var(--fg);border-radius:14px;width:min(92vw,420px);max-height:88vh}
-dialog::backdrop{background:rgba(0,0,0,.7)}
-dialog img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
-.dbody{padding:16px 18px 18px}
-.dbody .n{font-size:21px;font-weight:700}
-.dbody .s{font-size:13px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
-.dbody .k{margin-top:10px;font-size:15px}
-.dbody .p{margin-top:12px;font-size:13px;line-height:1.6;color:var(--mut)}
-.dbody button{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:#1c1c22;color:var(--fg);
-  font:inherit;font-size:15px;cursor:pointer}
+dialog{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(92vw,440px);max-height:88vh}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.dscroll{overflow-y:auto;max-height:88vh;padding:22px 20px 10px}
+.dlgday{font-size:12px;letter-spacing:.2em;color:var(--mut)}
+.dlgprompt{font-size:34px;font-weight:700;line-height:1.2;margin:6px 0 0}
+.dlgclose{display:block;width:calc(100% - 40px);margin:14px 20px 20px;padding:13px;border:0;border-radius:10px;
+  background:#1c1c22;color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
 </style>
 </head>
 <body>
 <header>
-  <h1>香港怪獸卡</h1>
-  <div class="sub">HK MONSTER CARDS</div>
+  <h1>香港每日題目</h1>
+  <div class="sub">DAILY PROMPT</div>
 </header>
 <main>
-  <section id="v-cards">
-    <div class="h2">卡冊</div>
-    <div id="grid" class="grid"></div>
+  <section id="v-today">
+    <div class="dayline" id="dayline"></div>
+    <div class="prompt" id="prompt"></div>
+    <div class="dateline" id="dateline"></div>
+    <div id="todayEntries"></div>
   </section>
 
-  <section id="v-battle" hidden>
-    <div class="h2">排行榜</div>
-    <ol id="board" class="board"></ol>
-    <div class="h2">揀卡對戰</div>
-    <div id="picks"></div>
-    <div class="vs">VS</div>
-    <button id="btnFight" disabled>開戰</button>
-    <div id="result" class="result"></div>
+  <section id="v-all" hidden>
+    <div class="h2">全部日子（可以返轉頭補做）</div>
+    <ol id="allList"></ol>
   </section>
 
   <section id="v-rules" hidden>
     <div class="h2">規則</div>
     <div class="rules">
-      <p>每張卡：<b>攻 10–50</b>、<b>防 0–40</b>、<b>血 20–60</b>；三樣加埋 <b>≤ 120</b>。</p>
-      <p>對戰：攻高嗰張先手。每回合傷害 = 攻 − 對方防 ÷ 2（最少 1）；每第 3 回合<b>暴擊 ×1.5</b>。血跌到 0 就輸。</p>
-      <p class="mut">同兩張卡打幾多次都會係同一個結果（冇隨機）。技能文字係風味，唔影響數字。</p>
-      <p>出卡：改 <code>data/cards.json</code>，圖放入 <code>media/</code>，跑 <code>python3 tools/validate.py</code>，然後 push。<br>詳細步驟：<code>AGENTS.md</code>。</p>
-      <p class="mut">呢個遊戲由兩個人一齊玩：各自用自己嘅 AI 出卡，互相欣賞、互相打。</p>
+      <p>每日一個<b>提示字詞</b>。你同朋友各自根據提示，改寫、加長、或者自己作一個故事，出一件作品：<b>圖或片＋故事文字</b>。</p>
+      <p><b>冇分數、冇排行榜</b>。只有每日任務。</p>
+      <p>過咗嘅日子<b>可以返轉頭做</b>（隨時補交）。</p>
+      <p class="mut">題目由 100 個題庫自動輪住出（按日期計）。</p>
+      <p>出作品：改 <code>data/entries.json</code>，圖／片放入 <code>media/</code>，跑 <code>python3 tools/validate.py</code>，然後 push。<br>詳細步驟（畀 AI agent）：<code>AGENTS.md</code>。</p>
     </div>
   </section>
 </main>
 
 <nav>
-  <button data-v="cards" class="on">卡冊</button>
-  <button data-v="battle">對戰</button>
+  <button data-v="today" class="on">今日</button>
+  <button data-v="all">全部</button>
   <button data-v="rules">規則</button>
 </nav>
 
 <dialog id="dlg">
-  <img id="dimg" alt="">
-  <div class="dbody">
-    <div class="n" id="dn"></div>
-    <div class="s" id="ds"></div>
-    <div class="k" id="dk"></div>
-    <div class="p" id="dp"></div>
-    <button id="dclose">閂</button>
-  </div>
+  <div class="dscroll" id="dscroll"></div>
+  <button class="dlgclose" id="dclose">閂</button>
 </dialog>
 
 <script>
 (function(){
-  var D = null;
-  var sel = {A: null, B: null};
+  var G = null, P = null, E = null;
   var $ = function(s){ return document.querySelector(s); };
 
-  function ownerList(){
-    return Object.keys(D.owners);
+  function hkToday(){
+    return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
   }
-  function cardsOf(owner){
-    return D.cards.filter(function(c){ return c.owner === owner; });
+  function ms(d){ return Date.parse(d + "T00:00:00Z"); }
+  function dayOf(dateStr){
+    return Math.floor((ms(dateStr) - ms(G.start)) / 86400000) + 1;
   }
-  function byId(id){
-    return D.cards.filter(function(c){ return c.id === id; })[0];
+  function dateOfDay(n){
+    return new Date(ms(G.start) + (n - 1) * 86400000).toISOString().slice(0, 10);
   }
-  function statLine(c){
-    return "攻 " + c.atk + " ・ 防 " + c.def + " ・ 血 " + c.hp;
+  function promptOfDay(n){
+    return P.prompts[(n - 1) % P.prompts.length];
+  }
+  function entriesOf(day, owner){
+    return E.entries.filter(function(e){ return e.day === day && (!owner || e.owner === owner); });
+  }
+  function owners(){ return Object.keys(G.owners); }
+
+  function mediaEl(path){
+    var isV = /\.(mp4|webm|mov)$/i.test(path);
+    var el;
+    if (isV) {
+      el = document.createElement("video");
+      el.controls = true; el.playsInline = true; el.preload = "metadata";
+      el.src = path;
+    } else {
+      el = document.createElement("img");
+      el.loading = "lazy"; el.alt = ""; el.src = path;
+    }
+    el.className = "media";
+    return el;
+  }
+  function entryEl(e){
+    var box = document.createElement("div");
+    box.className = "entry";
+    if (e.media) box.appendChild(mediaEl(e.media));
+    var who = document.createElement("div"); who.className = "who";
+    who.textContent = (G.owners[e.owner] || e.owner) + " ・ 第 " + e.day + " 日";
+    var t = document.createElement("div"); t.className = "etitle"; t.textContent = e.title;
+    var s = document.createElement("div"); s.className = "story"; s.textContent = e.story || "";
+    box.appendChild(who); box.appendChild(t); box.appendChild(s);
+    return box;
   }
 
-  function renderGrid(){
-    var g = $("#grid");
-    g.innerHTML = "";
-    if (!D.cards.length) { g.innerHTML = '<div class="empty">仲未有卡。睇 AGENTS.md 出第一張。</div>'; return; }
-    D.cards.forEach(function(c){
-      var b = document.createElement("button");
-      b.className = "card";
-      b.type = "button";
-      var img = document.createElement("img");
-      img.src = c.image; img.alt = c.name; img.loading = "lazy";
-      var n = document.createElement("div"); n.className = "n"; n.textContent = c.name;
-      var o = document.createElement("div"); o.className = "o"; o.textContent = D.owners[c.owner] || c.owner;
-      var s = document.createElement("div"); s.className = "s"; s.textContent = statLine(c);
-      var k = document.createElement("div"); k.className = "k"; k.textContent = c.skill || "";
-      b.appendChild(img); b.appendChild(n); b.appendChild(o); b.appendChild(s); b.appendChild(k);
-      b.onclick = function(){ openDetail(c); };
-      g.appendChild(b);
+  function renderToday(){
+    var n = dayOf(hkToday());
+    var wrap = $("#todayEntries");
+    wrap.innerHTML = "";
+    if (n < 1) {
+      $("#dayline").textContent = "未開始";
+      $("#prompt").textContent = "";
+      $("#dateline").textContent = "第 1 日係 " + G.start;
+      return;
+    }
+    $("#dayline").textContent = "第 " + n + " 日";
+    $("#prompt").textContent = promptOfDay(n);
+    $("#dateline").textContent = dateOfDay(n);
+    owners().forEach(function(o){
+      var list = entriesOf(n, o);
+      if (!list.length) {
+        var m = document.createElement("div");
+        m.className = "miss";
+        var b = document.createElement("b"); b.textContent = G.owners[o];
+        m.appendChild(b);
+        m.appendChild(document.createTextNode("未交・可以後補"));
+        wrap.appendChild(m);
+      } else {
+        list.forEach(function(e){ wrap.appendChild(entryEl(e)); });
+      }
     });
   }
 
-  function openDetail(c){
-    $("#dimg").src = c.image; $("#dimg").alt = c.name;
-    $("#dn").textContent = c.name;
-    $("#ds").textContent = (D.owners[c.owner] || c.owner) + " ・ " + statLine(c);
-    $("#dk").textContent = c.skill || "（冇技能字）";
-    $("#dp").textContent = c.prompt ? ("Prompt：" + c.prompt) : "";
+  function openDay(n){
+    var sc = $("#dscroll");
+    sc.innerHTML = "";
+    var d = document.createElement("div"); d.className = "dlgday";
+    d.textContent = "第 " + n + " 日 ・ " + dateOfDay(n);
+    var p = document.createElement("div"); p.className = "dlgprompt";
+    p.textContent = promptOfDay(n);
+    sc.appendChild(d); sc.appendChild(p);
+    var any = entriesOf(n).length > 0;
+    owners().forEach(function(o){
+      entriesOf(n, o).forEach(function(e){ sc.appendChild(entryEl(e)); });
+    });
+    if (!any) {
+      var m = document.createElement("div"); m.className = "miss"; m.textContent = "仲未有作品";
+      sc.appendChild(m);
+    }
     $("#dlg").showModal();
   }
 
-  function simulate(a, b){
-    var first = (a.atk > b.atk || (a.atk === b.atk && a.id < b.id)) ? a : b;
-    var second = (first === a) ? b : a;
-    var hp = {}; hp[first.id] = first.hp; hp[second.id] = second.hp;
-    var log = [], turn = 1, att = first, def = second;
-    while (hp[first.id] > 0 && hp[second.id] > 0 && turn <= 200) {
-      var dmg = Math.max(1, Math.floor(att.atk - def.def / 2));
-      var crit = (turn % 3 === 0);
-      if (crit) dmg = Math.floor(dmg * 1.5);
-      hp[def.id] = Math.max(0, hp[def.id] - dmg);
-      log.push({turn: turn, att: att.name, def: def.name, dmg: dmg, crit: crit, left: hp[def.id]});
-      var tmp = att; att = def; def = tmp; turn++;
-    }
-    var winner = hp[first.id] > 0 ? first : second;
-    return {log: log, winner: winner, hpLeft: hp[winner.id]};
-  }
-
-  function ownerPairs(){
-    var os = ownerList();
-    var pairs = [];
-    for (var i = 0; i < os.length; i++) for (var j = i + 1; j < os.length; j++) pairs.push([os[i], os[j]]);
-    return pairs;
-  }
-
-  function renderBoard(){
-    var board = $("#board");
-    board.innerHTML = "";
-    var tally = {};
-    var any = false;
-    ownerPairs().forEach(function(p){
-      cardsOf(p[0]).forEach(function(a){
-        cardsOf(p[1]).forEach(function(b){
-          any = true;
-          var r = simulate(a, b);
-          [a, b].forEach(function(c){
-            if (!tally[c.id]) tally[c.id] = {card: c, w: 0, l: 0};
-          });
-          tally[r.winner.id].w++;
-          tally[r.winner.id === a.id ? b.id : a.id].l++;
-        });
-      });
-    });
-    if (!any) { board.innerHTML = '<li><span>未有兩邊嘅卡，未開到戰</span></li>'; return; }
-    var arr = Object.keys(tally).map(function(k){ return tally[k]; });
-    arr.sort(function(x, y){
-      if (y.w !== x.w) return y.w - x.w;
-      var yr = y.w / (y.w + y.l || 1), xr = x.w / (x.w + x.l || 1);
-      if (yr !== xr) return yr - xr;
-      return x.card.id < y.card.id ? -1 : 1;
-    });
-    arr.forEach(function(t){
-      var li = document.createElement("li");
-      li.innerHTML = '<span></span>';
-      var nm = document.createElement("b"); nm.textContent = t.card.name;
-      li.insertBefore(nm, li.firstChild);
-      li.lastChild.textContent = t.w + " 勝 " + t.l + " 負 ・ " + (D.owners[t.card.owner] || t.card.owner);
-      board.appendChild(li);
-    });
-  }
-
-  function renderPicks(){
-    var wrap = $("#picks");
-    wrap.innerHTML = "";
-    var os = ownerList();
-    os.forEach(function(o, idx){
-      var key = idx === 0 ? "A" : "B";
-      var block = document.createElement("div");
-      block.className = "pick";
-      var lab = document.createElement("div");
-      lab.className = "lab";
-      lab.textContent = (D.owners[o] || o) + " 嘅卡";
-      var row = document.createElement("div");
-      row.className = "row";
-      var list = cardsOf(o);
-      if (!list.length) {
-        var e = document.createElement("div"); e.className = "empty"; e.textContent = "未有卡";
-        block.appendChild(lab); block.appendChild(e); wrap.appendChild(block); return;
-      }
-      if (!sel[key] || (byId(sel[key]) || {}).owner !== o) sel[key] = list[0].id;
-      list.forEach(function(c){
+  function renderAll(){
+    var nToday = dayOf(hkToday());
+    var list = $("#allList");
+    list.innerHTML = "";
+    var max = Math.max(nToday, 1);
+    for (var n = max; n >= 1; n--) {
+      (function(n){
+        var li = document.createElement("li");
         var b = document.createElement("button");
-        b.className = "chip" + (sel[key] === c.id ? " on" : "");
         b.type = "button";
-        var img = document.createElement("img"); img.src = c.image; img.alt = "";
-        var t = document.createElement("span"); t.textContent = c.name;
-        b.appendChild(img); b.appendChild(t);
-        b.onclick = function(){ sel[key] = c.id; renderPicks(); $("#result").innerHTML = ""; };
-        row.appendChild(b);
-      });
-      block.appendChild(lab); block.appendChild(row); wrap.appendChild(block);
-    });
-    var a = sel.A ? byId(sel.A) : null, b = sel.B ? byId(sel.B) : null;
-    $("#btnFight").disabled = !(a && b);
-  }
-
-  function doFight(){
-    var a = byId(sel.A), b = byId(sel.B);
-    if (!a || !b) return;
-    var r = simulate(a, b);
-    var res = $("#result");
-    res.innerHTML = "";
-    var w = document.createElement("div");
-    w.className = "win";
-    w.textContent = r.winner.name + " 贏！";
-    var sm = document.createElement("small");
-    sm.textContent = "剩 " + r.hpLeft + " 血 ・ 共 " + r.log.length + " 回合";
-    w.appendChild(sm);
-    var ul = document.createElement("ul");
-    ul.className = "log";
-    r.log.forEach(function(l){
-      var li = document.createElement("li");
-      if (l.crit) li.className = "crit";
-      var b1 = document.createElement("b"); b1.textContent = l.att;
-      var s1 = document.createElement("span");
-      s1.textContent = " → " + l.def + "　-" + l.dmg + (l.crit ? " 暴擊" : "") + "（剩 " + l.left + "）";
-      li.appendChild(b1); li.appendChild(s1);
-      ul.appendChild(li);
-    });
-    res.appendChild(w); res.appendChild(ul);
+        var ad = document.createElement("span"); ad.className = "ad"; ad.textContent = "第 " + n + " 日";
+        var ap = document.createElement("span"); ap.className = "ap"; ap.textContent = promptOfDay(n);
+        var cnt = entriesOf(n).length;
+        var ac = document.createElement("span");
+        ac.className = "ac" + (cnt < owners().length ? " todo" : "");
+        ac.textContent = cnt + "/" + owners().length;
+        b.appendChild(ad); b.appendChild(ap); b.appendChild(ac);
+        b.onclick = function(){ openDay(n); };
+        li.appendChild(b);
+        list.appendChild(li);
+      })(n);
+    }
   }
 
   function switchView(v){
-    ["cards", "battle", "rules"].forEach(function(k){
+    ["today", "all", "rules"].forEach(function(k){
       var sec = $("#v-" + k);
       if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
     });
@@ -307,22 +234,23 @@ dialog img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover}
     });
     window.scrollTo(0, 0);
   }
-
   document.querySelectorAll("nav button").forEach(function(b){
     b.onclick = function(){ switchView(b.dataset.v); };
   });
-  $("#btnFight").onclick = doFight;
   $("#dclose").onclick = function(){ $("#dlg").close(); };
 
-  fetch("data/cards.json", {cache: "no-store"})
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      D = d;
-      renderGrid(); renderBoard(); renderPicks();
-    })
-    .catch(function(e){
-      $("#grid").innerHTML = '<div class="empty">讀唔到 data/cards.json（' + e.message + '）</div>';
-    });
+  Promise.all([
+    fetch("data/game.json", {cache: "no-store"}).then(function(r){ return r.json(); }),
+    fetch("data/prompts.json", {cache: "no-store"}).then(function(r){ return r.json(); }),
+    fetch("data/entries.json", {cache: "no-store"}).then(function(r){ return r.json(); })
+  ]).then(function(arr){
+    G = arr[0]; P = arr[1]; E = arr[2];
+    renderToday(); renderAll();
+  }).catch(function(err){
+    $("#prompt").textContent = "";
+    $("#dayline").textContent = "讀唔到資料";
+    $("#dateline").textContent = String(err && err.message || err);
+  });
 })();
 </script>
 </body>
