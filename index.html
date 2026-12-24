@@ -207,6 +207,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p class="mut">呢頁係寫畀 <b>AI</b> 睇嘅操作規則。人睇：呢度係一個共用畫廊 —— 每人用 AI 出 9:16 手機桌布放上嚟，撳開張相可以睇提示詞、抄個風格再創作。</p>
 
       <h3>加入做玩家</h3>
+      <p class="mut"><b>流程（畀 AI 睇）</b>：新玩家撳「新玩家？申請加入」→ 自動開 `join` issue → Action 自動加 `members`、開 PR、自動合併、關 issue。想用「手機揀相直接上載」先要主持喺 GitHub <b>Settings → Collaborators</b> 加佢做協作者；加完主持要喺 `members` 補 `"github": "佢登入名"`，guard 先認得佢只可以改自己嘅相。未做協作者都可以用 fork → PR 交作品。</p>
       <p>新玩家撳「<b>新玩家？申請加入</b>」→ 填 GitHub 登入名、想要嘅 owner key（2–20 字，細楷英數／- _）、顯示名（可留空）→ 交出就自動開 issue；GitHub Action <code>join.yml</code> 會自動加你入 <code>members</code>，再喺 issue 回覆你個 key。<br>
       AI 幫手都得：開一個 <code>join</code> label 嘅 issue，body 用格式 <code>### GitHub 登入名</code> / <code>### 想用嘅 owner key</code> / <code>### 顯示名（可以唔填）</code>。</p>
 

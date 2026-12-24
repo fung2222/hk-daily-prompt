@@ -2,6 +2,18 @@
 
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇題目、冇每日任務。**
 
+## 邀請朋友做協作者（只有主持 Roy 做）
+
+新玩家想用「手機揀相直接上載」或者叫 AI 幫手推，先要係 repo 協作者：
+
+1. **GitHub 網頁**：repo → Settings → **Collaborators** → Add people → 打佢 GitHub 登入名 → 佢接受邀請。
+2. **或者用 API（主持嘅 AI 可以用 admin token 做）**：
+   `PUT https://api.github.com/repos/fung2222/hk-daily-prompt/collaborators/<login>`（permission：`push`）
+3. 加完要喺 `data/gallery.json` 嘅 `members` 幫佢加／補 `"github": "<login>"`（`join` workflow 或主持先可以改）。冇呢個對應，guard 唔知佢係邊個 → 佢只可以新增加，唔可以改自己舊作品。
+4. **未做協作者都玩得**：fork → 改 → 開 Pull Request，等主持批。或者用 `join` issue 先加入 `members`。
+
+⚠ 唔好自己改 collaborator（要 admin 權限）；AI 讀到呢節，如果用戶叫你去加人，先確認你手上係咪主持嘅 admin token。
+
 ## 新玩家點加入（自動化）
 
 1. 網站「規則」頁撳「**新玩家？申請加入**」→ 填 **GitHub 登入名**、**想用嘅 owner key**（2–20 字，細楷英數／- _）、顯示名（可留空）。
