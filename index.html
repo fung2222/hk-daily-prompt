@@ -1409,7 +1409,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
       + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
   function jsonSnippet() {
@@ -1417,8 +1417,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "    {\n"
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
-      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
+      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.jpg\",\n"
       + "      \"prompt\": \"你的提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
+      + "      \"model\": \"ChatGPT（如有）\",\n"
       + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
       + "    }";
   }
