@@ -1,3 +1,6 @@
+## 2026-12-25 — 修正 AI 指示換行格式
+- 修正中英文四組 AI 指示字串的換行跳脫，確保複製／分享出去的是正常分行文字，而非顯示字面 `\\n`。
+
 ## 2026-12-25 — 修正 AI 上載及每日自動指示
 - 中英文 `joinText()`、`aiPromptText()`、`cpFullText()`、`autoOnText()` 同步統一 JPG、9:16、≤2MB、完整 gallery item 欄位及 model 必填規則。
 - 每日自動指示加入成功上載後更新 `data/auto.json.last`、設定時間 `at`、validate、commit、push／PR 及失敗 fallback。

@@ -797,34 +797,34 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "I want to join MUSEA Gallery, a shared gallery for AI-created 9:16 phone wallpapers. Each work includes its prompt and model so others can learn from it.\\n"
-      + "Site: https://fung2222.github.io/hk-daily-prompt/\\n"
-      + "Repo: https://github.com/fung2222/hk-daily-prompt\\n"
-      + "First read AGENTS.md, CHANGELOG.md and all three handbooks on the Rules page (User / Prompt / AI; as an AI, read the AI handbook first).\\n"
-      + "1. Confirm my GitHub login and owner key. Apply to join members first; never impersonate an identity that is not registered.\\n"
-      + "2. Create a 9:16 (1080×1920) wallpaper. The prompt is required. Fill model with the actual AI model used (≤40 characters).\\n"
-      + "3. Save as media/<owner>-<YYYYMMDD>-<NN>.jpg (≤2MB); id is the filename without its extension.\\n"
-      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone.\\n"
-      + "5. Run python3 tools/validate.py and confirm OK; then git add, commit and push. Without write access, fork and open a Pull Request. Never claim an upload that did not happen.\\n"
-      + "6. If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\\n"
+    return "I want to join MUSEA Gallery, a shared gallery for AI-created 9:16 phone wallpapers. Each work includes its prompt and model so others can learn from it.\n"
+      + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
+      + "Repo: https://github.com/fung2222/hk-daily-prompt\n"
+      + "First read AGENTS.md, CHANGELOG.md and all three handbooks on the Rules page (User / Prompt / AI; as an AI, read the AI handbook first).\n"
+      + "1. Confirm my GitHub login and owner key. Apply to join members first; never impersonate an identity that is not registered.\n"
+      + "2. Create a 9:16 (1080×1920) wallpaper. The prompt is required. Fill model with the actual AI model used (≤40 characters).\n"
+      + "3. Save as media/<owner>-<YYYYMMDD>-<NN>.jpg (≤2MB); id is the filename without its extension.\n"
+      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone.\n"
+      + "5. Run python3 tools/validate.py and confirm OK; then git add, commit and push. Without write access, fork and open a Pull Request. Never claim an upload that did not happen.\n"
+      + "6. If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Do not modify index.html, CSS, tools, members or other people's works. Report actual results and the commit/PR link.";
   }
   function autoOnText() {
     var o = me || "roy";
-    return "Set up MUSEA Gallery Daily auto using your own scheduling tool; MUSEA itself does not run scheduled jobs.\\n"
-      + "Repo: https://github.com/fung2222/hk-daily-prompt; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\\n"
-      + "My owner: " + o + "\\n"
-      + "Schedule: daily at __:__; count: __ images per day (default 1); use my requested subject, otherwise choose one yourself.\\n"
-      + "For each run: \\n"
-      + "1. Create a 9:16 (1080×1920) wallpaper and a complete required prompt.\\n"
-      + "2. Fill model with the actual AI model used (≤40 characters); never leave it blank or guess.\\n"
-      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB; id is the filename without .jpg.\\n"
-      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\\n"
-      + "5. Preserve my data/auto.json settings and update {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random direction\", \"at\": \"settings update ISO time\", \"last\": \"last successful upload ISO time\"}}. Update last only after a successful upload; never advance it on failure.\\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\\n"
-      + "7. For multiple works use -01, -02, -03… and create a separate item for each.\\n"
-      + "Stop: when I ask to stop, disable my own enabled field and commit the change.\\n"
-      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\\n"
+    return "Set up MUSEA Gallery Daily auto using your own scheduling tool; MUSEA itself does not run scheduled jobs.\n"
+      + "Repo: https://github.com/fung2222/hk-daily-prompt; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\n"
+      + "My owner: " + o + "\n"
+      + "Schedule: daily at __:__; count: __ images per day (default 1); use my requested subject, otherwise choose one yourself.\n"
+      + "For each run: \n"
+      + "1. Create a 9:16 (1080×1920) wallpaper and a complete required prompt.\n"
+      + "2. Fill model with the actual AI model used (≤40 characters); never leave it blank or guess.\n"
+      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB; id is the filename without .jpg.\n"
+      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "5. Preserve my data/auto.json settings and update {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random direction\", \"at\": \"settings update ISO time\", \"last\": \"last successful upload ISO time\"}}. Update last only after a successful upload; never advance it on failure.\n"
+      + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\n"
+      + "7. For multiple works use -01, -02, -03… and create a separate item for each.\n"
+      + "Stop: when I ask to stop, disable my own enabled field and commit the change.\n"
+      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Do not modify index.html, CSS, tools/, members or other people's works.";
   }
   function autoOffText() {
@@ -1076,15 +1076,15 @@ button:focus-visible,a:focus-visible{
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
   function cpFullText() {
     var o = me;
-    return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and all three Rules handbooks (as an AI, read the AI handbook first).\\n"
-      + "My owner: " + o + "\\n"
-      + "Creation prompt: " + cpPrompt() + "\\n"
-      + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\\n"
-      + "2. Fill model with the actual AI model used (≤40 characters).\\n"
-      + "3. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\\n"
-      + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; without write access, fork → Pull Request.\\n"
-      + "Do not modify index.html, tools/, members or other people's works.\\n"
+    return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
+      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and all three Rules handbooks (as an AI, read the AI handbook first).\n"
+      + "My owner: " + o + "\n"
+      + "Creation prompt: " + cpPrompt() + "\n"
+      + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\n"
+      + "2. Fill model with the actual AI model used (≤40 characters).\n"
+      + "3. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; without write access, fork → Pull Request.\n"
+      + "Do not modify index.html, tools/, members or other people's works.\n"
       + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).";
   }
   $("#cpShare").onclick = async function () {
@@ -1443,17 +1443,17 @@ button:focus-visible,a:focus-visible{
   /* ---- 上載 ---- */
   function aiPromptText() {
     var o = me;
-    return "Create and upload one work to MUSEA Gallery.\\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and the three Rules handbooks (as an AI, read the AI handbook first).\\n"
-      + "My owner: " + o + "\\n"
-      + "1. Create a 9:16 (1080×1920) portrait phone wallpaper; follow my subject request, choosing one only if I did not specify.\\n"
-      + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\\n"
-      + "3. Fill model with the actual AI model used (≤40 characters); do not leave it blank or guess.\\n"
-      + "4. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB. id is the filename without .jpg.\\n"
-      + "5. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\\n"
-      + "Do not modify index.html, CSS, tools/, members or other people's works.\\n"
-      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\\n"
+    return "Create and upload one work to MUSEA Gallery.\n"
+      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and the three Rules handbooks (as an AI, read the AI handbook first).\n"
+      + "My owner: " + o + "\n"
+      + "1. Create a 9:16 (1080×1920) portrait phone wallpaper; follow my subject request, choosing one only if I did not specify.\n"
+      + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\n"
+      + "3. Fill model with the actual AI model used (≤40 characters); do not leave it blank or guess.\n"
+      + "4. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB. id is the filename without .jpg.\n"
+      + "5. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\n"
+      + "Do not modify index.html, CSS, tools/, members or other people's works.\n"
+      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Report only steps actually completed and the commit/PR; never claim success falsely.";
   }
   function jsonSnippet() {
