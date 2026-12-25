@@ -1,3 +1,9 @@
+## 2026-12-25 — 完整交接包及下一階段工作順序
+- 將本輪 MUSEA 畫廊修正、最新 HEAD、validate CI、Pages 部署狀態、已知限制及未完成測試整合至權威 handover。
+- 明確列出下一位 AI 必須先完成 GitHub token／手機上載安全審核，再做 Android／iPhone 真實操作驗收，最後才修正及發佈。
+- 標示 token 流程尚未完成逐行安全審核、真手機 QA 尚未完成；禁止將 CI 成功當作真機驗收。
+- 核對最新 HEAD `1792862b993ea34b7e8f35677689cdeb699ef1aa` 的 validate #309 及 GitHub Pages deployment 均 completed / success；Service Worker cache 為 `musea-v25`。
+
 ## 2026-12-25 — 精簡及統一 AI 指示（第二輪審核）
 - 修正 `AGENTS.md` 過時的 PNG 命名、作品欄位及每日自動流程；更新正確 JSON 範例，統一 AI 新作品使用 JPG、必填 `model` 及 `ord`。
 - 加入每日自動能力檢查：只有 AI 真正支援持續排程並成功建立任務，才可回報已開啟；不支援時不可承諾日後自動執行。
