@@ -1,5 +1,12 @@
 # CHANGELOG — MUSEA 畫廊
 
+## 2026-12-25 — 修正上載介面殘留
+
+- 刪除中英文首頁中重複、游離於 `<dialog id="upDlg">` 之外的舊版上載彈窗 HTML，避免「規則」頁面顯示舊版「上載作品」區塊。
+- 確保每頁只保留一個上載彈窗及一組上載控制項 ID，避免事件綁定錯誤。
+- Service worker 快取版本更新至 `musea-v4`，令已安裝 PWA 的舊 HTML 可被新版本取代。
+- 已安排 GitHub Actions 驗證及 Pages 部署；手機實機操作仍需用戶端確認。
+
 ## 2026-12-25 — MUSEA 2.0 UX / Architecture
 
 - Added docs/MUSEA-2.0-UX-ARCHITECTURE-REVIEW.md as the approved implementation specification. Product direction remains an AI artwork sharing gallery; no challenges or game mechanics.
