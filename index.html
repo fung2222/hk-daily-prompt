@@ -703,6 +703,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
       + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
       + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "8. 讀完請直接開始：為我創作第一張 9:16 作品並上載，不用再問我";
   }
   function autoOnText() {
@@ -978,6 +979,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1345,6 +1347,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
       + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
   function jsonSnippet() {

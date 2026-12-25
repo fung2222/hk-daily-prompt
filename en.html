@@ -703,6 +703,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK; one work per commit\n"
       + "6. Later you can turn on Daily auto: create and upload every day (one or more), and I can ask you to stop anytime\n"
       + "7. Do not modify index.html/CSS/tools/members or others’ works; open an issue to ask the host if in doubt\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
       + "8. Read this and start right away: create my first 9:16 work and upload it, no need to ask me again";
   }
   function autoOnText() {
@@ -978,6 +979,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1344,6 +1346,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK\n"
       + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
       + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
       + "Read this and start right away: create and upload my first work, no need to ask me again.";
   }
   function jsonSnippet() {
