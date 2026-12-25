@@ -42,8 +42,12 @@ a{color:var(--acc);text-decoration:none}
 .empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
+.pfmodel{margin-top:6px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
 .vmodel{font-size:11px;color:var(--acc2);margin-left:6px;letter-spacing:.03em}
 .cell .au{pointer-events:none}
+.avachips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px}
+.avachip{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:inherit;font-size:11px}
+.avachip img,.avachip .avainit{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--acc2);font-size:24px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -414,6 +418,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">我的檔案</div>
       <div class="pfgh" id="profGh"></div>
+      <button class="pfmodel" id="profTokBtn" type="button"></button>
       <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
@@ -488,7 +493,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（用邊個大模型，例 Claude；會喺相片資訊顯示）。<br>
       • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（用邊個大模型，例 Claude、ChatGPT、Gemini）；如果是玩家手動上載，就由玩家自己填。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
-      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
@@ -508,6 +513,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <button class="uopt first" id="aProfGalleryBtn" type="button"><b>查看畫廊</b><span>這位作者的全部作品</span></button>
   </div>
   <button class="dlgclose" id="aProfClose" type="button">關閉</button>
+</dialog>
+<dialog id="tokDlg">
+  <div class="dscroll">
+    <div class="utitle">GitHub 金鑰</div>
+    <p class="upr">用嚟改提示詞、換頭像、推到最前、拖拉排序、手機直接上載。只存喺你部手機。Fine-grained token：只選 fung2222/hk-daily-prompt，權限 Contents: Read and write。</p>
+    <div class="uplabel">貼上金鑰</div>
+    <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
+  </div>
+  <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
 <dialog id="installDlg">
   <div class="dscroll">
@@ -550,7 +565,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -823,7 +838,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1338,7 +1353,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var wrap = $("#whoChips"); wrap.innerHTML = "";
     Object.keys((G && G.members) || {}).forEach(function (k) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
+      b.type = "button"; b.className = "avachip";
+      var avs = ((G.members || {})[k] || {}).avatar || "";
+      var inner = avs ? ('<img src="' + avs + '" alt="">') : ('<span class="avainit">' + String(nameOf(k) || "?").slice(0, 1).toUpperCase() + '</span>');
+      b.innerHTML = inner + '<span>' + nameOf(k) + '</span>'; b.setAttribute("aria-label", nameOf(k));
       b.onclick = function () {
         dlgClose($("#whoDlg"));
         setMe(k);
@@ -1363,7 +1381,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var gh = $("#profGh");
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
-      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
+      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "GitHub：未登記（請主持補上）";
     }
   }
   async function saveAvatar(file){
@@ -1375,7 +1393,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     try {
       var bmp = await compressAvatar(file);
       var b64 = b64FromBuf(await bmp.arrayBuffer());
-      var path = "media/avatar-" + me + ".jpg";
+      var path = "media/avatar-" + me + "-" + Date.now() + ".jpg";
       var sha = null;
       try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
       await ghPut(path, b64, "avatar " + me, "main", sha);
@@ -1420,6 +1438,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + " 的檔案") : "我的檔案";
     paintAvatar();
+    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub 金鑰：" + (lsGet(TOKEN_KEY) ? "已設定 · 點按更換" : "未設定 · 點按填寫");
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
@@ -1449,6 +1468,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
+  $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
+  $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
+  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (v) localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
@@ -1485,7 +1508,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var a = AUTO[me];
     if (a && a.enabled) {
       row.hidden = false;
-      row.innerHTML = "每日自動：<b>開啟中</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
+      row.innerHTML = "每日自動：<b>開啟中</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "") + (a.last ? "<br>" + "上次出圖：" + String(a.last).slice(0, 16).replace("T", " ") : "")
         + "<br>如欲關閉 → 點按「關閉每日自動」，或向你的 AI 說「關閉 MUSEA 每日自動」。";
     } else { row.hidden = true; row.innerHTML = ""; }
   }

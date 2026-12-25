@@ -51,6 +51,12 @@ def main():
         return 0
 
     changed = [p for p in git("diff", "--name-only", f"{base}..HEAD").stdout.splitlines() if p.strip()]
+    if not actor:
+        if os.environ.get("GUARD_ALLOW_LOCAL") == "1":
+            pass
+        else:
+            print("FAIL — guard 要 GUARD_ACTOR（CI 會自動傳）；本機測試請設 GUARD_ALLOW_LOCAL=1")
+            return 1
     is_host = (not actor) or actor.lower() in TRUSTED
 
     if not is_host:
@@ -71,6 +77,8 @@ def main():
                 mm = (new.get("members") or {}).get(actor)
                 if isinstance(mm, dict) and not str(mm.get("github") or "").strip():
                     mine = actor
+        if "data/gallery.json" in changed and (not isinstance(new, dict) or (old is not None and not isinstance(old, dict))):
+            errs.append("data/gallery.json 格式錯（要係 JSON object）")
         if isinstance(old, dict) and isinstance(new, dict):
             # 2) members 唔准改
             if (old.get("members") or {}) != (new.get("members") or {}):
@@ -86,7 +94,8 @@ def main():
                         a1 = dict(o_m.get(k) or {}); a2 = dict(n_m.get(k) or {})
                         av = a2.pop("avatar", None); a1.pop("avatar", None)
                         md = a2.pop("model", None); a1.pop("model", None)
-                        if a1 != a2 or av not in (None, "media/avatar-%s.jpg" % mine) or (md is not None and (not isinstance(md, str) or len(md) > 40)):
+                        ok_av = av is None or re.match(r"^media/avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", str(av)) is not None
+                        if a1 != a2 or not ok_av or (md is not None and (not isinstance(md, str) or len(md) > 40)):
                             ok_avatar = False; break
                 if not ok_avatar:
                     errs.append("members 唔准改（加人／改名只有主持可以做；玩家只可以改自己頭像）")
@@ -121,7 +130,7 @@ def main():
             if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg", "icon-180.png", "icon-192.png", "icon-512.png")):
                 continue
             bn = os.path.basename(p)
-            if mine is not None and bn == "avatar-%s.jpg" % mine:
+            if mine is not None and re.match(r"^avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", bn):
                 continue
             if mine is None or not bn.startswith(mine + "-"):
                 errs.append(f"media 檔 {p} 唔係你自己名字開頭（要 media/<owner>-YYYYMMDD-NN.ext）")

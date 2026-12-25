@@ -104,7 +104,7 @@ def main():
             errs.append(f"gallery.json: member {k!r} 嘅 model 要係 ≤40 字字串")
         av = v.get("avatar")
         if av is not None:
-            if not isinstance(av, str) or not av.startswith("media/") or not os.path.isfile(os.path.join(ROOT, av)):
+            if not isinstance(av, str) or not re.match(r"^media/avatar-" + re.escape(k) + r"(-\d+)?\.jpg$", av) or not os.path.isfile(os.path.join(ROOT, av)):
                 errs.append(f"gallery.json: member {k!r} 嘅 avatar 要係 media/ 之下存在嘅圖")
             elif os.path.getsize(os.path.join(ROOT, av)) > MAX_BYTES:
                 errs.append(f"gallery.json: member {k!r} 嘅 avatar 太大（>2MB）")
@@ -194,6 +194,8 @@ def main():
                 if not isinstance(v, dict):
                     errs.append(f"auto.json: {k!r} 要係物件")
                     continue
+                if "last" in v and not (isinstance(v["last"], str) and len(v["last"]) <= 40):
+                    errs.append(f"auto.json: {k!r} 嘅 last 要係字串（ISO 時間）")
                 if not isinstance(v.get("enabled"), bool):
                     errs.append(f"auto.json: {k!r} 嘅 enabled 要 true／false")
                 pr = v.get("prompt")

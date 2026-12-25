@@ -44,8 +44,12 @@ a{color:var(--acc);text-decoration:none}
 .empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
+.pfmodel{margin-top:6px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
 .vmodel{font-size:11px;color:var(--acc2);margin-left:6px;letter-spacing:.03em}
 .cell .au{pointer-events:none}
+.avachips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px}
+.avachip{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:inherit;font-size:11px}
+.avachip img,.avachip .avainit{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--acc2);font-size:24px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -416,6 +420,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">My profile</div>
       <div class="pfgh" id="profGh"></div>
+      <button class="pfmodel" id="profTokBtn" type="button"></button>
       <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
@@ -511,6 +516,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="aProfClose" type="button">Close</button>
 </dialog>
+<dialog id="tokDlg">
+  <div class="dscroll">
+    <div class="utitle">GitHub key</div>
+    <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/hk-daily-prompt, Contents: Read and write.</p>
+    <div class="uplabel">Paste key</div>
+    <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
+  </div>
+  <button class="dlgclose" id="tokClose" type="button">Close</button>
+</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">Add to home screen</div>
@@ -552,7 +567,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -825,7 +840,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1340,7 +1355,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var wrap = $("#whoChips"); wrap.innerHTML = "";
     Object.keys((G && G.members) || {}).forEach(function (k) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
+      b.type = "button"; b.className = "avachip";
+      var avs = ((G.members || {})[k] || {}).avatar || "";
+      var inner = avs ? ('<img src="' + avs + '" alt="">') : ('<span class="avainit">' + String(nameOf(k) || "?").slice(0, 1).toUpperCase() + '</span>');
+      b.innerHTML = inner + '<span>' + nameOf(k) + '</span>'; b.setAttribute("aria-label", nameOf(k));
       b.onclick = function () {
         dlgClose($("#whoDlg"));
         setMe(k);
@@ -1365,7 +1383,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var gh = $("#profGh");
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
-      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
+      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "GitHub: not linked (ask the host)";
     }
   }
   async function saveAvatar(file){
@@ -1377,7 +1395,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     try {
       var bmp = await compressAvatar(file);
       var b64 = b64FromBuf(await bmp.arrayBuffer());
-      var path = "media/avatar-" + me + ".jpg";
+      var path = "media/avatar-" + me + "-" + Date.now() + ".jpg";
       var sha = null;
       try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
       await ghPut(path, b64, "avatar " + me, "main", sha);
@@ -1422,6 +1440,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
     paintAvatar();
+    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub key: " + (lsGet(TOKEN_KEY) ? "set · tap to change" : "not set · tap to add");
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
@@ -1451,6 +1470,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
+  $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
+  $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
+  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (v) localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("Key saved"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
