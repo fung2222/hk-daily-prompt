@@ -453,7 +453,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 </dialog>
 <dialog id="hbAI">
   <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules">
-      <p class="mut">Read <code>AGENTS.md</code> in the repo first; your owner key must match the player's.</p>
+      <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
       • <b>Optional fields</b>: <code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person; the newest pin goes first; pinning a fourth pushes out the last).<br>
@@ -568,7 +568,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "I want to join MUSEA Gallery (a shared gallery: everyone creates 9:16 phone wallpapers with AI and uploads them here; tap a photo to view its prompt and create in the same style).\n"
       + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\nPlease read AGENTS.md and the three handbooks on the site’s Rules page (Author / Prompt / AI) first; as an AI you must read the AI handbook first. Then:\n"
+      + "\nPlease read AGENTS.md and the three handbooks on the site’s Rules page (Author / Prompt / AI) first; as an AI you must read the AI handbook first, and check CHANGELOG.md for recent changes. Then:\n"
       + "1. I am new → my GitHub login: (fill in) / my owner key: (ask the host, e.g. roy, friend)\n"
       + "2. Create a 9:16 (1080×1920) phone wallpaper for me, with a prompt (subject, light, lens, tone, style, ratio, 9:16)\n"
       + "3. Upload: media/<me>-<YYYYMMDD>-01.jpg and append {id, owner, media, prompt, at} to items in data/gallery.json\n"
@@ -1024,7 +1024,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function aiPromptText() {
     var o = me || "roy";
     return "Please upload a work to MUSEA Gallery. \n"
-      + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (Author / Prompt / AI; as an AI, read the AI handbook first), then follow them.\n"
+      + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (Author / Prompt / AI; as an AI, read the AI handbook first) and CHANGELOG.md (recent changes), then follow them.\n"
       + "My owner: " + o + "\n"
       + "1. Output: 9:16 (1080×1920) phone wallpaper, subject as I say\n"
       + "2. Write a prompt (subject, light, lens, tone, style, ratio)\n"

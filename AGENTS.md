@@ -1,5 +1,14 @@
 # AGENTS.md — MUSEA 畫廊（畀 AI agent 睇）
 
+
+## 開工前必讀（AI）
+
+1. 網站「規則」頁的**三本手冊**：作者手冊、提示詞手冊、AI 手冊（你是 AI，先讀 AI 手冊）。
+2. 本檔 `AGENTS.md`：你可以做什麼、不可以做什麼。
+3. `CHANGELOG.md`：**近期改動**（最頂最新）。
+4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/hk-daily-prompt/commits/main ）。
+5. 改完之後：**在同一個 commit 更新 `CHANGELOG.md` 最頂一行**，並講清楚改了什麼。
+
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇題目、冇每日任務。**
 
 ## 邀請朋友做協作者（只有主持 Roy 做）

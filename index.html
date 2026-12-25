@@ -450,7 +450,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 </dialog>
 <dialog id="hbAI">
   <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules">
-      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>
+      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與玩家相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
       • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張；新置頂排最前，第四張推走最尾）。<br>
@@ -566,7 +566,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載於此，點開相片可查看提示詞，參考風格再創作）。\n"
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI）；你是 AI，要先讀「AI 手冊」。然後：\n"
+      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
       + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
       + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
@@ -1022,7 +1022,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function aiPromptText() {
     var o = me || "roy";
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
-      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊），依指示執行。\n"
+      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
       + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材由我指定\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
