@@ -1,7 +1,7 @@
 ## 2026-12-25 — MUSEA Viewer 跟手滑動優化
 - 中英文 Viewer 改用 Pointer Events + pointer capture；拖動期間相片以 translate3d 直接跟隨手指，鄰圖同步滑入。
 - 第一／最後一張加入 0.28 橡皮筋阻力；放手按 23% 寬度，或速度 ≥0.48 px/ms 且距離 ≥36 px 決定切換，否則 220ms 回彈。
-- 相鄰作品預載並等待 decode() 完成先轉場；切換 280ms，使用 transitionend 並加 400ms 防失事件 fallback。
+- 相鄰作品預載並等待 decode() 完成先轉場；切換 280ms，使用 transitionend 並加 400ms 防失事件 fallback；載入失敗會回復原圖，拖動中途反向會同步更新預覽方向。
 - 修正縮放 pan 以穩定 pointer 起點計算；保留雙指 pinch、viewer 底部按鈕及 clean mode；加入桌面左右方向鍵。
 - 未新增外部庫；未修改 gallery.json、media、members、validate.py 或 guard.py；Service Worker cache 更新至 musea-v28。
 - 真正 Android Chrome、390×844 frame trace 及本機 validate／guard／node --check 尚未驗證；詳見 handover 的 Viewer swipe optimization 節。
