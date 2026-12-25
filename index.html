@@ -107,6 +107,13 @@ a{color:var(--acc);text-decoration:none}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
 .upbtn{display:inline-flex;align-items:center;gap:8px}
 #btnUpload{justify-content:center;width:100%}
+#upDlg details.upsec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
+#upDlg details.upsec:first-of-type{border-top:0;padding-top:0}
+#upDlg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:6px 0;font-size:15.5px;font-weight:600;color:var(--fg)}
+#upDlg summary::-webkit-details-marker{display:none}
+#upDlg summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.45);border-radius:50%;flex:0 0 auto}
+#upDlg details[open]>summary::after{content:"－"}
+#upDlg details[open]>summary{color:var(--acc2)}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -401,26 +408,27 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="upDlg">
   <div class="dscroll">
     <div class="utitle">上載作品</div>
-    <p class="upr"><b>9:16</b> 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB。每張相片必須附有<b>提示詞</b>。</p>
-    <button class="uopt first" id="upAi" type="button">
-      <b>請 AI 為我上載</b><span>複製一段指示，貼給你的 AI（無需金鑰）</span>
-    </button>
-    <button class="uopt" id="upCustom" type="button">
-      <b>自訂提示詞</b><span>逐步揀選風格、主體、動作、場景、光線、色調、構圖，再交給你的 AI 生成</span>
-    </button>
-    <div id="upBody"></div>
-    <p class="upr" id="upAiHint" style="font-size:12px;color:var(--mut);margin:6px 0 0">如果 AI 未能自動完成，可按下面「進階」用手機自己上載。</p>
-    <button class="uadv" id="upAdvToggle" type="button">進階：手機選相上載（需 GitHub 金鑰）</button>
-    <div id="upAdv" hidden>
-      <button class="uopt" id="upPick" type="button">
-        <b>以手機選相直接上載</b><span>選相 → 自動裁切 9:16 → 填寫提示詞 → 上載</span>
-      </button>
+    <details class="sec upsec" name="upacc">
+      <summary>請 AI 為我上載</summary>
+      <div class="vrow" style="margin-top:6px">
+        <button type="button" id="aiShare">分享給我的 AI</button>
+        <button type="button" class="ghost" id="aiCopy">複製指示</button>
+      </div>
+      <p class="ucopied" id="aiMsg"></p>
+    </details>
+    <details class="sec upsec" name="upacc">
+      <summary>自訂提示詞</summary>
+      <p class="upr" style="margin:6px 0 0">逐步揀選風格、主體、動作、場景、光線、色調、構圖，再交給你的 AI 生成。</p>
+      <button type="button" class="uopt first" id="upCustom"><b>開啟自訂提示詞</b><span>7 組選項＋隨機配搭</span></button>
+    </details>
+    <details class="sec upsec" name="upacc">
+      <summary>進階：手機選相上載（需 GitHub 金鑰）</summary>
+      <button class="uopt" id="upPick" type="button"><b>以手機選相直接上載</b><span>選相 → 自動裁切 9:16 → 填寫提示詞 → 上載</span></button>
       <input type="file" id="upFile" accept="image/*" style="display:none">
-      <button class="uopt" id="upShare" type="button">
-        <b>分享給我的 AI（手機分享選單）</b><span>直接開啟分享，選擇你的 AI 應用（無需金鑰）</span>
-      </button>
-      <p class="upr">手機選相直接上載需要你自己的 GitHub 金鑰（只限此 repo）。同一瀏覽器輸入一次便會記住，下次無需再填。</p>
-    </div>
+      <button class="uopt" id="upShare" type="button"><b>分享給我的 AI（手機分享選單）</b><span>直接開啟分享，選擇你的 AI 應用（無需金鑰）</span></button>
+      <p class="upr">需要你自己的 GitHub 金鑰（只限此 repo）；同一瀏覽器輸入一次便會記住。</p>
+    </details>
+    <div id="upBody"></div>
   </div>
   <button class="dlgclose" id="upClose" type="button">關閉</button>
 </dialog>
@@ -1375,41 +1383,20 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (ai) ai.classList.toggle("first", !id);
   }
   function resetUp() {
-    var a = $("#upAdv"), t = $("#upAdvToggle");
-    if (a) a.setAttribute("hidden", "");
-    if (t) { t.textContent = "進階：手機選相上載（需 GitHub 金鑰）"; t.classList.remove("on"); }
+    document.querySelectorAll("#upDlg details.upsec").forEach(function (d) { d.open = false; });
     $("#upBody").innerHTML = "";
     markOpt("");
     upFile_ = null;
   }
   function openUp() { resetUp(); openDlg("#upDlg"); }
-  function toggleAdv() {
-    var a = $("#upAdv"), t = $("#upAdvToggle");
-    var opening = a.hasAttribute("hidden");
-    if (opening) a.removeAttribute("hidden"); else a.setAttribute("hidden", "");
-    t.classList.toggle("on", opening);
-    t.textContent = opening ? "收起（進階）" : "進階：手機選相上載（需 GitHub 金鑰）";
-  }
-  function revealBody() {
+    function revealBody() {
     var d = $("#upDlg .dscroll");
     requestAnimationFrame(function () {
       var b = $("#upBody");
       if (b && d) d.scrollTo({ top: b.offsetTop - 8, behavior: "smooth" });
     });
   }
-  function showAi() {
-    markOpt("#upAi");
-    $("#upBody").innerHTML = '<pre class="tpl" id="aiTxt"></pre>'
-      + '<div class="vrow"><button type="button" id="aiCopy">複製指示</button>'
-      + '<button type="button" class="ghost" id="aiOpen">開啟 AGENTS.md</button></div>';
-    $("#aiTxt").textContent = aiPromptText();
-    $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
-    revealBody();
-    $("#aiOpen").onclick = function () {
-      window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
-    };
-  }
-  /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
+    /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
   var GH_REPO = "fung2222/hk-daily-prompt";
   var TOKEN_KEY = "musea.token";
   var upFile_ = null;
@@ -1515,7 +1502,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
 
   function showPick() {
-    if ($("#upAdv").hasAttribute("hidden")) toggleAdv();
+    
     markOpt("#upPick");
     $("#upBody").innerHTML = '<p class="upr">選好相片後，下方會顯示表單（提示詞必填）。</p>';
     $("#upFile").value = "";
@@ -1623,8 +1610,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
   $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——請貼給你的 AI"); };
-  $("#upAi").onclick = showAi;
-  $("#upAdvToggle").onclick = toggleAdv;
+
+  Array.prototype.forEach.call(document.querySelectorAll("#upDlg details.upsec"), function (d) {
+    d.addEventListener("toggle", function () { if (d.open) { Array.prototype.forEach.call(document.querySelectorAll("#upDlg details.upsec"), function (o) { if (o !== d) o.open = false; }); } });
+  });
+  $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
+  $("#aiShare").onclick = async function () {
+    var t = aiPromptText();
+    try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) {}
+    copyText(t, "已複製——請貼給你的 AI");
+  };
   $("#upClose").onclick = function () { dlgClose($("#upDlg")); resetUp(); };
   $("#btnUpload").onclick = function () {
     if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
