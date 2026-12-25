@@ -613,7 +613,7 @@ button:focus-visible,a:focus-visible{
       <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
-      <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></details>
+      <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first. In “My Gallery”, new works without an <code>ord</code> value appear first by newest timestamp; works with an <code>ord</code> value keep their manual order. You can long-press to reorder or open your photo and tap “Move to top”. There is no permanent pin.</p></details>
       <details class="sec"><summary>Rights</summary><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p></details>
       <details class="sec"><summary>Forbidden</summary><p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p></details>
 
@@ -804,7 +804,7 @@ button:focus-visible,a:focus-visible{
       + "1. Confirm my GitHub login and owner key. Apply to join members first; never impersonate an identity that is not registered.\n"
       + "2. Create a 9:16 (1080×1920) wallpaper. The prompt is required. Fill model with the actual AI model used (≤40 characters).\n"
       + "3. Save as media/<owner>-<YYYYMMDD>-<NN>.jpg (≤2MB); id is the filename without its extension.\n"
-      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone.\n"
+      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone.\n"
       + "5. Run python3 tools/validate.py and confirm OK; then git add, commit and push. Without write access, fork and open a Pull Request. Never claim an upload that did not happen.\n"
       + "6. If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Do not modify index.html, CSS, tools, members or other people's works. Report actual results and the commit/PR link.";
@@ -819,7 +819,7 @@ button:focus-visible,a:focus-visible{
       + "1. Create a 9:16 (1080×1920) wallpaper and a complete required prompt.\n"
       + "2. Fill model with the actual AI model used (≤40 characters); never leave it blank or guess.\n"
       + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB; id is the filename without .jpg.\n"
-      + "4. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "5. Preserve my data/auto.json settings and update {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random direction\", \"at\": \"settings update ISO time\", \"last\": \"last successful upload ISO time\"}}. Update last only after a successful upload; never advance it on failure.\n"
       + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\n"
       + "7. For multiple works use -01, -02, -03… and create a separate item for each.\n"
@@ -892,9 +892,10 @@ button:focus-visible,a:focus-visible{
     // 自己的相：有 ord 跟 ord（手動排位），沒有就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
-      var ao = (typeof a.ord === "number") ? a.ord : 1e9;
-      var bo = (typeof b.ord === "number") ? b.ord : 1e9;
-      if (ao !== bo) return ao - bo;
+      var ah = typeof a.ord === "number", bh = typeof b.ord === "number";
+      // 未設定手動排位的新作品先按時間置頂；已有 ord 的作品保留手動次序
+      if (ah !== bh) return ah ? 1 : -1;
+      if (ah && a.ord !== b.ord) return a.ord - b.ord;
       return Date.parse(b.at || 0) - Date.parse(a.at || 0);
     });
     return arr;
@@ -1088,7 +1089,7 @@ button:focus-visible,a:focus-visible{
       + "Creation prompt: " + cpPrompt() + "\n"
       + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\n"
       + "2. Fill model with the actual AI model used (≤40 characters).\n"
-      + "3. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "3. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; without write access, fork → Pull Request.\n"
       + "Do not modify index.html, tools/, members or other people's works.\n"
       + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).";
@@ -1456,7 +1457,7 @@ button:focus-visible,a:focus-visible{
       + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\n"
       + "3. Fill model with the actual AI model used (≤40 characters); do not leave it blank or guess.\n"
       + "4. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB. id is the filename without .jpg.\n"
-      + "5. Append {id, owner, media, prompt, model, at} to the end of data/gallery.json items; at is ISO time with +08:00 timezone.\n"
+      + "5. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\n"
       + "Do not modify index.html, CSS, tools/, members or other people's works.\n"
       + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
