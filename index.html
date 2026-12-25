@@ -284,7 +284,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>排序</h3>
       <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
-      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin: true</code>），置頂作品排於「我的畫廊」最前。</p>
+      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin: true</code>），置頂作品排於「我的畫廊」最前；置頂第四張時，會取代最前的一張置頂。</p>
       <p>自己的相片亦可直接在網站<b>修改提示詞</b>及<b>刪除</b>（點開相片 →「修改提示詞」／「刪除」）。需要 GitHub 金鑰（於上載視窗填寫一次便會記住）；若非協作者，系統會自動改為開 PR 等待主持審批。</p>
 
       <h3>修改後必須</h3>
@@ -803,20 +803,27 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;
     var want = !it.pin;
+    var drop = null;
     if (want) {
-      var n = mineItems().filter(function (x) { return !!x.pin; }).length;
-      if (n >= 3) { toast("最多三張置頂"); return; }
+      var pins = mineItems().filter(function (x) { return !!x.pin && x.id !== it.id; });
+      if (pins.length >= 3) drop = pins[0];   // 第四張：推走最頭嗰張置頂
     }
     var btn = this; btn.disabled = true;
     try {
       var r = await saveGalleryEdit(function (d) {
         (d.items || []).forEach(function (x) {
+          if (drop && x.id === drop.id) delete x.pin;
           if (x.id === it.id) { if (want) x.pin = true; else delete x.pin; }
         });
       }, "gallery " + (me || "") + (want ? ": 置頂 " : ": 取消置頂 ") + it.id);
       if (r.mode === "main") {
-        it.pin = want ? true : undefined; if (!want) delete it.pin;
-        paintViewer(); renderAll(); toast(want ? "已置頂" : "已取消置頂");
+        if (drop) {
+          if (G && G.items) G.items.forEach(function (x) { if (x.id === drop.id) delete x.pin; });
+          delete drop.pin;
+        }
+        if (want) it.pin = true; else delete it.pin;
+        paintViewer(); renderAll();
+        toast(want ? (drop ? "已置頂，最前的置頂已取消" : "已置頂") : "已取消置頂");
       } else { toast("已提交，等待主持批准"); }
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
     btn.disabled = false;
