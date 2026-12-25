@@ -1,5 +1,17 @@
 # CHANGELOG — MUSEA 畫廊
 
+## 2026-12-25 — MUSEA 2.0 UX / Architecture
+
+- Added docs/MUSEA-2.0-UX-ARCHITECTURE-REVIEW.md as the approved implementation specification. Product direction remains an AI artwork sharing gallery; no challenges or game mechanics.
+- Rebuilt the Chinese and English upload dialog into three explicit paths: ask AI to create/upload, upload an existing phone image, or build a prompt first. Clarified that sharing the AI instruction is not sharing the selected photo, and that prompt building alone does not upload.
+- Added optional AI model metadata to phone uploads.
+- Reworked direct phone upload to require a registered author identity, retry gallery JSON updates on optimistic concurrency conflicts, and attempt cleanup of the uploaded image if the gallery record cannot be committed. Removed the invalid fallback that tried to create a branch in the main repository for a phone token without guaranteed collaboration permissions.
+- Added a clear-saved-token action to My Profile and made empty token submission non-destructive.
+- Updated README and handover notes to explain the product scope, upload methods, token requirements, and the fact that MUSEA does not itself run an AI scheduler.
+- Updated service-worker cache version to force clients to refresh the updated UI.
+- Automated validation and live mobile/browser testing remain to be confirmed after deployment; do not treat unrun tests as passed.
+
+
 > 給 AI：每次改完，**在同一 commit 更新本檔最頂**；開工前先讀本檔最頂幾項，再看 `git log --oneline -20`。
 
 ## 2026-12-25
