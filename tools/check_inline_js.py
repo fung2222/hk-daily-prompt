@@ -16,9 +16,9 @@ def main():
         with open(path, encoding="utf-8") as handle:
             html = handle.read()
         scripts = []
-        for match in re.finditer(r"<script\\b([^>]*)>([\\s\\S]*?)</script>", html, re.IGNORECASE):
+        for match in re.finditer(r"<script\b([^>]*)>([\s\S]*?)</script>", html, re.IGNORECASE):
             attrs, body = match.group(1), match.group(2)
-            if re.search(r"\\bsrc\\s*=", attrs, re.IGNORECASE):
+            if re.search(r"\bsrc\s*=", attrs, re.IGNORECASE):
                 continue
             if body.strip():
                 scripts.append(body)

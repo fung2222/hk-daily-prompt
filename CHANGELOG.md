@@ -1,3 +1,6 @@
+## 2026-12-25 — 修正 Inline JavaScript 檢查器的 Python 正規表示式
+- 修正 HTML script tag 與 src 屬性的 regex 跳脫，確保檢查器能真正抽取 inline script，而非匹配字面反斜線。
+
 ## 2026-12-25 — 將中英文 Inline JavaScript 語法檢查加入 CI
 - 新增 `tools/check_inline_js.py`，抽取中英文頁面 inline script 並實際執行 `node --check`。
 - validate workflow 加入 Node 22 setup 及語法檢查步驟，避免只依賴靜態字串解析。
