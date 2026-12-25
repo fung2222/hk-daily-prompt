@@ -100,13 +100,15 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wrow button{padding:13px 12px;border-radius:10px}
 #cpGroups details.sec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
 #cpGroups details.sec:first-child{border-top:0}
-#cpGroups summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.12em;color:#d8c08a;padding:8px 0}
+#cpGroups summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;color:#d8c08a;padding:8px 0}
 #cpGroups summary::-webkit-details-marker{display:none}
 #cpGroups summary::after{content:"＋";color:var(--mut);font-size:13px}
 #cpGroups details[open] summary::after{content:"－"}
 #cpGroups .cpchips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
 #cpGroups .cpchip{padding:8px 12px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
+#cpGroups summary>span:first-child{flex:1}
+#cpGroups .cpsel{color:var(--acc2);font-size:11px;letter-spacing:.04em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
 .upbtn{display:inline-flex;align-items:center;gap:8px}
 #btnUpload{justify-content:center;width:100%}
 #upDlg .dscroll{padding:24px 22px 10px}
@@ -1043,6 +1045,7 @@ button:focus-visible,a:focus-visible{
 
   var CP_GROUPS = [["Style", ["Photorealistic", "Cinematic", "Illustration", "Watercolour", "Surreal", "3D render", "Film", "Black & white"]], ["Subject", ["Portrait", "Animal", "Architecture", "Interior", "Landscape", "Abstract", "Object", "Food"]], ["Action / state", ["Close-up", "Walking", "Flying", "Floating", "Still", "Burning", "Melting", "Reflection"]], ["Scene", ["City at night", "Desert", "Forest", "Seaside", "Space", "Ruins", "Church", "Gallery"]], ["Light", ["Dawn", "Dusk", "Neon", "Backlight", "Soft light", "Hard light", "Candlelight"]], ["Colour", ["Warm gold", "Cool blue", "Pink-purple", "Monochrome", "High contrast", "Low saturation"]], ["Composition", ["Wide", "Close-up", "Symmetrical", "Negative space", "Low angle", "Top-down"]]];
   var CP_SEL = [];
+  var CP_OPEN = {};
   function cpPrompt() {
     var parts = CP_GROUPS.map(function (g, gi) { return CP_SEL[gi] ? (g[0] + "：" + CP_SEL[gi]) : ""; }).filter(Boolean);
     var d = ($("#cpDesc") && $("#cpDesc").value || "").trim();
@@ -1054,12 +1057,12 @@ button:focus-visible,a:focus-visible{
     var w = $("#cpGroups"); if (!w) return;
     w.innerHTML = "";
     CP_GROUPS.forEach(function (g, gi) {
-      var d = document.createElement("details"); d.className = "sec";
-      var sum = document.createElement("summary"); sum.textContent = g[0]; d.appendChild(sum);
+      var d = document.createElement("details"); d.className = "sec"; if (CP_OPEN[gi]) d.open = true; d.addEventListener("toggle", function () { CP_OPEN[gi] = d.open; });
+      var sum = document.createElement("summary"); sum.innerHTML = "<span>" + g[0] + "</span>" + (CP_SEL[gi] ? '<span class="cpsel">· ' + CP_SEL[gi] + "</span>" : ""); d.appendChild(sum);
       var box = document.createElement("div"); box.className = "cpchips";
       g[1].forEach(function (o) {
         var b = document.createElement("button"); b.type = "button"; b.className = "cpchip" + (CP_SEL[gi] === o ? " on" : "");
-        b.textContent = o;
+        b.textContent = (CP_SEL[gi] === o ? "✓ " : "") + o;
         b.onclick = function () { CP_SEL[gi] = (CP_SEL[gi] === o) ? "" : o; cpRender(); };
         box.appendChild(b);
       });

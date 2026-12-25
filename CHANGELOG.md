@@ -1,5 +1,8 @@
 # CHANGELOG — MUSEA 畫廊
 
+
+- 自訂提示詞：已選 chip 顯示「✓」＋金底；group 標題右邊顯示已選名稱（風格 · 電影感）；揀選後該 group 保持展開（CP_OPEN 記住）。
+
 ## 2026-12-25 — MUSEA signature visual refinement
 
 - Formalized the brand direction as a quiet editorial digital art gallery: warm charcoal, champagne brass, geometric diamond mark and artwork-first layout.
