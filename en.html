@@ -407,6 +407,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <b>Ask AI to upload</b><span>Copy an instruction and paste it to your AI (no key needed)</span>
     </button>
     <div id="upBody"></div>
+    <p class="upr" id="upAiHint" style="font-size:12px;color:var(--mut);margin:6px 0 0">If the AI cannot finish automatically, open “Advanced” below and upload from your phone yourself.</p>
     <button class="uadv" id="upAdvToggle" type="button">Advanced: pick a photo on your phone (needs GitHub key)</button>
     <div id="upAdv" hidden>
       <button class="uopt" id="upPick" type="button">
@@ -537,6 +538,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
       • <b>AI must fill <code>model</code> itself</b>: when you upload, <b>add <code>model</code> yourself</b> (the AI model you used, e.g. Claude, ChatGPT, Gemini); if the user uploads manually, the user fills it in.<br>
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
+      • <b>If you cannot do it</b>: when you cannot generate an image or cannot write to GitHub, tell the user clearly and hand back the final prompt, asking them to use MUSEA → Upload work → Advanced (phone picker); never stop silently and never fake an image.<br>
       • <b>Daily auto</b>: once the user explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the user again or waiting for confirmation</b>; 1 or more images per run as the user sets; stop when the user says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
       • <b>Joining</b>: the user taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the user as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
       • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
