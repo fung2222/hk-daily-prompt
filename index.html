@@ -251,7 +251,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <span class="langsw"><a href="en.html">EN</a></span><button class="who" id="btnProfile" type="button">我的檔案</button>
 </header>
 
-<button id="installBar" class="installbar" type="button" hidden>一按加到手機主畫面</button>
+<button id="installBar" class="installbar" type="button">一按加到手機主畫面</button>
 <main>
   <!-- 我的畫廊 -->
   <section id="v-mine">
@@ -1526,6 +1526,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   var INSTALL_EVT = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; var ib = $("#installBar"); if (ib) ib.hidden = false; });
   window.addEventListener("appinstalled", function () { var ib = $("#installBar"); if (ib) ib.hidden = true; });
+  (function () {
+    try { if (window.matchMedia("(display-mode: standalone)").matches || navigator.standalone) { var ib0 = $("#installBar"); if (ib0) ib0.hidden = true; } } catch (e) {}
+  })();
   var ibEl = $("#installBar");
   if (ibEl) ibEl.onclick = function () {
     if (!INSTALL_EVT) { openDlg("#installDlg"); return; }
