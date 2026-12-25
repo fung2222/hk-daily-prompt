@@ -1478,8 +1478,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     .catch(function () { AUTO = {}; });
 
   function loadGallery() {
-    return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.json(); })
+    function fromPages() {
+      return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
+    }
+    function fromApi() {
+      return fetch("https://api.github.com/repos/fung2222/hk-daily-prompt/contents/data/gallery.json?ref=main&t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
+        .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
+        .then(function (j) { return JSON.parse(fromB64(j.content)); });
+    }
+    return fromApi().catch(fromPages)
       .then(function (data) {
         G = data;
         if (me && !(G.members || {})[me]) me = "";
