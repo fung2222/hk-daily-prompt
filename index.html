@@ -103,7 +103,7 @@ a{color:var(--acc);text-decoration:none}
 #cpGroups summary::after{content:"＋";color:var(--mut);font-size:13px}
 #cpGroups details[open] summary::after{content:"－"}
 #cpGroups .cpchips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
-#cpGroups .cpchip{padding:8px 12px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+#cpGroups .cpchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:10px 14px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
 #cpGroups summary>span:first-child{flex:1}
 #cpGroups .cpsel{color:var(--acc2);font-size:11px;letter-spacing:.04em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
@@ -209,7 +209,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vtop{position:absolute;left:16px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;
   display:flex;align-items:center;justify-content:space-between;gap:10px}
 .vwho{display:flex;align-items:baseline;gap:9px;min-width:0}
-.vclose{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+.vclose{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#f4f3f1;cursor:pointer;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #vauthor{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
@@ -223,7 +223,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
   padding:8px 7px calc(10px + env(safe-area-inset-bottom))}
 .vgrp{display:flex;align-items:center;gap:2px}
-.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+.vbtn{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
 .vbtn:active{background:rgba(255,255,255,.2)}
 .vbtn:disabled{opacity:.28;cursor:default}
