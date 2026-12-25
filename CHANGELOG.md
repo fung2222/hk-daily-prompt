@@ -6,6 +6,9 @@
 
 - 自訂提示詞：移除 chip 嘅「✓」，保留金色高亮；已選名稱仍顯示喺分類標題右邊；揀完自動收合該分類，方便揀下一項。
 
+
+- 修 viewer 上箭咀「冇反應」：冇 GitHub 金鑰時 needToken 之前只出 toast（被 modal 遮住），而家直接關 viewer 開「GitHub 金鑰」彈窗；viewer 分享掣改為分享提示詞＋上載指示（支援時連圖片一齊 share，否則複製文字），按鈕 aria 改「分享給我的 AI」。
+
 ## 2026-12-25 — MUSEA signature visual refinement
 
 - Formalized the brand direction as a quiet editorial digital art gallery: warm charcoal, champagne brass, geometric diamond mark and artwork-first layout.
