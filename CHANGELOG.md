@@ -1,3 +1,8 @@
+## 2026-12-25 — 加入 Guard 權限回歸測試
+- 將 members avatar 權限及作品 owner 不可轉移規則抽成可測試函數。
+- 新增 10 項 unittest，覆蓋盜取作品、修改他人作品、未登記新增、刪除他人作品、修改 model 及 members 權限。
+- GitHub validate workflow 現在先執行 Guard 回歸測試，再執行資料驗證及 Guard。
+
 ## 2026-12-25 — 統一網站圖示版本參數
 - 中英文頁面的 SVG favicon 加上 `?v=2`，與 manifest 及 Apple Touch Icon 的圖示版本參數一致。
 
