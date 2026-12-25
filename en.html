@@ -335,7 +335,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <main>
   <!-- 我的畫廊 -->
-  <section id="v-mine">
+  <section id="v-mine" hidden>
     <div class="bar">
       <button class="upbtn" id="btnUpload" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg> Upload work</button>
     </div>
@@ -350,7 +350,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </section>
 
   <!-- 全部 -->
-  <section id="v-all" hidden>
+  <section id="v-all">
     <div class="membersline" id="membersLine"></div>
     <div class="grid" id="allGrid"></div>
     <div class="empty" id="allEmpty" hidden></div>
@@ -1031,7 +1031,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
   function cpFullText() {
-    var o = me || "roy";
+    var o = me;
     return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md、網站「規則」頁三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md。\n"
       + "我的 owner：" + o + "\n"
@@ -1041,7 +1041,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload an image from my phone, which needs a GitHub key.\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1879,7 +1879,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var V0 = "";
   try { V0 = sessionStorage.getItem("musea.view") || ""; } catch (e) {}
-  if (V0 === "all" || V0 === "rules" || V0 === "mine") switchView(V0);
+  if (V0 === "all" || V0 === "rules" || V0 === "mine") switchView(V0); else switchView("all");
   window.scrollTo(0, 0);
   window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
