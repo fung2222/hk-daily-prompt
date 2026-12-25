@@ -765,7 +765,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK; one work per commit\n"
       + "6. Later you can turn on Daily auto: create and upload every day (one or more), and I can ask you to stop anytime\n"
       + "7. Do not modify index.html/CSS/tools/members or others’ works; open an issue to ask the host if in doubt\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload an image from my phone, which needs a GitHub key.\n"
       + "8. Read this and start right away: create my first 9:16 work and upload it, no need to ask me again";
   }
   function autoOnText() {
@@ -1397,14 +1397,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
   /* ---- 上載 ---- */
   function aiPromptText() {
-    var o = me || "roy";
+    var o = me;
     return "Please upload a work to MUSEA Gallery. \n"
       + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (User / Prompt / AI; as an AI, read the AI handbook first) and CHANGELOG.md (recent changes), then follow them.\n"
       + "My owner: " + o + "\n"
       + "1. Output: 9:16 (1080×1920) phone wallpaper, subject: as I say; if I do not, pick one yourself (not repeating the last 10)\n"
       + "2. Write a prompt (subject, light, lens, tone, style, ratio)\n"
-      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
-      + "4. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
+      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB\n"
+      + "4. Append {id, owner, media, prompt, model (if known), at} to items in data/gallery.json\n"
       + "5. Run python3 tools/validate.py and see OK\n"
       + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
       + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
@@ -1412,7 +1412,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "Read this and start right away: create and upload my first work, no need to ask me again.";
   }
   function jsonSnippet() {
-    var o = me || "roy";
+    var o = me;
     return "    {\n"
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
@@ -1561,7 +1561,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var hasTok = !!lsGet(TOKEN_KEY);
     var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
       + '<div class="uplabel">Prompt (required)</div>'
-      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="subject, light, lens, tone, style, 9:16"></textarea>';
+      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="subject, light, lens, tone, style, 9:16"></textarea>'
+      + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> ';
     if (!hasTok) {
       h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
@@ -1584,7 +1585,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (!pr) { msgEl.textContent = "Prompt is required"; return; }
       btn.disabled = true; msgEl.textContent = "Uploading…";
       try {
-        var r = await doUpload(upFile_, pr);
+        var r = await doUpload(upFile_, pr, modelName);
         // 即刻寫入本地資料，不用等 GitHub Pages 更新
         if (r.mode === "main" && G && Array.isArray(G.items)) {
           G.items.push(r.item);
@@ -1659,8 +1660,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "Copied — paste it to your AI"); };
   $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "Copied — paste it to your AI"); };
   // AI instructions are shared from the dedicated AI upload card.
-  $("#aiCopy").onclick = function () { copyText(aiPromptText(), "Copied — paste it to your AI"); };
+  $("#aiCopy").onclick = function () { if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; } copyText(aiPromptText(), "Copied — paste it to your AI"); };
   $("#aiShare").onclick = async function () {
+    if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
     var t = aiPromptText();
     try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) {}
     copyText(t, "Copied — paste it to your AI");
