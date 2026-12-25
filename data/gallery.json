@@ -30,7 +30,7 @@
       "media": "media/roy-20261225-03.jpg",
       "prompt": "灰藍色飛碟低伏於粉紫冰原，圓頂駕駛艙與碟身線條簡潔；晨昏柔和逆光，低飽和粉橘、淡紫與冷灰；左偏構圖、大片天空留白，三層水平線；寫實電影感科幻極簡畫風，9:16，無文字。",
       "at": "2026-12-25T01:58:00+08:00",
-      "ord": 3
+      "ord": 4
     },
     {
       "id": "roy-20261225-04",
@@ -72,7 +72,7 @@
       "prompt": "Contemporary abstract painting in a museum collection: layered champagne gold leaf, ink-black gestural brushwork, warm ivory and muted bronze, subtle impasto texture, refined balanced composition with generous negative space, fine art canvas, vertical 9:16, no text, no watermark.",
       "model": "Gemini",
       "at": "2026-12-25T15:30:00+08:00",
-      "ord": 1
+      "ord": 2
     },
     {
       "id": "roy-20261225-09",
@@ -81,7 +81,7 @@
       "prompt": "Photorealistic architectural photograph of a contemporary minimalist church interior: sculptural board-formed concrete walls, a tall cross-shaped opening casting a warm golden shaft of light across a stone altar, curved timber pews, serene contemplative atmosphere, vertical 9:16 framing, editorial architectural photography, ultra detailed, no people, no text, no watermark.",
       "model": "Gemini",
       "at": "2026-12-25T15:30:00+08:00",
-      "ord": 4
+      "ord": 5
     },
     {
       "id": "roy-20261225-10",
@@ -99,7 +99,7 @@
       "prompt": "Avant-garde abstract painting: raw black ink over liquid gold leaf, crystalline crimson shards, impasto texture, daring tension, gallery canvas, vertical 9:16, no text, no watermark",
       "model": "Grok",
       "at": "2026-12-25T16:13:15+08:00",
-      "ord": 2
+      "ord": 3
     },
     {
       "id": "roy-20261225-12",
@@ -108,7 +108,7 @@
       "prompt": "風格：電影感，主體：自然風景，動作／狀態：融化，場景：沙漠，光線：硬光，色調：暖金，構圖：廣角，9:16 直幅手機桌布，無文字",
       "model": "Muse",
       "at": "2026-12-25T21:58:00+08:00",
-      "ord": 5
+      "ord": 1
     }
   ]
 }
