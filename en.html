@@ -1501,8 +1501,14 @@ button:focus-visible,a:focus-visible{
     var j = {};
     try { j = await res.json(); } catch (e) {}
     if (!res.ok) {
-      var err = new Error((j && j.message) || ("HTTP " + res.status));
-      err.status = res.status; throw err;
+      var raw = (j && j.message) || ("HTTP " + res.status);
+      var msg = raw;
+      if (res.status === 401) msg = "The GitHub key is invalid or expired. Please enter it again.";
+      else if (res.status === 403) msg = "The key lacks permission or the GitHub rate limit was reached. Check that this token has Contents: Read and write access to this repository. (" + raw + ")";
+      else if (res.status === 404) msg = "Resource not found. Check that the key is authorized for fung2222/musea-gallery. (" + raw + ")";
+      else if (res.status === 409 || res.status === 422) msg = "A data conflict occurred. Please retry. (" + raw + ")";
+      var err = new Error(msg);
+      err.status = res.status; err.raw = raw; throw err;
     }
     return j;
   }
