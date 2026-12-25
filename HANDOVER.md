@@ -1,5 +1,8 @@
 # HANDOVER.md — MUSEA Gallery 交接報告（畀接手嘅 AI 睇）
 
+
+> **接手 AI 必讀（2026-12-25）：** 本文件保留技術歷史及較早操作紀錄。最新產品方向、設計規範、現行上載流程、部署狀態及完整測試清單，以 [最新 AI 交接文件](docs/MUSEA-GALLERY-HANDOVER-2026-12-25.md) 為準；視覺規範見 [MUSEA Design System](docs/MUSEA-DESIGN-SYSTEM.md)。舊段落如與新文件有衝突，以新文件為準。
+
 > 最後更新：2026-12-25（MUSEA 2.0 UX／架構整理）
 > 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
 
