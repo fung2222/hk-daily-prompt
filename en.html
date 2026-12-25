@@ -1532,8 +1532,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       await ghPut(media, imageB64, msg, "main"); uploaded = true;
       for (var attempt = 0; attempt < 3; attempt++) {
         var current = await ghFile("data/gallery.json", "main"), data = JSON.parse(current.text);
-        var item = attempt === 0 ? initial : nextItem(data);
-        if (data.items.some(function(x){return x.id===item.id || x.media===item.media;})) item = nextItem(data);
+        var item = initial;
+        if (data.items.some(function(x){return x.id===item.id || x.media===item.media;})) throw new Error("作品編號已被其他上載使用，請重新選擇圖片再試。");
+        var mineNow = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
+        item.ord = mineNow.length ? Math.min.apply(null,mineNow.map(function(x){return x.ord;}))-1 : 1;
         data.items.push(item);
         try {
           await ghPut("data/gallery.json", strToB64(JSON.stringify(data, null, 2) + "\n"), msg, "main", current.sha);
@@ -1582,6 +1584,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
       if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
       var pr = ($("#upPrompt").value || "").trim();
+      var modelName = ($("#upModel").value || "").trim();
       if (!pr) { msgEl.textContent = "Prompt is required"; return; }
       btn.disabled = true; msgEl.textContent = "Uploading…";
       try {
