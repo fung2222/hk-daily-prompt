@@ -1509,44 +1509,44 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       img.src = URL.createObjectURL(file);
     });
   }
-  async function doUpload(file, promptText) {
-    var o = me || "roy";
-    var blob = await compressImage(file);
-    var buf = await blob.arrayBuffer();
-    var ymd = ymdHK(new Date());
-    var g = await ghFile("data/gallery.json", "main");
-    var data = JSON.parse(g.text);
-    data.items = data.items || [];
-    var nn = 1;
-    data.items.forEach(function (it) {
-      var m = /^(.+)-(\d{8})-(\d+)$/.exec(it.id || "");
-      if (m && m[1] === o && m[2] === ymd) nn = Math.max(nn, parseInt(m[3], 10) + 1);
-    });
-    var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
-    var media = "media/" + id + ".jpg";
-    var msg = "gallery " + o + ": " + promptText.slice(0, 20);
-    var newItem = { id: id, owner: o, media: media, prompt: promptText, at: isoLocal(new Date()) };
-    newItem.ord = (data.items || []).filter(function (x) { return x.owner === o && typeof x.ord === "number"; }).reduce(function (m, x) { return Math.min(m, x.ord); }, 1e9) - 1;
-    data.items.push(newItem);
-    var jsonB64 = strToB64(JSON.stringify(data, null, 2) + "\n");
-    try {
-      await ghPut(media, b64FromBuf(buf), msg, "main");
-      await ghPut("data/gallery.json", jsonB64, msg, "main", g.sha);
-      return { mode: "main", id: id, item: newItem };
-    } catch (e) {
-      if (e.status !== 403 && e.status !== 409 && e.status !== 422) throw e;
+  async function doUpload(file, promptText, modelName) {
+    if (!me || !((G && G.members) || {})[me]) throw new Error("請先選擇已登記的作者身份。");
+    var o = me, blob = await compressImage(file), buf = await blob.arrayBuffer();
+    var ymd = ymdHK(new Date()), msg = "gallery " + o + ": " + promptText.slice(0, 20);
+    var imageB64 = b64FromBuf(buf), media = "", uploaded = false, lastError = null;
+    function nextItem(data) {
+      data.items = data.items || [];
+      var nn = 1;
+      data.items.forEach(function (it) { var m = /^(.+)-(\d{8})-(\d+)$/.exec(it.id || ""); if (m && m[1] === o && m[2] === ymd) nn = Math.max(nn, parseInt(m[3], 10) + 1); });
+      var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
+      var item = { id:id, owner:o, media:"media/" + id + ".jpg", prompt:promptText, at:isoLocal(new Date()) };
+      if (modelName) item.model = modelName;
+      var mine = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
+      item.ord = mine.length ? Math.min.apply(null,mine.map(function(x){return x.ord;}))-1 : 1;
+      return item;
     }
-    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
-    var branch = "upload/" + o + "-" + Date.now();
-    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + branch, sha: ref.object.sha });
-    var gf = await ghFile("data/gallery.json", branch);
-    await ghPut(media, b64FromBuf(buf), msg, branch);
-    await ghPut("data/gallery.json", jsonB64, msg, branch, gf.sha);
-    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
-      title: msg, head: branch, base: "main",
-      body: "由網站直接上載（owner: " + o + "）。請主持審批。"
-    });
-    return { mode: "pr", id: id, item: newItem };
+    try {
+      var first = await ghFile("data/gallery.json", "main"), initial = nextItem(JSON.parse(first.text));
+      media = initial.media;
+      await ghPut(media, imageB64, msg, "main"); uploaded = true;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        var current = await ghFile("data/gallery.json", "main"), data = JSON.parse(current.text);
+        var item = attempt === 0 ? initial : nextItem(data);
+        if (data.items.some(function(x){return x.id===item.id || x.media===item.media;})) item = nextItem(data);
+        data.items.push(item);
+        try {
+          await ghPut("data/gallery.json", strToB64(JSON.stringify(data, null, 2) + "\n"), msg, "main", current.sha);
+          return { mode:"main", id:item.id, item:item };
+        } catch (err) { lastError = err; if (err.status !== 409 && err.status !== 422) throw err; }
+      }
+      throw lastError || new Error("資料更新衝突，請稍後重試。");
+    } catch (err) {
+      if (uploaded && media) {
+        try { var imageFile = await ghFile(media, "main"); await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + media, { message:"cleanup failed upload " + o, sha:imageFile.sha, branch:"main" }); }
+        catch (cleanupError) { err.message = (err.message || "上載失敗") + "；圖片未能自動清理：" + media + "，請交由主持清理。"; }
+      }
+      throw err;
+    }
   }
 
   function showPick() {
@@ -1657,11 +1657,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
   $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
   $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
-  $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——請貼給你的 AI"); };
-
-  Array.prototype.forEach.call(document.querySelectorAll("#upDlg details.upsec"), function (d) {
-    d.addEventListener("toggle", function () { if (d.open) { Array.prototype.forEach.call(document.querySelectorAll("#upDlg details.upsec"), function (o) { if (o !== d) o.open = false; }); } });
-  });
+  // AI 指示只由「請 AI 幫我創作及上載」流程分享。
   $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
   $("#aiShare").onclick = async function () {
     var t = aiPromptText();
