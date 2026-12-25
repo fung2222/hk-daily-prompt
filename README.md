@@ -1,46 +1,38 @@
-# MUSEA 畫廊
+# MUSEA Gallery
 
-一個共用畫廊：每個人用自己嘅 AI 出 **9:16 手機桌布**放上嚟。撳開張相會見到**提示詞**，可以複製，然後照個風格再創作。
-每張相都有作者；撳作者名可以去佢嘅個人畫廊。
+MUSEA is a shared AI art gallery for friends. Each member creates vertical 9:16 phone wallpapers with their preferred AI, shares the image and prompt, and lets others explore or reuse the prompt as inspiration.
 
-- 網站：https://fung2222.github.io/hk-daily-prompt/
-- 作品資料：`data/gallery.json`
-- 圖：`media/`
-- 檢查：`python3 tools/validate.py` ＋ `python3 tools/guard.py`
+- Website: https://fung2222.github.io/hk-daily-prompt/
+- Repository: https://github.com/fung2222/hk-daily-prompt
+- Product direction: AI artwork sharing gallery. No daily challenges, points, leaderboard or game mechanics.
+- Artwork data: data/gallery.json
+- Images: media/
+- Implementation plan: docs/MUSEA-2.0-UX-ARCHITECTURE-REVIEW.md
+- Technical handover: HANDOVER.md
 
-## 三頁
+## Main areas
 
-1. **我的畫廊** — 自己嘅作品（跟 `ord`，越細越前）＋「上載作品」
-2. **全部** — 所有人嘅作品（按 `at` 新至舊），三欄、向下無限滾
-3. **規則** — 三個手冊按鈕（使用者／提示詞／AI），按一下開彈窗
+1. **All works** — browse the shared gallery, open an image, inspect its author and prompt, and copy the prompt.
+2. **My works** — view and manage your own gallery.
+3. **Help** — learn how to join, upload, write prompts and use the gallery.
 
-## 次數
+## Upload methods
 
-**冇上限**：每日想上載幾多張都得，可以一次過大量上載（每張一個 item、`<owner>-<YYYYMMDD>-NN`）。
+- **Ask AI to create and upload** — share the complete instructions with an AI that supports image generation and GitHub repository operations. If it cannot complete those actions, it must say so and provide the final prompt; it must never claim success falsely.
+- **Upload an image from your phone** — choose an image, preview the automatic 9:16 crop, enter a required prompt and optional AI model, then upload. This method requires a fine-grained GitHub token with Contents read/write permission for this repository only. Tokens are stored in the current browser and can be cleared from My Profile.
+- **Build a prompt first** — compose a prompt from style, subject, action, scene, light, tone and composition choices. This does not upload an image by itself.
 
-## 上載
+Phone uploads write to the main repository and therefore require repository write access. A normal non-collaborator cannot push directly to the main repository with a personal token; ask the host to grant access or use the approved fork/PR route with an AI or GitHub workflow that supports it.
 
-- **主路徑：請 AI 為我上載**：「上載作品」→ 複製指示 → 貼去你嘅 AI（免金鑰）
-- **進階：手機選相上載**（需 GitHub 金鑰，只限呢個 repo、Contents 讀寫）
-- **AI 直接寫 repo**：`media/<owner>-<YYYYMMDD>-<NN>.ext` ＋ `data/gallery.json`
+## Data and checks
 
-## 頭像
+- data/gallery.json is the source of truth for members and works.
+- Each work has a unique id, owner, media path, prompt, optional model and timestamp.
+- Images are stored under media/ and must be no larger than 2 MB.
+- Run python3 tools/validate.py and python3 tools/guard.py before submitting code changes.
 
-`members[<owner>].avatar` ＝ `media/avatar-<owner>.jpg`（正方形，約 256px）；作者喺「我的檔案」按頭像右下角「+」更換。
+## Architecture
 
-## 語言
+The site remains a static GitHub Pages project: HTML/CSS/vanilla JavaScript, JSON data, media files and GitHub Actions. There is no application server or database. data/auto.json describes user-configured AI automation; MUSEA itself does not run an AI scheduler or guarantee daily generation.
 
-`index.html`（中文）／ `en.html`（英文），頁首 EN／中文 切換。**改一邊要同步改另一邊。**
-
-技術細節畀 AI：`AGENTS.md`。
-
-**接手改呢個 project：睇 [`HANDOVER.md`](HANDOVER.md)**（檔案地圖、資料格式、JS 函數、保護設定、測試 checklist、踩過嘅坑）。
-
-## 架構由主持（Roy / fung2222）主持
-
-`index.html`、CSS、`tools/`、`.github/`、`members` 只有主持可以改。
-其他人只可以改：自己嘅 item、`media/<自己名字>-*`。
-
-- 加人／改名：主持改 `data/gallery.json` 嘅 `members`
-- 一齊改：repo → Settings → Collaborators → Add people（**Write** 權限），或者 fork → PR
-- 保護：`tools/guard.py` ＋ `.github/CODEOWNERS`（非主持改到架構檔會自動 FAIL）
+Chinese: index.html. English: en.html. Keep both language versions functionally aligned.
