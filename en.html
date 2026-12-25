@@ -107,6 +107,7 @@ a{color:var(--acc);text-decoration:none}
 #cpGroups .cpchips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
 #cpGroups .cpchip{padding:8px 12px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
+.upbtn{display:inline-flex;align-items:center;gap:8px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -311,8 +312,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <!-- 我的畫廊 -->
   <section id="v-mine">
     <div class="bar">
-      <button class="upbtn" id="btnUpload" type="button">Upload work</button>
-      <button class="upbtn ghost" id="btnCustom" type="button">Prompt builder</button>
+      <button class="upbtn" id="btnUpload" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg> Upload work</button>
     </div>
     <div class="bar2">
       <button class="minibtn" id="btnAutoOn" type="button">Daily auto image</button>
@@ -405,6 +405,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <p class="upr"><b>9:16</b> portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB. Every photo must include a <b>prompt</b>.</p>
     <button class="uopt first" id="upAi" type="button">
       <b>Ask AI to upload</b><span>Copy an instruction and paste it to your AI (no key needed)</span>
+    </button>
+    <button class="uopt" id="upCustom" type="button">
+      <b>Prompt builder</b><span>Pick style, subject, action, scene, light, colour and composition step by step, then hand it to your AI</span>
     </button>
     <div id="upBody"></div>
     <p class="upr" id="upAiHint" style="font-size:12px;color:var(--mut);margin:6px 0 0">If the AI cannot finish automatically, open “Advanced” below and upload from your phone yourself.</p>
@@ -966,7 +969,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     });
     var out = $("#cpOut"); if (out) out.textContent = cpPrompt();
   }
-  $("#btnCustom").onclick = function () { dlgClose($("#profDlg")); cpRender(); openDlg("#cpDlg"); };
+  $("#upCustom").onclick = function () { dlgClose($("#upDlg")); cpRender(); openDlg("#cpDlg"); };
   $("#cpClose").onclick = function () { dlgClose($("#cpDlg")); };
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
