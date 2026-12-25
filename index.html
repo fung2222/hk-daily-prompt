@@ -56,6 +56,7 @@ body.dnd .cell{pointer-events:none}
 body.dnd .cell.dragghost{pointer-events:none}
 .minehint{font-size:11.5px;color:var(--mut);line-height:1.7;margin:10px 0 10px}
 .vrow[hidden]{display:none}
+#viewer.own #vimg{max-height:45vh}
 #vown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #vown[hidden]{display:none}
 #vown button{width:100%}
@@ -652,7 +653,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vprompt").textContent = it.prompt || "（冇提示詞）";
     $("#vprev").disabled = viewIdx <= 0;
     $("#vnext").disabled = viewIdx >= view.length - 1;
-    $("#vown").hidden = !(me && it.owner === me);
+    var own = !!(me && it.owner === me);
+    $("#vown").hidden = !own;
+    $("#viewer").classList.toggle("own", own);   // 自己作品：相縮細啲，等下面啲掣唔使捲都見到
     $("#veditWrap").innerHTML = "";
   }
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
