@@ -1,3 +1,6 @@
+## 2026-12-25 — 避免 Handover 快取版本記錄過時
+- Handover 改為指向 `sw.js` 作為快取版本唯一來源，不再硬編碼版本號，避免文件落後於後續小修復。
+
 ## 2026-12-25 — 同步 Handover 的快取版本記錄
 - Handover 的目前 Service Worker cache 版本同步更新為 `musea-v16`。
 
