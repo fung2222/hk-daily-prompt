@@ -55,9 +55,6 @@ a{color:var(--acc);text-decoration:none}
 .installbar[hidden]{display:none}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform}
 #vpeek[src]{display:block}
-#vprog{display:none;position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.14);z-index:6}
-#viewer.clean #vprog{display:block}
-#vprogBar{display:block;height:100%;width:0;background:var(--acc2)}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -331,7 +328,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     </div>
     <div id="vpromptBox"><div id="vprompt"></div></div>
     <div id="veditWrap"></div>
-    <div id="vprog"><i id="vprogBar"></i></div>
     <div id="vbar">
       <div class="vgrp">
         <button id="vshare" class="vbtn" type="button" aria-label="Share or set as wallpaper" title="Share or set as wallpaper"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg></button>
@@ -822,7 +818,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vown").hidden = !own;
     $("#viewer").classList.toggle("own", own);
     $("#vpromptBox").classList.remove("open");
-    if (!VZ.auto) $("#viewer").classList.remove("clean");
+    $("#viewer").classList.remove("clean");
     $("#veditWrap").innerHTML = "";
   }
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
@@ -854,31 +850,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       cur.style.transform = "translateX(" + (-dir * W) + "px)";
       pk.style.transform = "translateX(0px)";
     });
-    setTimeout(function () { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); if (VZ.auto) { VZ.autoT0 = Date.now(); } }, 420);
+    setTimeout(function () { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); }, 420);
   }
-  function vAutoStop() {
-    VZ.auto = false;
-    if (VZ.autoI) { clearInterval(VZ.autoI); VZ.autoI = null; }
-    var bar = $("#vprogBar"); if (bar) { bar.style.transition = "none"; bar.style.width = "0%"; }
-  }
-  function vAutoStart() {
-    if (view.length < 2) return;
-    if (!$("#viewer").classList.contains("clean")) return;
-    VZ.auto = true; VZ.autoT0 = Date.now();
-    if (VZ.autoI) return;
-    VZ.autoI = setInterval(function () {
-      if (!VZ.auto) return;
-      var el = Date.now() - VZ.autoT0, p = Math.min(1, el / 10000);
-      var bar = $("#vprogBar"); if (bar) bar.style.width = (p * 100) + "%";
-      if (p >= 1 && !VZ.autoBusy) {
-        VZ.autoBusy = true;
-        var nxt = viewIdx + 1; if (nxt >= view.length) nxt = 0;
-        vSlideTo(nxt, true);
-        setTimeout(function () { VZ.autoBusy = false; VZ.autoT0 = Date.now(); }, 600);
-      }
-    }, 100);
-  }
-
   (function () {
     var st = $("#vstage"); if (!st) return;
     st.style.touchAction = "none";
@@ -945,7 +918,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vstage").addEventListener("click", function (e) {
     if (e.target.closest("button, #vpromptBox, #veditWrap")) return;
     $("#viewer").classList.toggle("clean");
-    if ($("#viewer").classList.contains("clean")) vAutoStart(); else vAutoStop();
   });
   $("#vshare").onclick = async function () {
     var it = view[viewIdx]; if (!it) return;
