@@ -455,3 +455,36 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 備份：`/opt/data/backups/musea-rename-20261225/`（HANDOFF_md、SOUL_md、jobs_json、musea_daily_py、musea_daily_sh）。
 - 測試：`python3 -m py_compile musea_daily.py` OK；`bash -n musea_daily.sh` OK；`jobs.json` JSON 有效；`validate.py` OK（成員 1／作品 14）；`guard.py` OK；`data/gallery.json`、`media/` 存在。
 - 未做（要留意）：未真正跑一次每日任務（會真出圖＋真 push，留給下一個 09:00 cron）；Hermes gateway 要唔要重讀 `jobs.json` 未驗（cron 下次 run 若仍見舊 prompt 就 restart gateway）；skill `musea-gallery-design` 內文保留舊名只作歷史記錄；舊 PWA 安裝（manifest id 由 `/hk-daily-prompt/` 改 `/musea-gallery/`）需重新加入主畫面。
+
+
+## 17. Repo rename 後續審核及 PWA 安全修正（2026-12-25）
+
+### 已完成的靜態修正
+- 基礎狀態：NAS 搬遷紀錄 commit `92d43959507c275fba3b7421715c4768be771d66`；其 Validate run `51805723292` 已 completed / success。
+- `en.html`：GitHub API 的 401／403／404／409／422 錯誤提示已與中文版對齊；保留 HTTP status 及 raw message 給程式處理。
+- `sw.js`：activate 不再刪除同一個 `fung2222.github.io` origin 下所有其他專案的 Cache Storage；只清理名稱以 `musea-` 開頭、而且不是目前 `musea-v31` 的舊 MUSEA cache。
+- `CHANGELOG.md` 已記錄以上兩項修正。相關 code/doc commits：`1270eba228ba2c03739a967d3a44093fbd9d0ab5`（英文錯誤提示）、`9c49572e3eab29a056b3548f736aaed39d7e6d22`（SW cache 範圍）、`f9d06a7c5f77cc9d364ca7348fb99d72da5f2d4c`（CHANGELOG）。
+- Service Worker cache key 暫時仍為 `musea-v31`；本次只修正 activate 清理範圍，沒有改離線資產內容。SW script 更新後需在瀏覽器實際驗證新 worker 已啟用。
+
+### Token 安全審核：只完成初步靜態檢視，未通過完整審核
+- 已核對中英文 token 欄位使用 password input；token 以 `musea.token` 存於瀏覽器 `localStorage`，API request 使用 `Authorization: Bearer` header。
+- 沒有在本次變更中改動 token 儲存架構，也沒有把 token 放入 URL 或提交到 repo。
+- **風險仍然存在**：`localStorage` 可被同 origin JavaScript 讀取；若未來引入 XSS，token 可能被竊取。必須使用限定 `fung2222/musea-gallery` 的 fine-grained token，僅授予實際需要的 Contents 權限，並建議設定有效期。
+- 尚未逐行完成 token 的所有讀取／寫入／清除路徑、所有 GitHub API response／錯誤輸出、儲存失敗情況、權限不足者的 main／PR fallback、stored XSS 回歸測試及瀏覽器 console 檢查。不可聲稱 token 安全審核已通過。
+
+### 真機及 PWA 遷移：仍待使用者／下一位 AI 驗收
+1. 用 Android Chrome 開啟正式網址：`https://fung2222.github.io/musea-gallery/`。
+2. 確認三個分頁、viewer、提示詞展開／複製、前後作品、縮放／拖拉、Rules、身份選擇、上載對話框及英文版。
+3. 在 Chrome 的網站設定／開發者工具確認新 Service Worker scope 為 `/musea-gallery/`、新 worker 已 activated，並確認 Cache Storage 中其他 GitHub Pages 專案的 cache 沒有被刪除。
+4. 從新網址重新「加到主畫面」，開啟新 MUSEA PWA，確認 standalone 顯示、icon、start URL 和三個分頁正常。
+5. 確認新 PWA 正常後，才移除舊的 `/hk-daily-prompt/` 主畫面捷徑／舊 PWA。
+6. **不要清除整個 `fung2222.github.io` 網域的所有網站資料**：同 origin 的 localStorage 可能包含作者選擇及使用者自己的 token。若要清理，只可針對已確認屬於舊 app 的項目操作，且不要刪除新 app 共用的 origin storage。
+
+### 未完成的營運驗證
+- NAS 每日任務尚未真正執行；留待下一次預定 cron，確認有生成、validate、git push，並檢查沒有重複作品。
+- Hermes gateway 是否已載入更新後的 `jobs.json` prompt 未驗；下次 cron 若仍使用舊 prompt，才按 NAS 維運程序重載 gateway。
+- 本次工具環境無法載入正式 Pages 網站作互動瀏覽器測試，亦無 Android 真機控制能力；因此 390×844 互動、console、破圖、PWA 安裝及 SW cache 實際狀態均標記為**未驗證**。
+- 最新程式碼 commit 的 Validate／Pages deployment 必須以該 commit SHA 的 Actions 結果為準；不得沿用 commit `92d4395` 的 CI 成功結果當作後續 commits 的驗證。
+
+### 下一位 AI 必須完成
+先核對最新 `main` HEAD、Validate 及 Pages deployment；再完成 token 安全審核及 Android 真機測試矩陣；按上面步驟完成 PWA 新版安裝／舊版移除；最後測試下一次 NAS cron。只修復有證據的問題，保留三分頁及現有版面，不要清除整個 origin storage，不要索取或輸出使用者 token。
