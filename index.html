@@ -56,7 +56,8 @@ body.dnd .cell{pointer-events:none}
 body.dnd .cell.dragghost{pointer-events:none}
 .minehint{font-size:11.5px;color:var(--mut);line-height:1.7;margin:10px 0 10px}
 .vrow[hidden]{display:none}
-#vown{display:flex;gap:3px;flex:0 0 auto}
+#vown{display:flex;gap:2px;flex:0 0 auto}
+.vbtn.on{background:rgba(232,197,113,.26);color:var(--acc2)}
 #vown[hidden]{display:none}
 #veditWrap .vrow button{flex:1}
 .shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
@@ -112,9 +113,9 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vprompt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
 #vpromptBox.open #vprompt{display:block;-webkit-line-clamp:unset;max-height:32vh;overflow:auto}
 #vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
-  padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
-.vgrp{display:flex;align-items:center;gap:3px}
-.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 7px calc(10px + env(safe-area-inset-bottom))}
+.vgrp{display:flex;align-items:center;gap:2px}
+.vbtn{flex:0 0 auto;width:36px;height:40px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
 .vbtn:active{background:rgba(255,255,255,.2)}
 .vbtn:disabled{opacity:.28;cursor:default}
@@ -276,7 +277,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>排序</h3>
       <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
-      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。</p>
+      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin: true</code>），置頂作品排於「我的畫廊」最前。</p>
       <p>自己的相片亦可直接在網站<b>修改提示詞</b>及<b>刪除</b>（點開相片 →「修改提示詞」／「刪除」）。需要 GitHub 金鑰（於上載視窗填寫一次便會記住）；若非協作者，系統會自動改為開 PR 等待主持審批。</p>
 
       <h3>修改後必須</h3>
@@ -327,6 +328,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <div class="vgrp">
         <button id="vcopy" class="vbtn" type="button" aria-label="複製提示詞" title="複製提示詞"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span id="vown" hidden>
+          <button id="vpin" class="vbtn" type="button" aria-label="置頂" title="置頂"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M10 4l-.6 6L6 13h12l-3.4-3L14 4"/><path d="M12 13v7"/></svg></button>
           <button id="vleft" class="vbtn" type="button" aria-label="前移" title="前移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-6 6 6 6"/><path d="M7 5v14"/></svg></button>
           <button id="vright" class="vbtn" type="button" aria-label="後移" title="後移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l6 6-6 6"/><path d="M17 5v14"/></svg></button>
           <button id="vedit" class="vbtn" type="button" aria-label="修改提示詞" title="修改提示詞"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
@@ -603,9 +605,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
               : "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。";
   };
   function mineItems() {
-    // 自己嘅相：有 ord 就跟 ord（手動排位），冇就跟時間新 → 舊
+    // 自己嘅相：置頂（最多三張）排前，然後有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
+      if (!!a.pin !== !!b.pin) return a.pin ? -1 : 1;
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
       var bo = (typeof b.ord === "number") ? b.ord : 1e9;
       if (ao !== bo) return ao - bo;
@@ -691,6 +694,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vnext").disabled = viewIdx >= view.length - 1;
     var own = !!(me && it.owner === me);
     $("#vown").hidden = !own;
+    var pb = $("#vpin");
+    if (pb) {
+      pb.classList.toggle("on", !!it.pin);
+      var lbl = it.pin ? "取消置頂" : "置頂";
+      pb.setAttribute("aria-label", lbl); pb.setAttribute("title", lbl);
+    }
     $("#viewer").classList.toggle("own", own);
     $("#vpromptBox").classList.remove("open");
     $("#veditWrap").innerHTML = "";
@@ -769,6 +778,28 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     });
   }
 
+  $("#vpin").onclick = async function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var want = !it.pin;
+    if (want) {
+      var n = mineItems().filter(function (x) { return !!x.pin; }).length;
+      if (n >= 3) { toast("最多三張置頂"); return; }
+    }
+    var btn = this; btn.disabled = true;
+    try {
+      var r = await saveGalleryEdit(function (d) {
+        (d.items || []).forEach(function (x) {
+          if (x.id === it.id) { if (want) x.pin = true; else delete x.pin; }
+        });
+      }, "gallery " + (me || "") + (want ? ": 置頂 " : ": 取消置頂 ") + it.id);
+      if (r.mode === "main") {
+        it.pin = want ? true : undefined; if (!want) delete it.pin;
+        paintViewer(); renderAll(); toast(want ? "已置頂" : "已取消置頂");
+      } else { toast("已提交，等待主持批准"); }
+    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
+    btn.disabled = false;
+  };
   $("#vedit").onclick = function () {
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;

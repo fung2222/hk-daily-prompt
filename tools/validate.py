@@ -105,6 +105,7 @@ def main():
         items = []
 
     seen_ids = set()
+    pin_counts = {}
     for i, it in enumerate(items):
         tag = f"item#{i+1}"
         if not isinstance(it, dict):
@@ -157,6 +158,17 @@ def main():
         # ord：手動排位（可唔寫；有就一定要係整數，數字細排前）
         if "ord" in it and (isinstance(it["ord"], bool) or not isinstance(it["ord"], int)):
             errs.append(f"{tag}: ord 要係整數（手動排位用，可以唔寫）")
+
+        # pin：置頂（可唔寫；有就一定要係 true／false；每人最多三張）
+        if "pin" in it:
+            if not isinstance(it["pin"], bool):
+                errs.append(f"{tag}: pin 要係 true（置頂）")
+            elif it["pin"]:
+                pin_counts[owner] = pin_counts.get(owner, 0) + 1
+
+    for k, v in pin_counts.items():
+        if v > 3:
+            errs.append(f"gallery.json: {k!r} 有 {v} 張置頂（最多三張）")
 
     # data/auto.json（每日自動開關；冇呢個檔都得）
     auto_path = os.path.join(ROOT, "data", "auto.json")
