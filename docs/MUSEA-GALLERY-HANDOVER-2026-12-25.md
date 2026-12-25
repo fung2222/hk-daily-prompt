@@ -1,0 +1,209 @@
+# MUSEA Gallery — Latest AI Handover
+
+> **Updated:** 2026-12-25  
+> **Purpose:** This is the current source of truth for the AI project manager or any future maintainer. Read this document and `AGENTS.md` before making changes. If the older root `HANDOVER.md` conflicts with this document, this document wins.
+
+## 1. Product definition
+
+MUSEA Gallery is a **shared AI artwork gallery for friends**. Members create vertical 9:16 phone wallpapers using their own AI tools, publish the artwork with its prompt and optional model information, and let other members discover, copy and adapt prompts.
+
+The core loop is:
+
+**Browse artwork → open an artwork → inspect/copy its prompt → create with an AI tool → upload the new artwork → inspire the next person.**
+
+MUSEA is not:
+- a game, daily challenge or contest;
+- a leaderboard, points or ranking system;
+- an AI image-generation service;
+- a chat or real-time social network.
+
+The product should remain calm, visual, easy to understand and mobile-first. The artwork is the main content; the UI is the frame.
+
+## 2. Live project
+
+- Website: https://fung2222.github.io/hk-daily-prompt/
+- Repository: https://github.com/fung2222/hk-daily-prompt
+- Main branch: `main`
+- Chinese page: `index.html`
+- English page: `en.html`
+- Gallery data: `data/gallery.json`
+- Images: `media/`
+- Design rules: `docs/MUSEA-DESIGN-SYSTEM.md`
+- Product / UX review: `docs/MUSEA-2.0-UX-ARCHITECTURE-REVIEW.md`
+- Historical handover: `HANDOVER.md`
+
+## 3. Current visual direction
+
+The intended identity is a **quiet editorial digital art gallery**:
+- warm charcoal background (`#171513`);
+- champagne / antique brass accents (`#baa16f`, `#e8c571`);
+- warm white text and muted taupe secondary text;
+- existing nested diamond / compass brand mark;
+- compact header and bottom navigation;
+- tight three-column wall of 9:16 artwork;
+- fine warm-metal image edges and readable dark creator captions;
+- restrained motion only; no neon, gaming or SaaS-dashboard look.
+
+The latest visual pass adds a very soft background glow, subtle header tint and logo glow, fine artwork-tile frame, improved creator-caption contrast, desktop-only image hover, active-tab indicator, keyboard focus ring and reduced-motion support. It deliberately preserves the layout and main interaction geometry because the owner confirmed the mobile layout was already in a good position.
+
+Read `docs/MUSEA-DESIGN-SYSTEM.md` before changing colours, typography, tile styling or spacing.
+
+## 4. Main user experience
+
+### Bottom navigation
+1. **我的畫廊 / My Gallery** — the signed-in member's own works, upload, optional AI schedule controls and personal ordering.
+2. **全部 / All Works** — shared gallery wall; tap a tile to open the viewer.
+3. **規則 / Rules** — onboarding cards and three guides: user, prompt and AI.
+
+### Artwork viewer
+- Full-screen image.
+- Creator, date and optional AI model.
+- Prompt preview; tap to expand.
+- Copy prompt and share/download actions as implemented.
+- Previous / next navigation.
+- Owner-only prompt edit, delete and ordering controls.
+
+### Upload entry
+The current upload dialog has three clear routes:
+1. Ask an AI to create and upload. The user shares/copies instructions to an AI. The AI can only complete repository changes if it has the required tools and permission.
+2. Upload an image from the phone. Select image, preview automatic 9:16 crop, enter prompt and optional model, then upload.
+3. Build a prompt first. This creates a prompt for use with an external AI; it does not generate or upload an image by itself.
+
+The phone upload requires the user's own GitHub token with the required repository Contents permissions. A token alone does not grant repository collaborator access. Do not promise that a normal visitor can write directly to `main`; the implementation may need a permitted branch/PR path.
+
+## 5. Architecture
+
+MUSEA is a static GitHub Pages PWA:
+- plain HTML, CSS and vanilla JavaScript;
+- no app server, database, frontend framework or build step;
+- gallery content stored in `data/gallery.json`;
+- images stored in `media/`;
+- front-end fetches the JSON and renders the wall;
+- GitHub Contents API is used for permitted edits/uploads;
+- GitHub Actions validates data and handles membership workflow;
+- `sw.js` provides install/offline behavior.
+
+The browser is the UI. GitHub is the repository and storage layer. External AI tools generate the actual artwork; MUSEA stores and shares the results and prompts.
+
+## 6. Important files
+
+| Path | Purpose |
+|---|---|
+| `index.html` | Chinese HTML, CSS and application JS |
+| `en.html` | English equivalent; keep parity with Chinese |
+| `data/gallery.json` | Members and published artwork records |
+| `data/auto.json` | Optional per-member AI schedule settings |
+| `media/` | Published artwork and site icons |
+| `sw.js` | Service worker; bump cache key on frontend releases |
+| `manifest.json` | PWA manifest |
+| `AGENTS.md` | Repository-specific AI instructions; must read before edits |
+| `tools/validate.py` | Validates gallery JSON and image constraints |
+| `tools/guard.py` | Protects architecture and member-owned content |
+| `tools/join.py` | Membership application workflow helper |
+| `.github/workflows/validate.yml` | Validation and guard checks |
+| `.github/workflows/join.yml` | Membership workflow |
+
+## 7. Data rules
+
+The canonical gallery record is in `data/gallery.json`. A typical artwork item contains:
+- `id`: globally unique, usually `<owner>-<YYYYMMDD>-<NN>`;
+- `owner`: existing member key;
+- `media`: path under `media/`;
+- `prompt`: required text; prompt sharing is a core product feature;
+- `at`: ISO timestamp;
+- optional `model` and `ord`.
+
+Keep the validator as the source of truth for exact constraints. Current project rules include image files under `media/`, size limit of 2 MB and preferred 9:16 ratio. Do not bypass validation or fabricate records.
+
+## 8. Permissions and security
+
+- The repository owner is `fung2222`.
+- The repository uses a ruleset, CODEOWNERS and `tools/guard.py`.
+- Non-owner members must not change protected frontend / workflow / tool files or other members' content.
+- Never hard-code or commit a GitHub token.
+- The browser token is stored locally on the user's device; explain the risk and provide a clear-token route.
+- Do not add trackers, ad scripts, analytics, external CDNs or third-party scripts without explicit approval.
+- Do not loosen the ruleset or guard just to make an upload easier.
+
+## 9. Visual and product guardrails
+
+1. Artwork must remain the hero.
+2. Preserve the current mobile tab positions and the three-tab model.
+3. Keep the 9:16 portrait wall.
+4. Keep Chinese and English behavior and styling in sync.
+5. Avoid adding features that distract from browse → prompt → create → share.
+6. No game mechanics, challenge streaks, points, likes, ranking, leaderboard or daily competition.
+7. Do not add stock images to replace the members' actual artwork.
+8. Do not redesign the whole page without first checking with the owner; the owner has confirmed the current mobile positioning is good.
+9. Make small, purposeful improvements; do not add decoration that competes with the images.
+
+## 10. Current visual release
+
+The 2026-12-25 visual refinement touched:
+- `index.html`
+- `en.html`
+- `sw.js`
+- `README.md`
+- `HANDOVER.md`
+- this handover and the design-system document.
+
+The visual change is CSS-only in the two language pages. It preserves DOM structure, data shape, tab layout and upload logic. Service worker cache key is now `musea-v5`.
+
+## 11. Test and release procedure
+
+Before every release:
+1. Read `AGENTS.md`, this handover and the design system.
+2. Keep `index.html` and `en.html` feature/style parity.
+3. Check no duplicate IDs and no orphan markup.
+4. Run:
+   ```bash
+   python3 tools/validate.py
+   python3 tools/guard.py
+   ```
+5. Test at mobile width (at least 360–430 px) and desktop.
+6. Test all three tabs, artwork viewer, prompt copy, upload dialog, prompt builder, profile/identity flow and dialogs.
+7. Check browser console for JavaScript errors and broken images.
+8. Bump `CACHE` in `sw.js` for HTML/CSS/JS changes.
+9. Push to `main`, then verify both validation and Pages deployment workflows complete successfully.
+10. Test the live site on a real Android phone/PWA after deployment. A successful GitHub build is not a substitute for real-device QA.
+
+### Required mobile smoke test
+- Open the live site and switch between My Gallery, All Works and Rules.
+- Rules must not show any orphaned upload section.
+- Open an artwork, expand and copy the prompt, close the viewer.
+- Open upload dialog and verify all three routes.
+- Select a phone image and inspect the 9:16 crop preview; do not complete a real upload unless intentionally testing with a test image.
+- Check token dialog and clear-token behavior without exposing a token.
+- Switch to English and repeat the visual / navigation checks.
+- Confirm no horizontal overflow and bottom navigation does not cover content.
+
+## 12. Known limitations / future priorities
+
+Current known product limitations:
+- No built-in AI image generation. Users use their own AI provider.
+- No real-time updates or chat.
+- Optional scheduled generation depends on the user's own external AI automation; MUSEA does not run a daily generation service itself.
+- Direct uploads depend on GitHub token scope and repository permissions.
+- The gallery JSON can grow over time; pagination / thumbnail strategy may become necessary at larger scale.
+
+Future work, only when justified by real usage:
+1. Search and filter by creator.
+2. Better creator profile / author page with work count.
+3. Pagination or thumbnail strategy if the gallery grows.
+4. More polished prompt reuse handoff to external AI.
+5. Optional moderation/reporting process if public participation expands.
+
+Do not implement all future ideas at once. Prioritize reliability and the core creative loop.
+
+## 13. Current release status
+
+- The orphaned legacy upload fragment was removed from both language pages.
+- Service worker cache key was bumped to `musea-v4` for that fix.
+- The latest visual polish then bumped the cache key to `musea-v5`.
+- Latest recorded workflow status from the preceding hotfix release: validation passed and GitHub Pages deployment passed.
+- The current visual-refinement commit requires its own Actions validation and Pages deployment confirmation.
+- Owner has manually confirmed the prior mobile layout and positioning looked correct. The new subtle visual finish still needs a quick real-device look after deployment.
+
+## 14. Instruction to the next AI maintainer
+
+Treat MUSEA as an artwork-sharing gallery. First inspect, then make the smallest useful change. Preserve the current architecture and user-approved layout. Keep both languages in sync, update docs and changelog, run validation, confirm deployment, and report clearly what was and was not tested. Never claim real-device QA unless it was actually performed.
