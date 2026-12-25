@@ -81,7 +81,8 @@ def main():
                             ok_avatar = False; break
                         a1 = dict(o_m.get(k) or {}); a2 = dict(n_m.get(k) or {})
                         av = a2.pop("avatar", None); a1.pop("avatar", None)
-                        if a1 != a2 or av != "media/avatar-%s.jpg" % mine:
+                        md = a2.pop("model", None); a1.pop("model", None)
+                        if a1 != a2 or av not in (None, "media/avatar-%s.jpg" % mine) or (md is not None and (not isinstance(md, str) or len(md) > 40)):
                             ok_avatar = False; break
                 if not ok_avatar:
                     errs.append("members 唔准改（加人／改名只有主持可以做；玩家只可以改自己頭像）")

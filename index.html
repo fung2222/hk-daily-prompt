@@ -42,6 +42,7 @@ a{color:var(--acc);text-decoration:none}
 .empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
+.pfmodel{margin-top:2px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -387,7 +388,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="joinDlg">
   <div class="dscroll">
     <div class="utitle">一鍵加入 MUSEA Gallery</div>
-    <p class="upr">請將以下文字貼給你的 AI（ChatGPT、Claude、Kimi、Hermes 均可）。它讀完便會了解整個流程，協助你創作及上載。</p>
+    <p class="upr">請將以下文字貼給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯）。它讀完便會了解整個流程，協助你創作及上載。</p>
     <pre class="tpl" id="joinTxt"></pre>
     <div class="vrow">
       <button type="button" id="joinShare">分享給我的 AI</button>
@@ -409,6 +410,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">我的檔案</div>
       <div class="pfgh" id="profGh"></div>
+      <button class="pfmodel" id="profModel" type="button"></button>
       <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
@@ -433,6 +435,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">作者手冊</div><div class="rules">
       <p><b>可以做甚麼</b><br>
+      • 任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 就得；可用「我的檔案」標明你用邊個模型<br>
       • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
       • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
       • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
@@ -495,11 +498,22 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <div class="pfava" id="aProfAvaWrap"><img id="aProfAva" alt=""><div class="pfinit" id="aProfInit"></div></div>
       <div class="pfname" id="aProfName"></div>
       <div class="pfgh" id="aProfGh"></div>
+      <div class="pfgh" id="aProfModel"></div>
     </div>
     <p class="upr" id="aProfCount"></p>
     <button class="uopt first" id="aProfGalleryBtn" type="button"><b>查看畫廊</b><span>這位作者的全部作品</span></button>
   </div>
   <button class="dlgclose" id="aProfClose" type="button">關閉</button>
+</dialog>
+<dialog id="modelDlg">
+  <div class="dscroll">
+    <div class="utitle">用哪一個大模型</div>
+    <p class="upr">寫你用邊個 AI 大模型（例：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes）。任何模型都可以，只要上載到同一個 GitHub。</p>
+    <div class="uplabel">模型</div>
+    <input id="mdIn" class="upinput" type="text" maxlength="40" autocomplete="off" placeholder="例如 Claude">
+    <div class="vrow" style="margin-top:14px"><button type="button" id="mdGo">儲存</button><button type="button" class="ghost" id="mdCancel">取消</button></div>
+  </div>
+  <button class="dlgclose" id="mdClose" type="button">關閉</button>
 </dialog>
 <dialog id="installDlg">
   <div class="dscroll">
@@ -542,7 +556,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -814,7 +828,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1348,6 +1362,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (wrap) wrap.classList.toggle("hasimg", !!src);
     var ini = $("#profAvaInit"); if (ini) ini.textContent = (nameOf(me) || "?").slice(0,1).toUpperCase();
     var gh = $("#profGh");
+    var pm = $("#profModel");
+    if (pm) { var mm = (G && G.members && G.members[me]) || {}; pm.textContent = "使用模型：" + (mm.model || "未設定 · 點按填寫"); }
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
       gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
@@ -1436,6 +1452,20 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#profModel").onclick = function () { if (!me) { askWho(); return; } var mm = (G.members[me] && G.members[me].model) || ""; $("#mdIn").value = mm; dlgClose($("#profDlg")); openDlg("#modelDlg"); };
+  $("#mdClose").onclick = function () { dlgClose($("#modelDlg")); };
+  $("#mdCancel").onclick = function () { dlgClose($("#modelDlg")); };
+  $("#mdGo").onclick = async function () {
+    if (!needToken()) return;
+    var val = ($("#mdIn").value || "").trim().slice(0, 40);
+    var btn = this; btn.disabled = true;
+    try {
+      var r = await saveGalleryEdit(function (d) { if (!d.members) d.members = {}; if (!d.members[me]) d.members[me] = {}; if (val) d.members[me].model = val; else delete d.members[me].model; }, "gallery " + me + ": model");
+      if (G.members && G.members[me]) { if (val) G.members[me].model = val; else delete G.members[me].model; }
+      dlgClose($("#modelDlg")); toast("已更新");
+    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
+    btn.disabled = false;
+  };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };

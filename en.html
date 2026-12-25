@@ -44,6 +44,7 @@ a{color:var(--acc);text-decoration:none}
 .empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
+.pfmodel{margin-top:2px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -389,7 +390,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="joinDlg">
   <div class="dscroll">
     <div class="utitle">Join MUSEA Gallery in one tap</div>
-    <p class="upr">Paste the text below to your AI (ChatGPT, Claude, Kimi or Hermes all work). It will understand the flow and help you create and upload.</p>
+    <p class="upr">Paste the text below to your AI (any model works: ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…). It will understand the flow and help you create and upload.</p>
     <pre class="tpl" id="joinTxt"></pre>
     <div class="vrow">
       <button type="button" id="joinShare">Share to my AI</button>
@@ -411,6 +412,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">My profile</div>
       <div class="pfgh" id="profGh"></div>
+      <button class="pfmodel" id="profModel" type="button"></button>
       <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
@@ -436,6 +438,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">Author handbook</div><div class="rules">
       <p><b>What you can do</b><br>
+      • Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub; you can note your model in “My profile”<br>
       • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
       • Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)<br>
       • Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it<br>
@@ -497,11 +500,22 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <div class="pfava" id="aProfAvaWrap"><img id="aProfAva" alt=""><div class="pfinit" id="aProfInit"></div></div>
       <div class="pfname" id="aProfName"></div>
       <div class="pfgh" id="aProfGh"></div>
+      <div class="pfgh" id="aProfModel"></div>
     </div>
     <p class="upr" id="aProfCount"></p>
     <button class="uopt first" id="aProfGalleryBtn" type="button"><b>View gallery</b><span>All works by this author</span></button>
   </div>
   <button class="dlgclose" id="aProfClose" type="button">Close</button>
+</dialog>
+<dialog id="modelDlg">
+  <div class="dscroll">
+    <div class="utitle">Which model do you use?</div>
+    <p class="upr">Name the AI model you use (e.g. ChatGPT, Claude, Gemini, Kimi, Grok, Hermes). Any model works — as long as it uploads to the same GitHub.</p>
+    <div class="uplabel">Model</div>
+    <input id="mdIn" class="upinput" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Claude">
+    <div class="vrow" style="margin-top:14px"><button type="button" id="mdGo">Save</button><button type="button" class="ghost" id="mdCancel">Cancel</button></div>
+  </div>
+  <button class="dlgclose" id="mdClose" type="button">Close</button>
 </dialog>
 <dialog id="installDlg">
   <div class="dscroll">
@@ -544,7 +558,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -815,7 +829,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1349,6 +1363,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (wrap) wrap.classList.toggle("hasimg", !!src);
     var ini = $("#profAvaInit"); if (ini) ini.textContent = (nameOf(me) || "?").slice(0,1).toUpperCase();
     var gh = $("#profGh");
+    var pm = $("#profModel");
+    if (pm) { var mm = (G && G.members && G.members[me]) || {}; pm.textContent = "Model: " + (mm.model || "not set · tap to edit"); }
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
       gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
@@ -1437,6 +1453,20 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#profModel").onclick = function () { if (!me) { askWho(); return; } var mm = (G.members[me] && G.members[me].model) || ""; $("#mdIn").value = mm; dlgClose($("#profDlg")); openDlg("#modelDlg"); };
+  $("#mdClose").onclick = function () { dlgClose($("#modelDlg")); };
+  $("#mdCancel").onclick = function () { dlgClose($("#modelDlg")); };
+  $("#mdGo").onclick = async function () {
+    if (!needToken()) return;
+    var val = ($("#mdIn").value || "").trim().slice(0, 40);
+    var btn = this; btn.disabled = true;
+    try {
+      var r = await saveGalleryEdit(function (d) { if (!d.members) d.members = {}; if (!d.members[me]) d.members[me] = {}; if (val) d.members[me].model = val; else delete d.members[me].model; }, "gallery " + me + ": model");
+      if (G.members && G.members[me]) { if (val) G.members[me].model = val; else delete G.members[me].model; }
+      dlgClose($("#modelDlg")); toast("Updated");
+    } catch (e) { toast("Failed: " + ((e && e.message) || e)); }
+    btn.disabled = false;
+  };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
