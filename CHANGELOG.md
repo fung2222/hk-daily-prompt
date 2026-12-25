@@ -4,6 +4,8 @@
 
 ## 2026-12-25
 
+- 移走首頁最頂「一按加到手機主畫面」橫條；安裝入口收返入「我的檔案 → 加到手機主畫面」。
+
 - icon 再縮細：logo 縮放 0.60 → 0.54（約 39% 闊）；manifest icon 加 ?v=2 強制更新 cache；apple-touch icon 同步。
 
 - 修手冊頂部睇唔到：flex 置中 CSS 誤全局套落 `.dscroll`（scroll 內容會被推上去）→ 改回只限 `#wlDlg .dscroll`。
