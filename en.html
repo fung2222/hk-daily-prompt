@@ -59,9 +59,9 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg[open]{width:min(94vw,520px);min-height:0}
 #wlDlg #wlDlg{position:relative}
 #wlSkip{position:absolute;top:34px;right:22px;width:auto;margin:0;background:none;border:0;color:var(--mut);font-size:12px;letter-spacing:.06em;padding:6px 4px;line-height:1}
-#wlDlg .wleyebrow{font-size:10px;letter-spacing:.24em;color:#a8925f;margin:0 0 4px}
+#wlDlg .wleyebrow{font-size:10px;letter-spacing:.24em;color:#a8925f;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
 #wlDlg .wstepno{font-size:10.5px;letter-spacing:.16em;color:#a8925f}
-#wlDlg .wlsegrow{display:flex;align-items:center;gap:12px;margin:14px 0 6px}
+
 #wlDlg .wlsegs{display:flex;gap:6px;margin:14px 0 6px}
 #wlDlg .wlsegs i{display:block;height:1px;flex:1;background:var(--line)}
 #wlDlg .wlsegs i.on{background:var(--acc2)}
@@ -74,9 +74,9 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wrow button.ghost{background:none;color:var(--acc2);border:0;text-decoration:underline;text-underline-offset:3px;font-weight:400;padding:10px}
 .rules details.sec{border-top:1px solid var(--hair);padding-top:14px;margin-bottom:2px}
 .rules details.sec:first-child{border-top:0;padding-top:0}
-.rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px}
+.rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:46px}
 .rules details.sec>summary::-webkit-details-marker{display:none}
-.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:14px}
+.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);border-radius:50%;flex:0 0 auto}
 .rules details.sec[open]>summary::after{content:"－"}
 .rules details.sec[open]>summary{color:var(--acc2)}
 .rules details.sec>summary{font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
@@ -493,8 +493,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules">
-      <details class="sec" open><summary>What you can do</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+      <details class="sec" open><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></details>
@@ -505,7 +505,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules">
+  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
       <details class="sec" open><summary>How content is defined</summary><p>You (the player) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
       <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
@@ -518,7 +518,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbPromptClose" type="button">Close</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules">
+  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <details class="sec" open><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
@@ -863,9 +863,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var b = $("#wlBody"), bt = $("#wlBtns");
     function _fixNum() { b.querySelectorAll(".wnum").forEach(function (el) { var n = el.textContent.trim(); el.remove(); }); }
     bt.innerHTML = "";
-    var segs = '<div class="wleyebrow">MUSEA GALLERY · GETTING STARTED</div><div class="wlsegrow"><div class="wlsegs">';
+    var segs = '<div class="wleyebrow">MUSEA GALLERY · GETTING STARTED<span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div><div class="wlsegs">';
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
-    segs += '</div><span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div>';
+    segs += '</div>';
     var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","Your details","One-tap join","Done"][WL_I] + '</div>';
     var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
