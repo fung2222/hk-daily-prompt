@@ -39,6 +39,9 @@ a{color:var(--acc);text-decoration:none}
 .pfgh{font-size:12px;color:var(--mut)}
 .auava{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}
 .auava:not([src]){display:none}
+.empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
+.hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
+#v-rules .uopt b{display:flex;align-items:center}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -273,9 +276,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
 
-      <button class="uopt" id="hbBtnAuthor" type="button"><b>作者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
-      <button class="uopt" id="hbBtnPrompt" type="button"><b>提示詞手冊</b><span>怎樣寫提示詞、三種問 AI 的方法</span></button>
-      <button class="uopt" id="hbBtnAI" type="button"><b>AI 手冊</b><span>格式、提交、每日自動、權限（給 AI 讀）</span></button>
+      <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>作者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
+      <button class="uopt" id="hbBtnPrompt" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3-1 11-11-3-3L4 16z"/><path d="M14 6l3 3"/></svg>提示詞手冊</b><span>怎樣寫提示詞、三種問 AI 的方法</span></button>
+      <button class="uopt" id="hbBtnAI" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>AI 手冊</b><span>格式、提交、每日自動、權限（給 AI 讀）</span></button>
     </div>
   </section>
 </main>
@@ -682,9 +685,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     items.forEach(function (it) { frag.appendChild(cellEl(it, items)); });
     grid.appendChild(frag);
   }
+  var ART = '<svg class="art" viewBox="0 0 160 86" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round" aria-hidden="true"><path d="M14 74h132" opacity=".65"/><rect x="34" y="22" width="26" height="36"/><rect x="68" y="32" width="18" height="24"/><rect x="94" y="16" width="30" height="42"/><path d="M47 10v8M77 20v8M109 4v8" opacity=".5"/><circle cx="109" cy="37" r="3"/><path d="M95 58l10-12 8 9" opacity=".6"/></svg>';
   var EMPTY_MINE = function () {
-    return me ? "<b>你的畫廊尚未有作品。</b><br>點按上方「上載作品」——請 AI 為你創作並上載。"
-              : "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。";
+    return me ? (ART + "<b>你的畫廊尚未有作品。</b><br>點按上方「上載作品」——請 AI 為你創作並上載。")
+              : (ART + "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。");
   };
   function mineItems() {
     // 自己嘅相：有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
@@ -715,7 +719,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function renderAll() {
     paintMembers();
     fill("#allGrid", "#allEmpty", sortedItems(),
-      "<b>尚未有作品。</b><br>前往「我的畫廊」→「上載作品」，由你開始第一張。");
+      ART + "<b>尚未有作品。</b><br>前往「我的畫廊」→「上載作品」，由你開始第一張。");
     renderMine();
   }
   function setMe(owner) {
@@ -742,7 +746,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var grid = $("#authorGrid"); grid.innerHTML = "";
     var empty = $("#authorEmpty");
     if (!authorState.items.length) {
-      empty.hidden = false; empty.innerHTML = "<b>" + nameOf(owner) + "</b> 尚未有作品。";
+      empty.hidden = false; empty.innerHTML = ART + "<b>" + nameOf(owner) + "</b> 尚未有作品。";
     } else { empty.hidden = true; authorAppend(); }
     $("#authorScroll").scrollTop = 0;
   }
