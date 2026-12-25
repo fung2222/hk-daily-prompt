@@ -109,13 +109,19 @@ a{color:var(--acc);text-decoration:none}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
 .upbtn{display:inline-flex;align-items:center;gap:8px}
 #btnUpload{justify-content:center;width:100%}
-#upDlg details.upsec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
-#upDlg details.upsec:first-of-type{border-top:0;padding-top:0}
-#upDlg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:6px 0;font-size:15.5px;font-weight:600;color:var(--fg)}
+#upDlg .dscroll{padding:24px 22px 10px}
+#upDlg .utitle{font-size:21px;font-weight:500;letter-spacing:.02em;color:var(--fg);margin-bottom:8px}
+#upDlg details.upsec{border-top:1px solid var(--hair);margin:0}
+#upDlg details.upsec:first-of-type{border-top:0}
+#upDlg summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:54px;padding:16px 0;font-size:15px;font-weight:500;color:#e6ddc8;letter-spacing:.01em}
 #upDlg summary::-webkit-details-marker{display:none}
-#upDlg summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.45);border-radius:50%;flex:0 0 auto}
+#upDlg summary::after{content:"＋";color:#a8925f;font-size:14px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.3);border-radius:50%;flex:0 0 auto}
 #upDlg details[open]>summary::after{content:"－"}
 #upDlg details[open]>summary{color:var(--acc2)}
+#upDlg details.upsec>.upr{font-size:12.5px;line-height:1.9;color:var(--mut);margin:0 0 8px}
+#upDlg details.upsec>.vrow{margin-top:4px}
+#upDlg details.upsec>.uopt{margin-top:6px;padding:14px}
+#upDlg details.upsec{padding-bottom:6px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
