@@ -1062,8 +1062,8 @@ button:focus-visible,a:focus-visible{
       var box = document.createElement("div"); box.className = "cpchips";
       g[1].forEach(function (o) {
         var b = document.createElement("button"); b.type = "button"; b.className = "cpchip" + (CP_SEL[gi] === o ? " on" : "");
-        b.textContent = (CP_SEL[gi] === o ? "✓ " : "") + o;
-        b.onclick = function () { CP_SEL[gi] = (CP_SEL[gi] === o) ? "" : o; cpRender(); };
+        b.textContent = o;
+        b.onclick = function () { CP_SEL[gi] = (CP_SEL[gi] === o) ? "" : o; CP_OPEN[gi] = false; cpRender(); };
         box.appendChild(b);
       });
       d.appendChild(box); w.appendChild(d);
