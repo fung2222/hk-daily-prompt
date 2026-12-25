@@ -298,6 +298,10 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 - Real-browser interaction at 390×844, browser console inspection, image loading on device, Android / iPhone PWA testing, and the full manual interaction matrix have not been completed in this environment. Do not mark them passed.
 
 
+## 14b. 每日自動狀態行（2026-12-25）
+
+`paintAutoRow()` 唔再用 `auto.json.last`：改為 `todayCount(me)` 掃 `gallery.json` 當日該使用者作品 → 「每日自動 已啟用 · 今日 N 張 · 最後 HH:MM」（最新 `at`）。多個 AI 共用同一指示，各自上載都計到；`renderMine()` 每次重算。設計方向經 Roy 2026-12-25 確認（唔追蹤 agent 數目，只要張數＋最後時間）。
+
 ## 15. Token 安全及手機上載審核（2026-12-25，apps 接手）
 
 已修（有程式碼證據、headless 390×844 測過）：

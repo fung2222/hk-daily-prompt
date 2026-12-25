@@ -898,6 +898,7 @@ button:focus-visible,a:focus-visible{
     return arr;
   }
   function renderMine() {
+    paintAutoRow();
     fill("#mineGrid", "#mineEmpty", mineItems(), EMPTY_MINE());
     var h = $("#mineHint");
     if (h) h.hidden = !(me && mineItems().length);
@@ -1899,13 +1900,30 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 開站 ---- */
   var AUTO = {};
+  function todayCount(owner) {
+    var now = new Date(), y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+    var n = 0, latest = "", latestT = 0;
+    var items = (G && G.items) ? G.items : [];
+    items.forEach(function (it) {
+      if (it.owner !== owner) return;
+      var t = it.at ? new Date(it.at) : null;
+      if (!t || isNaN(t.getTime())) return;
+      if (t.getFullYear() === y && t.getMonth() + 1 === m && t.getDate() === d) n++;
+      if (t.getTime() > latestT) { latestT = t.getTime(); latest = it.at; }
+    });
+    return { n: n, latest: latest };
+  }
   function paintAutoRow() {
     var row = $("#autoRow");
     if (!me) { row.hidden = true; return; }
     var a = AUTO[me];
     if (a && a.enabled) {
+      var tc = todayCount(me);
+      var lt = tc.latest || a.last || "";
+      var ltTxt = "";
+      if (lt) { var dt = new Date(lt); if (!isNaN(dt.getTime())) { ltTxt = " · 最後 " + ("0" + dt.getHours()).slice(-2) + ":" + ("0" + dt.getMinutes()).slice(-2); } }
       row.hidden = false;
-      row.innerHTML = "每日自動偏好 · <b>已啟用</b>（實際執行需 AI 排程器支援）" + (a.last ? " · 最近成功記錄 " + String(a.last).slice(5, 16).replace("T", " ") : "");
+      row.innerHTML = "每日自動 <b>已啟用</b> · 今日 " + tc.n + " 張" + ltTxt;
     } else { row.hidden = true; row.innerHTML = ""; }
   }
   fetch("data/auto.json", { cache: "no-store" })
