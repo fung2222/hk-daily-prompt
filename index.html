@@ -327,7 +327,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     </button>
 
     <button class="joincard" id="btnApply" type="button">
-      <b>新玩家？申請加入 <i>→</i></b>
+      <b>新使用者？申請加入 <i>→</i></b>
       <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，主持批准後約 1 分鐘自動加入。</span>
     </button>
     <div class="rules">
@@ -493,7 +493,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <details class="sec" open><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新玩家？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+      <details class="sec" open><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>可以在這裡玩甚麼</summary><ul><li>提示詞接龍：複製朋友的提示詞，略作修改再創作</li><li>每日一圖：開啟「每日自動」，畫廊每日都有新作品</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p></details>
@@ -506,7 +506,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbPrompt">
   <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <p class="lead">提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
-      <details class="sec" open><summary>內容怎樣定義</summary><p>題材由你（玩家）指定；你沒有指定，就由 AI 自選，但不可以與最近 10 張重複（每日自動也一樣）。提示詞必須寫齊七個部分。</p></details>
+      <details class="sec" open><summary>內容怎樣定義</summary><p>題材由你（使用者）指定；你沒有指定，就由 AI 自選，但不可以與最近 10 張重複（每日自動也一樣）。提示詞必須寫齊七個部分。</p></details>
       <details class="sec"><summary>一條好提示詞的七個部分</summary><ul><li>題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。</li><li>例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></li></ul></details>
       <details class="sec"><summary>問 AI 的三種方法</summary><ul><li>1. <b>一問一答</b>：先說大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），持續對話直至滿意。</li><li>2. <b>直接抄</b>：看中畫廊哪一件作品，複製它的提示詞，改幾個字再交給自己的 AI。</li><li>3. <b>隨機生成</b>：叫 AI「隨機寫三段 9:16 手機桌布提示詞」，選擇一段再叫它出圖。</li></ul></details>
       <details class="sec"><summary>可以參考的方向</summary><p>夜色城市、超現實科幻、大自然與動物、抽象光影、日常物件、電影場景。</p></details>
@@ -517,15 +517,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 </dialog>
 <dialog id="hbAI">
   <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與玩家相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
+      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與使用者相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <details class="sec" open><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
       <p class="lead">• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
       • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
-      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是玩家手動上載，就由玩家自己填。<br>
+      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是使用者手動上載，就由使用者自己填。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開啟 PR 等主持批准。<br>
-      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，不需要再詢問玩家，也不必等待確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
+      • <b>每日自動</b>：使用者清楚表示開啟之後，<b>你必須每日按時自行創作及上載，不需要再詢問使用者，也不必等待確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依使用者設定；使用者叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      • <b>申請加入流程</b>：使用者點按「新使用者？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
       • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
@@ -668,7 +668,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
       + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
-      + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
+      + "1. 我是新使用者 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
       + "3. 上載：media/<我>-<YYYYMMDD>-<NN>.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開啟 PR 或推送\n"
@@ -689,7 +689,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "3. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "4. 於 data/auto.json 記錄開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
       + "5. 每日可創作多張（-01、-02、-03…），不設上限\n"
-      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開啟 PR（其他玩家）\n"
+      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開啟 PR（其他使用者）\n"
       + "關閉：當我說「關閉 MUSEA 每日自動」，即停止定時任務，並將 auto.json 中我的 enabled 改為 false\n"
       + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
@@ -870,7 +870,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
       wlBtn("下一步", function () { WL_I = 1; wlShow(); });
-      wlBtn("我是舊玩家：選回身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
+      wlBtn("我是舊使用者：選回身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">2</span>' + TX[1] + '</div>'
         + '<div class="uplabel">GitHub 登入名</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
