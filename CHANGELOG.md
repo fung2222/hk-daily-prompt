@@ -3,6 +3,8 @@
 - Service Worker 啟用時只清理名稱以 `musea-` 開頭的舊快取，避免刪除同一個 `github.io` origin 下其他 GitHub Pages 專案的 Cache Storage。
 - 真實 Android PWA、Service Worker cache 實際內容及完整 token 安全審核仍待真機／瀏覽器驗收。
 
+- 2026-12-25 標頭「EN」語言框同「我的檔案」按鈕統一高度 44px（同 top 22）：加 `.langsw a{min-height:44px;display:inline-flex;gap padding 0 12px}`；sw musea-v32。
+
 ## 2026-12-25 — 新手指引及全站介面排版審查
 - 修正「略過／Skip」與右上方標題重疊：改用獨立頂部操作區，內容由固定安全間距開始，按鈕不再覆蓋標題。
 - 統一四個新手指引步驟的進度列、分段指示、標題、正文、表單欄位及底部操作按鈕；窄屏、短屏、英文長字串及安全區加入響應式處理。
