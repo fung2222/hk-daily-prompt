@@ -1,5 +1,13 @@
 # CHANGELOG — MUSEA 畫廊
 
+## 2026-12-25 — MUSEA signature visual refinement
+
+- Formalized the brand direction as a quiet editorial digital art gallery: warm charcoal, champagne brass, geometric diamond mark and artwork-first layout.
+- Added subtle background/header atmosphere, fine artwork tile framing, clearer creator caption contrast, desktop-only hover feedback, active-tab marker, keyboard focus styling and reduced-motion support.
+- Preserved the current mobile layout, tab positions, gallery structure and upload workflow.
+- Updated Chinese and English pages together and bumped the service-worker cache key to `musea-v5`.
+- Added a dedicated design system and latest AI handover so future maintainers can preserve the visual identity and product direction.
+
 ## 2026-12-25 — 修正上載介面殘留
 
 - 刪除中英文首頁中重複、游離於 `<dialog id="upDlg">` 之外的舊版上載彈窗 HTML，避免「規則」頁面顯示舊版「上載作品」區塊。
