@@ -506,7 +506,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
-      <details class="sec" open><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></details>
@@ -519,7 +519,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbPrompt">
   <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
-      <details class="sec" open><summary>How content is defined</summary><p>You (the user) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
+      <details class="sec"><summary>How content is defined</summary><p>You (the user) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
       <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
       <details class="sec"><summary>Three ways to ask your AI</summary><ul><li>1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.</li><li>2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.</li><li>3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</li></ul></details>
       <details class="sec"><summary>Directions you can try</summary><p>Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p></details>
@@ -531,7 +531,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbAI">
   <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the user's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
-      <details class="sec" open><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
+      <details class="sec"><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
       • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
@@ -584,7 +584,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="ucopied" id="cpOut"></div>
     <div class="vrow" style="margin-top:14px">
       <button type="button" id="cpShare">Share with my AI</button>
-      <button type="button" class="ghost" id="cpCopy">Copy prompt</button>
+      <button type="button" class="ghost" id="cpCopy">Copy instructions</button>
     </div>
     <div class="vrow" style="margin-top:8px"><button type="button" class="ghost" id="cpRand">Randomise</button></div>
   </div>
@@ -950,7 +950,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var w = $("#cpGroups"); if (!w) return;
     w.innerHTML = "";
     CP_GROUPS.forEach(function (g, gi) {
-      var d = document.createElement("details"); d.className = "sec"; if (gi === 0) d.open = true;
+      var d = document.createElement("details"); d.className = "sec";
       var sum = document.createElement("summary"); sum.textContent = g[0]; d.appendChild(sum);
       var box = document.createElement("div"); box.className = "cpchips";
       g[1].forEach(function (o) {
@@ -967,11 +967,25 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#cpClose").onclick = function () { dlgClose($("#cpDlg")); };
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
+  function cpFullText() {
+    var o = me || "roy";
+    return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
+      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md、網站「規則」頁三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md。\n"
+      + "我的 owner：" + o + "\n"
+      + "提示詞：" + cpPrompt() + "\n"
+      + "步驟：\n"
+      + "1. 出圖：9:16 直幅（1080×1920），儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB\n"
+      + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
+      + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
+      + "不得修改 index.html、tools/、members 或他人作品。\n"
+      + "讀完請直接開始，不用再問我。";
+  }
   $("#cpShare").onclick = async function () {
-    var txt = "Create a 9:16 phone wallpaper from this prompt and upload it to MUSEA Gallery:\n" + cpPrompt();
+    var txt = cpFullText();
     try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) {}
     copyText(txt, "Copied — paste it to your AI");
   };
+  $("#cpCopy").onclick = function () { copyText(cpFullText(), "Copied — paste it to your AI"); };
   $("#cpRand").onclick = function () {
     CP_SEL = CP_GROUPS.map(function (g) { return g[1][Math.floor(Math.random() * g[1].length)]; });
     cpRender();
