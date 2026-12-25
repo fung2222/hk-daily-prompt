@@ -18,8 +18,8 @@ On Android/mobile, the getting-started dialog's 「略過 / Skip」 control appe
 
 ### Chinese and English pages
 
-- Rebuilt the wizard CSS as one consolidated responsive section; removed scattered duplicate wizard selectors and the malformed selector.
-- Reserved a dedicated top-right control zone for Skip; increased its touch area and added visible keyboard focus styling.
+- Rebuilt the wizard CSS as one consolidated responsive section; removed scattered duplicate wizard selectors and the malformed selector. Skip now lives in a separate normal-flow top bar above the scrollable step content.
+- Moved Skip into a dedicated, normal-flow top bar outside the scroll area; it no longer uses absolute positioning. Increased its touch area and added visible keyboard focus styling.
 - Standardized all four steps: eyebrow/progress label, four-part progress track, title, body/form, and vertically stacked primary/secondary actions.
 - Added responsive behavior for 320–360 px widths, short-height viewports, long English labels, safe-area insets and independently scrolling dialog content.
 - Added aria-live="polite" to the dynamic step content and an explicit accessible label to Skip.

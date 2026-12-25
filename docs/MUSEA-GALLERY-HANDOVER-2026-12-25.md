@@ -5,7 +5,7 @@
 
 ## Latest UI audit update — 2026-12-25
 
-The getting-started dialog's Skip/略過 control overlapped the heading because it was absolutely positioned without a stable reserved header area, and multiple duplicated #wlDlg CSS rules overrode one another. The four-step onboarding layout has now been consolidated and made responsive in both languages; the malformed selector and dead step-number cleanup code were removed. Design-system rules, CHANGELOG and Service Worker cache (musea-v29) were updated. Full details and manual Android QA steps: [MUSEA UI Audit Handover](MUSEA-UI-AUDIT-HANDOVER-2026-12-25.md). CI and real-device verification must be checked against the new commit; do not treat static review as Android visual QA.
+The getting-started dialog's Skip/略過 control overlapped the heading because it was absolutely positioned without a stable reserved header area, and multiple duplicated #wlDlg CSS rules overrode one another. The four-step onboarding layout has now been consolidated and made responsive in both languages; Skip is in a separate normal-flow top bar outside the scrolling content; the malformed selector and dead step-number cleanup code were removed. Design-system rules, CHANGELOG and Service Worker cache (musea-v29) were updated. Full details and manual Android QA steps: [MUSEA UI Audit Handover](MUSEA-UI-AUDIT-HANDOVER-2026-12-25.md). CI and real-device verification must be checked against the new commit; do not treat static review as Android visual QA.
 
 ## 0. 本次完整交接摘要（2026-12-25，下一位 AI 必讀）
 

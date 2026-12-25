@@ -53,9 +53,10 @@ a{color:var(--acc);text-decoration:none}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform;backface-visibility:hidden}
 #vpeek[src]{display:block}
 /* onboarding wizard — one consistent layout for all four steps */
-#wlDlg[open]{width:min(94vw,480px);max-height:min(88vh,88dvh,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-height:0;position:relative}
-#wlDlg .dscroll{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:62px 24px 20px}
-#wlSkip{position:absolute;top:12px;right:14px;z-index:4;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:inherit;font-size:12px;line-height:1.2;letter-spacing:.04em;cursor:pointer}
+#wlDlg[open]{width:min(94vw,480px);max-height:min(88vh,88dvh,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-height:0}
+#wlDlg .wlTopbar{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;padding:12px 14px 0}
+#wlDlg .dscroll{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:12px 24px 20px}
+#wlSkip{position:static;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:inherit;font-size:12px;line-height:1.2;letter-spacing:.04em;cursor:pointer}
 #wlDlg .wleyebrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;color:#a8925f;font-size:10px;line-height:1.5;letter-spacing:.18em}
 #wlDlg .wstepno{flex:0 0 auto;color:#a8925f;font-size:10.5px;letter-spacing:.14em;white-space:nowrap}
 #wlDlg .wlsegs{display:flex;gap:6px;margin:0 0 18px}
@@ -71,28 +72,8 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wrow button{width:100%;min-height:46px;padding:13px 14px;border:1px solid var(--acc2);border-radius:10px;background:var(--acc2);color:#171513;font:inherit;font-size:14px;font-weight:600;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
 #wlDlg .wrow button.ghost{border-color:var(--line);background:transparent;color:var(--mut);font-weight:400;text-decoration:none}
 #wlSkip:focus-visible,#wlDlg .wrow button:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
-@media(max-height:620px){#wlDlg[open]{max-height:94vh;max-height:94dvh}#wlDlg .dscroll{padding:56px 18px 16px}#wlDlg .wlsegs{margin-bottom:13px}#wlDlg #wlTitle{margin-bottom:12px}#wlDlg .wrow{margin-top:16px}}
+@media(max-height:620px){#wlDlg[open]{max-height:94vh;max-height:94dvh}#wlDlg .dscroll{padding:10px 18px 16px}#wlDlg .wlsegs{margin-bottom:13px}#wlDlg #wlTitle{margin-bottom:12px}#wlDlg .wrow{margin-top:16px}}
 @media(max-width:360px){#wlDlg .dscroll{padding-left:17px;padding-right:17px}#wlDlg .wleyebrow{letter-spacing:.12em}}
-
-.rules details.sec{border-top:1px solid var(--hair);padding-top:14px;margin-bottom:2px}
-.rules details.sec:first-child{border-top:0;padding-top:0}
-.rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:46px}
-.rules details.sec>summary::-webkit-details-marker{display:none}
-.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.45);border-radius:50%;flex:0 0 auto}
-.rules details.sec[open]>summary::after{content:"－"}
-.rules details.sec[open]>summary{color:var(--acc2)}
-.rules details.sec>summary{font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
-.rules{font-size:14px;line-height:1.95;color:var(--mut);padding-right:4px}
-.rules .gloss{background:#1d1a16;border-left:2px solid var(--hair);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.95;color:#b7ae9b;margin:18px 0 22px}
-.rules details.sec[open]>summary{color:#f2d89b}
-.rules .lead{color:var(--fg);font-size:14.5px;line-height:1.95;margin:2px 0 20px}
-.rules .sec{margin:0 0 22px;padding-top:16px;border-top:1px solid var(--line)}
-.rules .sec:first-child{border-top:0;padding-top:0}
-.rules h4{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
-.rules ul{margin:0;padding:0 0 0 18px;list-style:none}
-.rules li{position:relative;margin:0 0 9px}
-.rules li::before{content:"";position:absolute;left:-16px;top:.82em;width:5px;height:5px;border:1px solid var(--hair);transform:rotate(45deg)}
-.rules p{margin:0 0 12px}
 #cpGroups details.sec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
 #cpGroups details.sec:first-child{border-top:0}
 #cpGroups summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;color:#d8c08a;padding:8px 0}
@@ -668,11 +649,13 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="tokClose" type="button">Close</button>
 </dialog>
 <dialog id="wlDlg">
+  <div class="wlTopbar">
+    <button class="dlgclose" id="wlSkip" type="button" aria-label="Skip the getting-started guide">Skip</button>
+  </div>
   <div class="dscroll">
     <div id="wlBody" class="wstep" aria-live="polite"></div>
     <div class="wrow" id="wlBtns"></div>
   </div>
-  <button class="dlgclose" id="wlSkip" type="button" aria-label="Skip the getting-started guide">Skip</button>
 </dialog>
 <dialog id="cpDlg">
   <div class="dscroll">
