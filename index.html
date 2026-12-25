@@ -313,7 +313,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         <button id="vshare" class="vbtn" type="button" aria-label="分享或設為桌布" title="分享或設為桌布"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg></button>
         <button id="vcopy" class="vbtn" type="button" aria-label="複製提示詞" title="複製提示詞"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span id="vown" hidden>
-          <button id="vpin" class="vbtn" type="button" aria-label="置頂" title="置頂"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M10 4l-.6 6L6 13h12l-3.4-3L14 4"/><path d="M12 13v7"/></svg></button>
+          <button id="vmovetop" class="vbtn" type="button" aria-label="推到最前" title="推到最前"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
           <button id="vedit" class="vbtn" type="button" aria-label="修改提示詞" title="修改提示詞"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
           <button id="vdel" class="vbtn" type="button" aria-label="刪除" title="刪除"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
         </span>
@@ -433,7 +433,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
       • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
       • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
-      • 管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張）；長按相片可拖拉排序<br>
+      • 管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置<br>
       • 每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即開；「關閉每日自動」即停。開啟後 AI 每日自行創作及上載，不會再問你<br>
       • 加到手機主畫面：「我的檔案」→「加到手機主畫面」</p>
       <p><b>可以在這裡玩甚麼</b><br>
@@ -442,8 +442,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • 收集風格：遇到喜歡的提示詞就存起來，日後再用</p>
       <p><b>上載規格</b><br>
       9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p>
-      <p><b>排序與置頂</b><br>
-      「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉排序（記錄在 <code>ord</code>）。置頂最多三張，新置頂排最前，第四張會推走最尾（最舊）一張。</p>
+      <p><b>排序</b><br>
+      「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p>
       <p><b>權限</b><br>
       只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p>
       <p><b>嚴禁</b><br>
@@ -475,7 +475,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與玩家相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張；新置頂排最前，第四張推走最尾）。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
       • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
@@ -687,12 +687,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
               : "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。";
   };
   function mineItems() {
-    // 自己嘅相：置頂（最多三張）排前，然後有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
+    // 自己嘅相：有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
-      var ap = a.pin ? (typeof a.pin === "number" ? a.pin : 0) : -1;
-      var bp = b.pin ? (typeof b.pin === "number" ? b.pin : 0) : -1;
-      if (ap !== bp) return bp - ap;
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
       var bo = (typeof b.ord === "number") ? b.ord : 1e9;
       if (ao !== bo) return ao - bo;
@@ -779,12 +776,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vnext").disabled = viewIdx >= view.length - 1;
     var own = !!(me && it.owner === me);
     $("#vown").hidden = !own;
-    var pb = $("#vpin");
-    if (pb) {
-      pb.classList.toggle("on", !!it.pin);
-      var lbl = it.pin ? "取消置頂" : "置頂";
-      pb.setAttribute("aria-label", lbl); pb.setAttribute("title", lbl);
-    }
     $("#viewer").classList.toggle("own", own);
     $("#vpromptBox").classList.remove("open");
     $("#viewer").classList.remove("clean");
@@ -888,33 +879,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     });
   }
 
-  $("#vpin").onclick = async function () {
+  $("#vmovetop").onclick = async function () {
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;
-    var want = !it.pin;
-    var drop = null;
-    if (want) {
-      var pins = mineItems().filter(function (x) { return !!x.pin && x.id !== it.id; });
-      if (pins.length >= 3) drop = pins[pins.length - 1];   // 第四張：推走最後（最舊）嗰張置頂
-    }
+    var ids = mineItems().map(function (x) { return x.id; }).filter(function (id) { return id !== it.id; });
+    ids.unshift(it.id);
     var btn = this; btn.disabled = true;
-    var PIN_TS = want ? Date.now() : 0;
     try {
-      var r = await saveGalleryEdit(function (d) {
-        (d.items || []).forEach(function (x) {
-          if (drop && x.id === drop.id) delete x.pin;
-          if (x.id === it.id) { if (want) x.pin = PIN_TS; else delete x.pin; }
-        });
-      }, "gallery " + (me || "") + (want ? ": 置頂 " : ": 取消置頂 ") + it.id);
-      if (r.mode === "main") {
-        if (drop) {
-          if (G && G.items) G.items.forEach(function (x) { if (x.id === drop.id) delete x.pin; });
-          delete drop.pin;
-        }
-        if (want) it.pin = PIN_TS; else delete it.pin;
-        paintViewer(); renderAll();
-        toast(want ? (drop ? "已置頂（第三張置頂已推走）" : "已置頂") : "已取消置頂");
-      } else { toast("已提交，等待主持批准"); }
+      var r = await saveOrder(ids);
+      if (r.mode === "main") { renderAll(); toast("已推到最前"); }
+      else { toast("已提交，等待主持批准"); }
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
     btn.disabled = false;
   };

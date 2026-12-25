@@ -315,7 +315,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         <button id="vshare" class="vbtn" type="button" aria-label="Share or set as wallpaper" title="Share or set as wallpaper"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg></button>
         <button id="vcopy" class="vbtn" type="button" aria-label="Copy prompt" title="Copy prompt"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span id="vown" hidden>
-          <button id="vpin" class="vbtn" type="button" aria-label="Pin" title="Pin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M10 4l-.6 6L6 13h12l-3.4-3L14 4"/><path d="M12 13v7"/></svg></button>
+          <button id="vmovetop" class="vbtn" type="button" aria-label="Move to top" title="Move to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6"/><path d="M6 12l6-6 6 6"/></svg></button>
           <button id="vedit" class="vbtn" type="button" aria-label="Edit prompt" title="Edit prompt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
           <button id="vdel" class="vbtn" type="button" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
         </span>
@@ -436,7 +436,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
       • Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)<br>
       • Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it<br>
-      • Manage your own works: open your photo → pencil to edit prompt, trash to delete, pin to pin (max three); long-press a photo to drag and reorder<br>
+      • Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere<br>
       • Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you<br>
       • Add to home screen: “My profile” → “Add to home screen”</p>
       <p><b>What you can play here</b><br>
@@ -445,8 +445,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • Collect styles: save prompts you like and reuse them later</p>
       <p><b>Upload specs</b><br>
       9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p>
-      <p><b>Order and pins</b><br>
-      The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be ordered by long-press drag (stored in <code>ord</code>). Up to three pins; the newest pin goes first; pinning a fourth pushes out the last (oldest) one.</p>
+      <p><b>Order</b><br>
+      The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p>
       <p><b>Rights</b><br>
       Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p>
       <p><b>Forbidden</b><br>
@@ -478,7 +478,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>: <code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person; the newest pin goes first; pinning a fourth pushes out the last).<br>
+      • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>).<br>
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
       • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
       • <b>Joining</b>: the player taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
@@ -689,12 +689,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
               : "<b>Choose who you are first.</b><br>Tap “My profile” at top right to pick a name.<br><br>New here? Go to the Rules tab and tap “Join MUSEA Gallery in one tap”, then paste the instruction to your AI.";
   };
   function mineItems() {
-    // 自己嘅相：置頂（最多三張）排前，然後有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
+    // 自己嘅相：有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
-      var ap = a.pin ? (typeof a.pin === "number" ? a.pin : 0) : -1;
-      var bp = b.pin ? (typeof b.pin === "number" ? b.pin : 0) : -1;
-      if (ap !== bp) return bp - ap;
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
       var bo = (typeof b.ord === "number") ? b.ord : 1e9;
       if (ao !== bo) return ao - bo;
@@ -780,12 +777,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vnext").disabled = viewIdx >= view.length - 1;
     var own = !!(me && it.owner === me);
     $("#vown").hidden = !own;
-    var pb = $("#vpin");
-    if (pb) {
-      pb.classList.toggle("on", !!it.pin);
-      var lbl = it.pin ? "Unpin" : "pinned";
-      pb.setAttribute("aria-label", lbl); pb.setAttribute("title", lbl);
-    }
     $("#viewer").classList.toggle("own", own);
     $("#vpromptBox").classList.remove("open");
     $("#viewer").classList.remove("clean");
@@ -889,33 +880,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     });
   }
 
-  $("#vpin").onclick = async function () {
+  $("#vmovetop").onclick = async function () {
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;
-    var want = !it.pin;
-    var drop = null;
-    if (want) {
-      var pins = mineItems().filter(function (x) { return !!x.pin && x.id !== it.id; });
-      if (pins.length >= 3) drop = pins[pins.length - 1];   // 第四張：推走最後（最舊）嗰張置頂
-    }
+    var ids = mineItems().map(function (x) { return x.id; }).filter(function (id) { return id !== it.id; });
+    ids.unshift(it.id);
     var btn = this; btn.disabled = true;
-    var PIN_TS = want ? Date.now() : 0;
     try {
-      var r = await saveGalleryEdit(function (d) {
-        (d.items || []).forEach(function (x) {
-          if (drop && x.id === drop.id) delete x.pin;
-          if (x.id === it.id) { if (want) x.pin = PIN_TS; else delete x.pin; }
-        });
-      }, "gallery " + (me || "") + (want ? ": pin " : ": unpin ") + it.id);
-      if (r.mode === "main") {
-        if (drop) {
-          if (G && G.items) G.items.forEach(function (x) { if (x.id === drop.id) delete x.pin; });
-          delete drop.pin;
-        }
-        if (want) it.pin = PIN_TS; else delete it.pin;
-        paintViewer(); renderAll();
-        toast(want ? (drop ? "Pinned (the third pin was pushed out)" : "Pinned") : "Unpinned");
-      } else { toast("Submitted — waiting for host approval"); }
+      var r = await saveOrder(ids);
+      if (r.mode === "main") { renderAll(); toast("Moved to top"); }
+      else { toast("Submitted — waiting for host approval"); }
     } catch (e) { toast("Failed: " + ((e && e.message) || e)); }
     btn.disabled = false;
   };
