@@ -159,12 +159,15 @@ def main():
         if "ord" in it and (isinstance(it["ord"], bool) or not isinstance(it["ord"], int)):
             errs.append(f"{tag}: ord 要係整數（手動排位用，可以唔寫）")
 
-        # pin：置頂（可唔寫；有就一定要係 true／false；每人最多三張）
+        # pin：置頂（可唔寫；true 或者毫秒時間整數；每人最多三張）
         if "pin" in it:
-            if not isinstance(it["pin"], bool):
-                errs.append(f"{tag}: pin 要係 true（置頂）")
-            elif it["pin"]:
+            if isinstance(it["pin"], bool):
+                if it["pin"]:
+                    pin_counts[owner] = pin_counts.get(owner, 0) + 1
+            elif isinstance(it["pin"], int) and it["pin"] > 0:
                 pin_counts[owner] = pin_counts.get(owner, 0) + 1
+            else:
+                errs.append(f"{tag}: pin 要係 true 或者毫秒時間（正整數）")
 
     for k, v in pin_counts.items():
         if v > 3:

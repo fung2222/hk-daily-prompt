@@ -284,7 +284,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <h3>排序</h3>
       <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
-      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin: true</code>），置頂作品排於「我的畫廊」最前；置頂第四張時，會取代最前的一張置頂。</p>
+      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin</code> 記時間），新置頂排「我的畫廊」最前；置頂第四張時，會推走最尾（最舊）的一張置頂。</p>
       <p>自己的相片亦可直接在網站<b>修改提示詞</b>及<b>刪除</b>（點開相片 →「修改提示詞」／「刪除」）。需要 GitHub 金鑰（於上載視窗填寫一次便會記住）；若非協作者，系統會自動改為開 PR 等待主持審批。</p>
 
       <h3>修改後必須</h3>
@@ -625,7 +625,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     // 自己嘅相：置頂（最多三張）排前，然後有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
-      if (!!a.pin !== !!b.pin) return a.pin ? -1 : 1;
+      var ap = a.pin ? (typeof a.pin === "number" ? a.pin : 0) : -1;
+      var bp = b.pin ? (typeof b.pin === "number" ? b.pin : 0) : -1;
+      if (ap !== bp) return bp - ap;
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
       var bo = (typeof b.ord === "number") ? b.ord : 1e9;
       if (ao !== bo) return ao - bo;
@@ -802,14 +804,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var drop = null;
     if (want) {
       var pins = mineItems().filter(function (x) { return !!x.pin && x.id !== it.id; });
-      if (pins.length >= 3) drop = pins[0];   // 第四張：推走最頭嗰張置頂
+      if (pins.length >= 3) drop = pins[pins.length - 1];   // 第四張：推走最後（最舊）嗰張置頂
     }
     var btn = this; btn.disabled = true;
+    var PIN_TS = want ? Date.now() : 0;
     try {
       var r = await saveGalleryEdit(function (d) {
         (d.items || []).forEach(function (x) {
           if (drop && x.id === drop.id) delete x.pin;
-          if (x.id === it.id) { if (want) x.pin = true; else delete x.pin; }
+          if (x.id === it.id) { if (want) x.pin = PIN_TS; else delete x.pin; }
         });
       }, "gallery " + (me || "") + (want ? ": 置頂 " : ": 取消置頂 ") + it.id);
       if (r.mode === "main") {
@@ -817,9 +820,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
           if (G && G.items) G.items.forEach(function (x) { if (x.id === drop.id) delete x.pin; });
           delete drop.pin;
         }
-        if (want) it.pin = true; else delete it.pin;
+        if (want) it.pin = PIN_TS; else delete it.pin;
         paintViewer(); renderAll();
-        toast(want ? (drop ? "已置頂，最前的置頂已取消" : "已置頂") : "已取消置頂");
+        toast(want ? (drop ? "已置頂（第三張置頂已推走）" : "已置頂") : "已取消置頂");
       } else { toast("已提交，等待主持批准"); }
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
     btn.disabled = false;
