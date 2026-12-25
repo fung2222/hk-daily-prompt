@@ -15,7 +15,7 @@
 <style>
 :root{
   --bg:#171513; --fg:#f4f3f1; --mut:#9a9079; --line:#3a352c; --card:#211e1a;
-  --acc:#baa16f; --acc2:#e8c571; --gap:2px;
+  --acc:#baa16f; --acc2:#e8c571; --hair:rgba(212,184,122,.22); --gap:2px;
   --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -53,7 +53,7 @@ a{color:var(--acc);text-decoration:none}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform}
 #vpeek[src]{display:block}
 #wlDlg .wstep{font-size:13.5px;line-height:1.8;color:var(--fg)}
-#wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--acc2);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
+#wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--hair);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
 #wlDlg .wrow{display:flex;gap:10px;margin-top:16px}
 #wlDlg .wrow button{flex:1}
 #wlDlg[open]{width:min(94vw,520px);min-height:0}
@@ -72,6 +72,14 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wrow{display:flex;flex-direction:column;gap:8px;margin-top:22px}
 #wlDlg .wrow button{background:var(--acc2);color:#171513;border:0;border-radius:8px;padding:14px 12px;font:inherit;font-size:14px;font-weight:600}
 #wlDlg .wrow button.ghost{background:none;color:var(--acc2);border:0;text-decoration:underline;text-underline-offset:3px;font-weight:400;padding:10px}
+.rules details.sec{border-top:1px solid var(--hair);padding-top:14px;margin-bottom:2px}
+.rules details.sec:first-child{border-top:0;padding-top:0}
+.rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px}
+.rules details.sec>summary::-webkit-details-marker{display:none}
+.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:14px}
+.rules details.sec[open]>summary::after{content:"－"}
+.rules details.sec[open]>summary{color:var(--acc2)}
+.rules details.sec>summary{font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
 .rules{font-size:14px;line-height:1.95;color:var(--mut)}
 .rules .lead{color:var(--fg);font-size:14.5px;line-height:1.95;margin:2px 0 20px}
 .rules .sec{margin:0 0 22px;padding-top:16px;border-top:1px solid var(--line)}
@@ -79,7 +87,7 @@ a{color:var(--acc);text-decoration:none}
 .rules h4{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
 .rules ul{margin:0;padding:0 0 0 18px;list-style:none}
 .rules li{position:relative;margin:0 0 9px}
-.rules li::before{content:"";position:absolute;left:-16px;top:.82em;width:5px;height:5px;border:1px solid var(--acc2);transform:rotate(45deg)}
+.rules li::before{content:"";position:absolute;left:-16px;top:.82em;width:5px;height:5px;border:1px solid var(--hair);transform:rotate(45deg)}
 .rules p{margin:0 0 12px}
 #wlDlg .dscroll{display:flex;flex-direction:column;justify-content:center;padding:34px 24px 18px}
 #wlDlg .wprog{font-size:12px;letter-spacing:.08em;color:var(--mut);margin-bottom:10px}
@@ -103,7 +111,7 @@ section[hidden]{display:none}
 .bar{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
 .upbtn{flex:1;padding:14px;border:1px solid var(--acc);border-radius:10px;background:transparent;
   color:var(--acc2);font:inherit;font-size:15px;font-weight:600;letter-spacing:.04em;cursor:pointer}
-.minibtn{padding:14px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;
+.minibtn{padding:12px 12px;border:1px solid var(--hair);border-radius:10px;background:transparent;
   color:var(--mut);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
 .h2{font-size:11px;letter-spacing:.2em;color:var(--mut);margin:0 0 12px;font-weight:600}
 .back{display:inline-block;margin:2px 0 12px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;
@@ -119,7 +127,7 @@ section[hidden]{display:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
 .cell{position:relative;aspect-ratio:9/16;background:var(--card);border:1px solid var(--line);overflow:hidden}
 .cell.lift{opacity:.22}
-.cell.dragghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;border:1px solid var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.6);transform:scale(1.05)}
+.cell.dragghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;border:1px solid var(--hair);box-shadow:0 14px 34px rgba(0,0,0,.6);transform:scale(1.05)}
 body.dnd{overflow:hidden;cursor:grabbing}
 body.dnd .cell{pointer-events:none}
 body.dnd .cell.dragghost{pointer-events:none}
@@ -212,7 +220,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .utitle{font-size:20px;font-weight:700}
 .upr{margin:10px 0 0;font-size:13.5px;line-height:1.68;color:var(--mut)}
 .upr b{color:var(--fg)}
-.uopt{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid var(--line);
+.uopt{display:block;width:100%;text-align:left;margin-top:12px;padding:15px 16px;border:1px solid var(--hair);
   border-radius:12px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
 .uopt b{display:block;font-size:15.5px;font-weight:600}
 .uopt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
@@ -486,12 +494,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">User handbook</div><div class="rules">
-      <section class="sec"><h4>What you can do</h4><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></section>
-      <section class="sec"><h4>What you can play here</h4><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></section>
-      <section class="sec"><h4>Upload specs</h4><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></section>
-      <section class="sec"><h4>Order</h4><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></section>
-      <section class="sec"><h4>Rights</h4><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p></section>
-      <section class="sec"><h4>Forbidden</h4><p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p></section>
+      <details class="sec" open><summary>What you can do</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+      <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
+      <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
+      <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></details>
+      <details class="sec"><summary>Rights</summary><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p></details>
+      <details class="sec"><summary>Forbidden</summary><p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p></details>
 
       </div></div>
   <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
@@ -499,11 +507,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbPrompt">
   <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules">
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
-      <section class="sec"><h4>How content is defined</h4><p>You (the player) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></section>
-      <section class="sec"><h4>Seven parts of a good prompt</h4><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></section>
-      <section class="sec"><h4>Three ways to ask your AI</h4><ul><li>1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.</li><li>2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.</li><li>3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</li></ul></section>
-      <section class="sec"><h4>Directions you can try</h4><p>Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p></section>
-      <section class="sec"><h4>Copy this to your AI</h4><p></p></section>
+      <details class="sec" open><summary>How content is defined</summary><p>You (the player) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
+      <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
+      <details class="sec"><summary>Three ways to ask your AI</summary><ul><li>1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.</li><li>2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.</li><li>3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</li></ul></details>
+      <details class="sec"><summary>Directions you can try</summary><p>Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p></details>
+      <details class="sec"><summary>Copy this to your AI</summary><p></p></details>
       <pre class="tpl" id="phTxt">Create a 9:16 phone wallpaper for me. Ask me three questions first (subject, light, colour), write a prompt for me to confirm, then generate the image. The prompt must include: subject, light, lens, tone, composition, style, 9:16, no text.</pre>
 
       </div></div>
@@ -512,7 +520,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbAI">
   <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules">
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
-      <section class="sec"><h4>Freedom</h4><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></section>
+      <details class="sec" open><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
       • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
@@ -1695,8 +1703,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var a = AUTO[me];
     if (a && a.enabled) {
       row.hidden = false;
-      row.innerHTML = "Daily auto: <b>on</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
-        + "<br>To stop → tap “Stop daily auto” or tell your AI “close MUSEA daily auto”.";
+      row.innerHTML = "Daily auto · <b>on</b>" + (a.last ? " · last " + String(a.last).slice(5, 16).replace("T", " ") : "");
     } else { row.hidden = true; row.innerHTML = ""; }
   }
   fetch("data/auto.json", { cache: "no-store" })
