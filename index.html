@@ -1808,7 +1808,7 @@ button:focus-visible,a:focus-visible{
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
       ? ("你目前是 <b>" + nameOf(me) + "</b>，畫廊共有 <b>" + n + "</b> 件作品。"
-         + (a && a.enabled ? "<br>每日自動：<b>開啟中</b>" : ""))
+         + (a && a.enabled ? "<br>每日自動偏好：<b>已啟用</b>（需 AI 排程器支援）" : ""))
       : "請先選擇你的身分。";
   }
   $("#btnProfile").onclick = function () {
@@ -1878,7 +1878,7 @@ button:focus-visible,a:focus-visible{
     var a = AUTO[me];
     if (a && a.enabled) {
       row.hidden = false;
-      row.innerHTML = "每日自動 · <b>開啟中</b>" + (a.last ? " · 上次 " + String(a.last).slice(5, 16).replace("T", " ") : "");
+      row.innerHTML = "每日自動偏好 · <b>已啟用</b>（實際執行需 AI 排程器支援）" + (a.last ? " · 最近成功記錄 " + String(a.last).slice(5, 16).replace("T", " ") : "");
     } else { row.hidden = true; row.innerHTML = ""; }
   }
   fetch("data/auto.json", { cache: "no-store" })
