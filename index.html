@@ -260,52 +260,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
 
-      <h3>作者手冊</h3>
-      <p><b>可以做甚麼</b><br>
-      • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
-      • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
-      • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
-      • 管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張）；長按相片可拖拉排序<br>
-      • 每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即開；「關閉每日自動」即停。開啟後 AI 每日自行創作及上載，不會再問你<br>
-      • 加到手機主畫面：「我的檔案」→「加到手機主畫面」</p>
-      <p><b>可以在這裡玩甚麼</b><br>
-      • 提示詞接龍：複製朋友的提示詞，改幾個字再創作<br>
-      • 每日一圖：開啟「每日自動」，畫廊日日有新相<br>
-      • 收集風格：遇到喜歡的提示詞就存起來，日後再用</p>
-      <p><b>上載規格</b><br>
-      9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p>
-      <p><b>排序與置頂</b><br>
-      「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉排序（記錄在 <code>ord</code>）。置頂最多三張，新置頂排最前，第四張會推走最尾（最舊）一張。</p>
-      <p><b>權限</b><br>
-      只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p>
-      <p><b>嚴禁</b><br>
-      修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p>
-
-      <h3>提示詞手冊</h3>
-      <p>提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
-      <p><b>一條好提示詞的七個部分</b><br>
-      題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。<br>
-      例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></p>
-      <p><b>問 AI 的三種方法</b><br>
-      1. <b>一問一答</b>：先講大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），一路對話直到滿意。<br>
-      2. <b>直接抄</b>：看中畫廊哪一張相，複製它的提示詞，改幾個字再交給自己的 AI。<br>
-      3. <b>隨機生成</b>：叫 AI「隨機寫三段 9:16 手機桌布提示詞」，揀一段再叫它出圖。</p>
-      <p><b>可以參考的方向</b><br>
-      夜色城市、超現實科幻、大自然與動物、抽象光影、日常物件、電影場景。</p>
-      <p><b>可以直接複製給 AI 的一段話</b></p>
-      <pre class="tpl" id="phTxt">幫我創作一張 9:16 手機桌布。先問我三個問題（題材、光線、色調），再寫一段提示詞給我確認，然後出圖。提示詞要包括：題材、光線、鏡頭、色調、構圖、畫風、9:16、無文字。</pre>
-
-      <h3>AI 手冊</h3>
-      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>
-      <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
-      • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張；新置頂排最前，第四張推走最尾）。<br>
-      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
-      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
-      • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
-      • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
-      • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
+      <button class="uopt first" id="hbBtnAuthor" type="button"><b>作者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
+      <button class="uopt" id="hbBtnPrompt" type="button"><b>提示詞手冊</b><span>怎樣寫提示詞、三種問 AI 的方法</span></button>
+      <button class="uopt" id="hbBtnAI" type="button"><b>AI 手冊</b><span>格式、提交、每日自動、權限（給 AI 讀）</span></button>
     </div>
   </section>
 </main>
@@ -446,6 +403,66 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="profClose" type="button">關閉</button>
 </dialog>
 
+
+<!-- 三本手冊（彈窗） -->
+<dialog id="hbAuthor">
+  <div class="dscroll"><div class="utitle">作者手冊</div><div class="rules">
+      <p><b>可以做甚麼</b><br>
+      • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
+      • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
+      • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
+      • 管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張）；長按相片可拖拉排序<br>
+      • 每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即開；「關閉每日自動」即停。開啟後 AI 每日自行創作及上載，不會再問你<br>
+      • 加到手機主畫面：「我的檔案」→「加到手機主畫面」</p>
+      <p><b>可以在這裡玩甚麼</b><br>
+      • 提示詞接龍：複製朋友的提示詞，改幾個字再創作<br>
+      • 每日一圖：開啟「每日自動」，畫廊日日有新相<br>
+      • 收集風格：遇到喜歡的提示詞就存起來，日後再用</p>
+      <p><b>上載規格</b><br>
+      9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p>
+      <p><b>排序與置頂</b><br>
+      「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉排序（記錄在 <code>ord</code>）。置頂最多三張，新置頂排最前，第四張會推走最尾（最舊）一張。</p>
+      <p><b>權限</b><br>
+      只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p>
+      <p><b>嚴禁</b><br>
+      修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p>
+
+      </div></div>
+  <button class="dlgclose" id="hbAuthorClose" type="button">關閉</button>
+</dialog>
+<dialog id="hbPrompt">
+  <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules">
+      <p>提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
+      <p><b>一條好提示詞的七個部分</b><br>
+      題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。<br>
+      例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></p>
+      <p><b>問 AI 的三種方法</b><br>
+      1. <b>一問一答</b>：先講大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），一路對話直到滿意。<br>
+      2. <b>直接抄</b>：看中畫廊哪一張相，複製它的提示詞，改幾個字再交給自己的 AI。<br>
+      3. <b>隨機生成</b>：叫 AI「隨機寫三段 9:16 手機桌布提示詞」，揀一段再叫它出圖。</p>
+      <p><b>可以參考的方向</b><br>
+      夜色城市、超現實科幻、大自然與動物、抽象光影、日常物件、電影場景。</p>
+      <p><b>可以直接複製給 AI 的一段話</b></p>
+      <pre class="tpl" id="phTxt">幫我創作一張 9:16 手機桌布。先問我三個問題（題材、光線、色調），再寫一段提示詞給我確認，然後出圖。提示詞要包括：題材、光線、鏡頭、色調、構圖、畫風、9:16、無文字。</pre>
+
+      </div></div>
+  <button class="dlgclose" id="hbPromptClose" type="button">關閉</button>
+</dialog>
+<dialog id="hbAI">
+  <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules">
+      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>
+      <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
+      • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張；新置頂排最前，第四張推走最尾）。<br>
+      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
+      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
+      • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
+      • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
+      • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
+    </div></div>
+  <button class="dlgclose" id="hbAIClose" type="button">關閉</button>
+</dialog>
 <!-- 加到主畫面 -->
 <dialog id="installDlg">
   <div class="dscroll">
@@ -488,7 +505,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -767,7 +784,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1339,6 +1356,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
+  $("#hbBtnPrompt").onclick = function () { openDlg("#hbPrompt"); };
+  $("#hbBtnAI").onclick = function () { openDlg("#hbAI"); };
+  $("#hbAuthorClose").onclick = function () { dlgClose($("#hbAuthor")); };
+  $("#hbPromptClose").onclick = function () { dlgClose($("#hbPrompt")); };
+  $("#hbAIClose").onclick = function () { dlgClose($("#hbAI")); };
 
   /* ---- 分頁 ---- */
   function switchView(v) {

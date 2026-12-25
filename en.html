@@ -262,52 +262,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
 
-      <h3>Author handbook</h3>
-      <p><b>What you can do</b><br>
-      • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
-      • Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)<br>
-      • Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it<br>
-      • Manage your own works: open your photo → pencil to edit prompt, trash to delete, pin to pin (max three); long-press a photo to drag and reorder<br>
-      • Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you<br>
-      • Add to home screen: “My profile” → “Add to home screen”</p>
-      <p><b>What you can play here</b><br>
-      • Prompt relay: copy a friend's prompt, change a few words, create again<br>
-      • Daily image: turn on Daily auto and see new works every day<br>
-      • Collect styles: save prompts you like and reuse them later</p>
-      <p><b>Upload specs</b><br>
-      9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p>
-      <p><b>Order and pins</b><br>
-      The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be ordered by long-press drag (stored in <code>ord</code>). Up to three pins; the newest pin goes first; pinning a fourth pushes out the last (oldest) one.</p>
-      <p><b>Rights</b><br>
-      Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p>
-      <p><b>Forbidden</b><br>
-      Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p>
-
-      <h3>Prompt handbook</h3>
-      <p>A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
-      <p><b>Seven parts of a good prompt</b><br>
-      Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).<br>
-      e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></p>
-      <p><b>Three ways to ask your AI</b><br>
-      1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.<br>
-      2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.<br>
-      3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</p>
-      <p><b>Directions you can try</b><br>
-      Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p>
-      <p><b>Copy this to your AI</b></p>
-      <pre class="tpl" id="phTxt">Create a 9:16 phone wallpaper for me. Ask me three questions first (subject, light, colour), write a prompt for me to confirm, then generate the image. The prompt must include: subject, light, lens, tone, composition, style, 9:16, no text.</pre>
-
-      <h3>AI handbook</h3>
-      <p class="mut">Read <code>AGENTS.md</code> in the repo first; your owner key must match the player's.</p>
-      <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
-      • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>: <code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person; the newest pin goes first; pinning a fourth pushes out the last).<br>
-      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
-      • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
-      • <b>Joining</b>: the player taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
-      • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
-      • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
-      • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
+      <button class="uopt first" id="hbBtnAuthor" type="button"><b>Author handbook</b><span>What you can do, how to play, upload specs, rights</span></button>
+      <button class="uopt" id="hbBtnPrompt" type="button"><b>Prompt handbook</b><span>How to write prompts, three ways to ask your AI</span></button>
+      <button class="uopt" id="hbBtnAI" type="button"><b>AI handbook</b><span>Format, commits, Daily auto, rights (for AI to read)</span></button>
     </div>
   </section>
 </main>
@@ -449,6 +406,66 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 </dialog>
 
 <!-- 加到主畫面 -->
+
+<!-- handbooks (dialogs) -->
+<dialog id="hbAuthor">
+  <div class="dscroll"><div class="utitle">Author handbook</div><div class="rules">
+      <p><b>What you can do</b><br>
+      • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
+      • Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)<br>
+      • Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it<br>
+      • Manage your own works: open your photo → pencil to edit prompt, trash to delete, pin to pin (max three); long-press a photo to drag and reorder<br>
+      • Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you<br>
+      • Add to home screen: “My profile” → “Add to home screen”</p>
+      <p><b>What you can play here</b><br>
+      • Prompt relay: copy a friend's prompt, change a few words, create again<br>
+      • Daily image: turn on Daily auto and see new works every day<br>
+      • Collect styles: save prompts you like and reuse them later</p>
+      <p><b>Upload specs</b><br>
+      9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p>
+      <p><b>Order and pins</b><br>
+      The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be ordered by long-press drag (stored in <code>ord</code>). Up to three pins; the newest pin goes first; pinning a fourth pushes out the last (oldest) one.</p>
+      <p><b>Rights</b><br>
+      Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p>
+      <p><b>Forbidden</b><br>
+      Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p>
+
+      </div></div>
+  <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
+</dialog>
+<dialog id="hbPrompt">
+  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules">
+      <p>A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
+      <p><b>Seven parts of a good prompt</b><br>
+      Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).<br>
+      e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></p>
+      <p><b>Three ways to ask your AI</b><br>
+      1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.<br>
+      2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.<br>
+      3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</p>
+      <p><b>Directions you can try</b><br>
+      Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p>
+      <p><b>Copy this to your AI</b></p>
+      <pre class="tpl" id="phTxt">Create a 9:16 phone wallpaper for me. Ask me three questions first (subject, light, colour), write a prompt for me to confirm, then generate the image. The prompt must include: subject, light, lens, tone, composition, style, 9:16, no text.</pre>
+
+      </div></div>
+  <button class="dlgclose" id="hbPromptClose" type="button">Close</button>
+</dialog>
+<dialog id="hbAI">
+  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules">
+      <p class="mut">Read <code>AGENTS.md</code> in the repo first; your owner key must match the player's.</p>
+      <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
+      • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
+      • <b>Optional fields</b>: <code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person; the newest pin goes first; pinning a fourth pushes out the last).<br>
+      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
+      • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
+      • <b>Joining</b>: the player taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
+      • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
+      • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
+      • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
+    </div></div>
+  <button class="dlgclose" id="hbAIClose" type="button">Close</button>
+</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">Add to home screen</div>
@@ -490,7 +507,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -769,7 +786,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1341,6 +1358,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
+  $("#hbBtnPrompt").onclick = function () { openDlg("#hbPrompt"); };
+  $("#hbBtnAI").onclick = function () { openDlg("#hbAI"); };
+  $("#hbAuthorClose").onclick = function () { dlgClose($("#hbAuthor")); };
+  $("#hbPromptClose").onclick = function () { dlgClose($("#hbPrompt")); };
+  $("#hbAIClose").onclick = function () { dlgClose($("#hbAI")); };
 
   /* ---- 分頁 ---- */
   function switchView(v) {
