@@ -408,6 +408,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">My profile</div>
       <div class="pfgh" id="profGh"></div>
+      <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
     <button class="uopt first" id="profUpload" type="button">
@@ -1377,7 +1378,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   async function saveAvatar(file){
     if (!file) return;
-    if (!needToken()) return;
+    var msg = $("#profAvaMsg");
+    function say(t) { if (msg) msg.textContent = t; }
+    if (!lsGet(TOKEN_KEY)) { say("Enter a GitHub key first: My profile → Upload work → Advanced"); return; }
+    say("Uploading photo…");
     try {
       var bmp = await compressAvatar(file);
       var b64 = b64FromBuf(await bmp.arrayBuffer());
@@ -1391,8 +1395,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         d.members[me].avatar = path;
       }, "gallery " + me + ": avatar");
       if (G && G.members && G.members[me]) G.members[me].avatar = path;
-      paintProfile(); toast(r.mode === "pr" ? "已提交，等待主持批准" : "頭像已更新");
-    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
+      paintProfile(); say(r.mode === "pr" ? "Submitted — waiting for host approval." : "Photo updated");
+    } catch (e) { say("Failed: " + ((e && e.message) || e)); }
   }
   function compressAvatar(file){
     return new Promise(function (resolve, reject) {
