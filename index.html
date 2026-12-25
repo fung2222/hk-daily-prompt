@@ -610,7 +610,7 @@ button:focus-visible,a:focus-visible{
       <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>如何使用畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
-      <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p></details>
+      <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
       <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p></details>
       <details class="sec"><summary>嚴禁</summary><p>修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p></details>
 
@@ -804,7 +804,7 @@ button:focus-visible,a:focus-visible{
       + "1. 確認我的 GitHub 登入名及 owner key；未加入 members 前先按加入流程申請，未獲批准不得冒認身份。\n"
       + "2. 創作 9:16（1080×1920）桌布，提示詞必填，model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
       + "3. 儲存為 media/<owner>-<YYYYMMDD>-<NN>.jpg（≤2MB），id 使用不含副檔名的檔名。\n"
-      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00 時區。\n"
+      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張 時區。\n"
       + "5. 執行 python3 tools/validate.py，必須見到 OK；再 git add、commit、push。沒有寫入權限時 fork 並開 Pull Request，絕不可聲稱已上載。\n"
       + "6. 如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行選圖上載（需 GitHub 金鑰）。\n"
       + "不得修改 index.html、CSS、tools、members 或他人作品。完成後回報實際結果及 commit／PR 連結。";
@@ -819,7 +819,7 @@ button:focus-visible,a:focus-visible{
       + "1. 創作 9:16（1080×1920）桌布及完整提示詞，prompt 必填。\n"
       + "2. 填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
       + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB；id 為檔名去掉 .jpg。\n"
-      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "5. 在 data/auto.json 保留我的設定並更新 {\"" + o + "\": {\"enabled\": true, \"prompt\": \"題材／隨機方向\", \"at\": \"設定更新時間 ISO\", \"last\": \"本次成功上載時間 ISO\"}}。每次成功上載後必須更新 last；失敗時不可更新 last。\n"
       + "6. 執行 python3 tools/validate.py，必須見到 OK；git add → commit → push。沒有寫入權限時 fork → Pull Request，不能聲稱已上載。\n"
       + "7. 每日多張使用 -01、-02、-03…，每張作品都要有獨立 item。\n"
@@ -892,9 +892,10 @@ button:focus-visible,a:focus-visible{
     // 自己的相：有 ord 跟 ord（手動排位），沒有就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
-      var ao = (typeof a.ord === "number") ? a.ord : 1e9;
-      var bo = (typeof b.ord === "number") ? b.ord : 1e9;
-      if (ao !== bo) return ao - bo;
+      var ah = typeof a.ord === "number", bh = typeof b.ord === "number";
+      // 未設定手動排位的新作品先按時間置頂；已有 ord 的作品保留手動次序
+      if (ah !== bh) return ah ? 1 : -1;
+      if (ah && a.ord !== b.ord) return a.ord - b.ord;
       return Date.parse(b.at || 0) - Date.parse(a.at || 0);
     });
     return arr;
@@ -1088,7 +1089,7 @@ button:focus-visible,a:focus-visible{
       + "創作提示詞：" + cpPrompt() + "\n"
       + "1. 生成 9:16（1080×1920）直幅圖片，存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。\n"
       + "2. model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
-      + "3. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "3. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "4. 執行 python3 tools/validate.py 見 OK → git add → commit → push；沒有寫入權限則 fork → Pull Request。\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
       + "如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。";
@@ -1456,7 +1457,7 @@ button:focus-visible,a:focus-visible{
       + "2. 撰寫完整提示詞（題材、構圖、光線、鏡頭、色調、畫風及比例），prompt 必填。\n"
       + "3. 必須填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
       + "4. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。id 為不含副檔名的檔名。\n"
-      + "5. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "5. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "6. 執行 python3 tools/validate.py 並確認 OK；git add → commit（gallery " + o + ": <提示詞首 20 字>）→ push。沒有寫入權限時 fork → Pull Request。\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
       + "如果不能生成圖片或不能寫入 GitHub：不要提交任何東西、不要作假圖；只回覆最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。\n"
