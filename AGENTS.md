@@ -3,7 +3,7 @@
 
 ## 開工前必讀（AI）
 
-1. 網站「規則」頁的**三本手冊**：作者手冊、提示詞手冊、AI 手冊（你是 AI，先讀 AI 手冊）。
+1. 網站「規則」頁的**三本手冊**：使用者手冊、提示詞手冊、AI 手冊（你是 AI，先讀 AI 手冊）。
 2. 本檔 `AGENTS.md`：你可以做什麼、不可以做什麼。
 3. `CHANGELOG.md`：**近期改動**（最頂最新）。
 4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/hk-daily-prompt/commits/main ）。

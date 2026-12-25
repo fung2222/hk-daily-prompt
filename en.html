@@ -55,6 +55,10 @@ a{color:var(--acc);text-decoration:none}
 .installbar[hidden]{display:none}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform}
 #vpeek[src]{display:block}
+#wlDlg .wstep{font-size:13.5px;line-height:1.8;color:var(--fg)}
+#wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--acc2);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
+#wlDlg .wrow{display:flex;gap:10px;margin-top:16px}
+#wlDlg .wrow button{flex:1}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -293,7 +297,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
 
-      <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>Author handbook</b><span>What you can do, how to play, upload specs, rights</span></button>
+      <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>User handbook</b><span>What you can do, how to play, upload specs, rights</span></button>
       <button class="uopt" id="hbBtnPrompt" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3-1 11-11-3-3L4 16z"/><path d="M14 6l3 3"/></svg>Prompt handbook</b><span>How to write prompts, three ways to ask your AI</span></button>
       <button class="uopt" id="hbBtnAI" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>AI handbook</b><span>Format, commits, Daily auto, rights (for AI to read)</span></button>
     </div>
@@ -450,7 +454,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">Author handbook</div><div class="rules">
+  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules">
       <p><b>What you can do</b><br>
       • Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub; <br>
       • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
@@ -534,6 +538,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="tokClose" type="button">Close</button>
 </dialog>
+<dialog id="wlDlg">
+  <div class="dscroll">
+    <div class="utitle" id="wlTitle">Welcome to MUSEA</div>
+    <div id="wlBody" class="wstep"></div>
+    <div class="wrow" id="wlBtns"></div>
+  </div>
+  <button class="dlgclose" id="wlSkip" type="button">Skip</button>
+</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">Add to home screen</div>
@@ -575,7 +587,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -636,7 +648,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "I want to join MUSEA Gallery (a shared gallery: everyone creates 9:16 phone wallpapers with AI and uploads them here; tap a photo to view its prompt and create in the same style).\n"
       + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\nPlease read AGENTS.md and the three handbooks on the site’s Rules page (Author / Prompt / AI) first; as an AI you must read the AI handbook first, and check CHANGELOG.md for recent changes. Then:\n"
+      + "\nPlease read AGENTS.md and the three handbooks on the site’s Rules page (User / Prompt / AI) first; as an AI you must read the AI handbook first, and check CHANGELOG.md for recent changes. Then:\n"
       + "1. I am new → my GitHub login: (fill in) / my owner key: (ask the host, e.g. roy, friend)\n"
       + "2. Create a 9:16 (1080×1920) phone wallpaper for me, with a prompt (subject, light, lens, tone, style, ratio, 9:16)\n"
       + "3. Upload: media/<me>-<YYYYMMDD>-<NN>.jpg and append {id, owner, media, prompt, at} to items in data/gallery.json\n"
@@ -821,6 +833,36 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#viewer").classList.remove("clean");
     $("#veditWrap").innerHTML = "";
   }
+
+  var WL_STEPS = [ "<span class=\"wnum\">1</span>MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "<span class=\"wnum\">2</span>Want to join? You need a GitHub account. Tap “Apply to join”, fill in your GitHub name and the name you want; the host approves and you are added in about a minute.", "<span class=\"wnum\">3</span>Once you are in, tap “Join MUSEA Gallery in one tap”, copy the instruction and paste it to your AI (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…); the AI creates and uploads for you.", "<span class=\"wnum\">4</span>Then you can: browse, copy prompts, edit your own works, turn on daily auto, and add the site to your home screen." ];
+  var WL_I = 0;
+  function wlShow() {
+    var b = $("#wlBody"), bt = $("#wlBtns");
+    var st = WL_STEPS[WL_I];
+    b.innerHTML = st;
+    bt.innerHTML = "";
+    var next = document.createElement("button"); next.type = "button";
+    next.textContent = WL_I < WL_STEPS.length - 1 ? "Next" : "Done";
+    next.onclick = function () { if (WL_I < WL_STEPS.length - 1) { WL_I++; wlShow(); } else { wlClose(); } };
+    bt.appendChild(next);
+    if (WL_I === WL_STEPS.length - 1) {
+      var go = document.createElement("button"); go.type = "button"; go.className = "ghost";
+      go.textContent = "Open the Rules page";
+      go.onclick = function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); };
+      bt.appendChild(go);
+    }
+  }
+  function wlClose() { try { localStorage.setItem("musea.welcomed", "1"); } catch (e) {} dlgClose($("#wlDlg")); }
+  $("#wlSkip").onclick = wlClose;
+  (function () {
+    var shown = false;
+    try { shown = !!localStorage.getItem("musea.welcomed"); } catch (e) {}
+    if (!shown) {
+      WL_I = 0; wlShow();
+      setTimeout(function () { openDlg("#wlDlg"); }, 500);
+    }
+  })();
+
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "Prompt copied"); };
   $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
@@ -941,7 +983,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { vSlideTo(viewIdx - 1, true); };
   $("#vnext").onclick = function () { vSlideTo(viewIdx + 1, true); };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1165,7 +1207,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function aiPromptText() {
     var o = me || "roy";
     return "Please upload a work to MUSEA Gallery. \n"
-      + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (Author / Prompt / AI; as an AI, read the AI handbook first) and CHANGELOG.md (recent changes), then follow them.\n"
+      + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (User / Prompt / AI; as an AI, read the AI handbook first) and CHANGELOG.md (recent changes), then follow them.\n"
       + "My owner: " + o + "\n"
       + "1. Output: 9:16 (1080×1920) phone wallpaper, subject: as I say; if I do not, pick one yourself (not repeating the last 10)\n"
       + "2. Write a prompt (subject, light, lens, tone, style, ratio)\n"

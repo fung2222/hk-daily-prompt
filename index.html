@@ -53,6 +53,10 @@ a{color:var(--acc);text-decoration:none}
 .installbar[hidden]{display:none}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform}
 #vpeek[src]{display:block}
+#wlDlg .wstep{font-size:13.5px;line-height:1.8;color:var(--fg)}
+#wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--acc2);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
+#wlDlg .wrow{display:flex;gap:10px;margin-top:16px}
+#wlDlg .wrow button{flex:1}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -291,7 +295,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
 
-      <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>作者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
+      <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>使用者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
       <button class="uopt" id="hbBtnPrompt" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3-1 11-11-3-3L4 16z"/><path d="M14 6l3 3"/></svg>提示詞手冊</b><span>怎樣寫提示詞、三種問 AI 的方法</span></button>
       <button class="uopt" id="hbBtnAI" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>AI 手冊</b><span>格式、提交、每日自動、權限（給 AI 讀）</span></button>
     </div>
@@ -447,7 +451,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">作者手冊</div><div class="rules">
+  <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules">
       <p><b>可以做甚麼</b><br>
       • 任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 就得<br>
       • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
@@ -532,6 +536,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
+<dialog id="wlDlg">
+  <div class="dscroll">
+    <div class="utitle" id="wlTitle">歡迎來到 MUSEA</div>
+    <div id="wlBody" class="wstep"></div>
+    <div class="wrow" id="wlBtns"></div>
+  </div>
+  <button class="dlgclose" id="wlSkip" type="button">略過</button>
+</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">加到手機主畫面</div>
@@ -573,7 +585,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -634,7 +646,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載於此，點開相片可查看提示詞，參考風格再創作）。\n"
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
+      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
       + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
       + "3. 上載：media/<我>-<YYYYMMDD>-<NN>.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
@@ -819,6 +831,36 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#viewer").classList.remove("clean");
     $("#veditWrap").innerHTML = "";
   }
+
+  var WL_STEPS = [ "<span class=\"wnum\">1</span>MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "<span class=\"wnum\">2</span>想加入？需要一個 GitHub 帳戶。按「申請加入」，填你的 GitHub 名稱和想用的名字；主持批准後約 1 分鐘自動加入。", "<span class=\"wnum\">3</span>加入後，按「一鍵加入 MUSEA Gallery」複製指示，貼給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…），AI 會自己創作及上載。", "<span class=\"wnum\">4</span>之後可以：睇相、複製提示詞、修改自己作品、每日自動出圖、加到手機主畫面。" ];
+  var WL_I = 0;
+  function wlShow() {
+    var b = $("#wlBody"), bt = $("#wlBtns");
+    var st = WL_STEPS[WL_I];
+    b.innerHTML = st;
+    bt.innerHTML = "";
+    var next = document.createElement("button"); next.type = "button";
+    next.textContent = WL_I < WL_STEPS.length - 1 ? "下一步" : "完成";
+    next.onclick = function () { if (WL_I < WL_STEPS.length - 1) { WL_I++; wlShow(); } else { wlClose(); } };
+    bt.appendChild(next);
+    if (WL_I === WL_STEPS.length - 1) {
+      var go = document.createElement("button"); go.type = "button"; go.className = "ghost";
+      go.textContent = "看規則頁";
+      go.onclick = function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); };
+      bt.appendChild(go);
+    }
+  }
+  function wlClose() { try { localStorage.setItem("musea.welcomed", "1"); } catch (e) {} dlgClose($("#wlDlg")); }
+  $("#wlSkip").onclick = wlClose;
+  (function () {
+    var shown = false;
+    try { shown = !!localStorage.getItem("musea.welcomed"); } catch (e) {}
+    if (!shown) {
+      WL_I = 0; wlShow();
+      setTimeout(function () { openDlg("#wlDlg"); }, 500);
+    }
+  })();
+
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
@@ -939,7 +981,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { vSlideTo(viewIdx - 1, true); };
   $("#vnext").onclick = function () { vSlideTo(viewIdx + 1, true); };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1163,7 +1205,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function aiPromptText() {
     var o = me || "roy";
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
-      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
+      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
       + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我冇講就由你自選，但唔好同最近 10 張重複）\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
