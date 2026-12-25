@@ -87,3 +87,17 @@ CI success and Pages deployment do not equal real-device visual QA. No Android d
 ## 8. Next AI instruction
 
 Check the latest main HEAD and Actions first. If CI and Pages deployment pass, perform the Android Chrome manual QA above. If any overlap remains, capture the viewport size and screenshot before changing offsets. Do not modify gallery data, member records, artwork, upload rights, Guard or validation rules for a visual-only issue. Keep Chinese and English synchronized and update this handover and CHANGELOG in the same change.
+
+## 6. 全面介面驗收（2026-12-25，apps）
+
+方法：live 站 390×844、320×640 兩個寬度，量 `documentElement.scrollWidth`、逐個 element bounding box、tap target 高度；看過截圖（vision）。
+
+已通過（390）：
+- 三個分頁（我的畫廊／全部／規則）無橫向溢出、無破圖；規則頁手冊開啟正常；上載視窗三條路徑、自訂提示詞 7 組全部預設收合；viewer 7 個按鈕全部 44px；引導 4 步（跳過、表單、分享、完成）無溢出；英文版結構一致。
+- Skip 已唔同標題重疊（390 截圖 confirmed）。
+
+發現並已修（2 項）：
+1. `#btnProfile`（我的檔案／My profile）高度只有 36px（英文 33px）→ 改 `min-height:44px; display:inline-flex; align-items:center`，實測 44px。
+2. 320px 窄屏 viewer 底部工具列 7 個 44px 按鈕右邊超出 7px（maxR 327 vs 320）→ 加 `@media(max-width:340px){#vbar{padding:0 2px} .vgrp,#vown{gap:0}}`，實測 maxR 315 ≤ 320、按鈕仍 44px。
+
+未驗證：真 iPhone Safari、真 Android 觸控手感（左右撥過場流暢度另計）、320px 以下（例如 280px 摺機內屏）。

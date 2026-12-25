@@ -73,6 +73,7 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wrow button.ghost{border-color:var(--line);background:transparent;color:var(--mut);font-weight:400;text-decoration:none}
 #wlSkip:focus-visible,#wlDlg .wrow button:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
 @media(max-height:620px){#wlDlg[open]{max-height:94vh;max-height:94dvh}#wlDlg .dscroll{padding:10px 18px 16px}#wlDlg .wlsegs{margin-bottom:13px}#wlDlg #wlTitle{margin-bottom:12px}#wlDlg .wrow{margin-top:16px}}
+@media(max-width:340px){#vbar{padding-left:2px;padding-right:2px}#vbar .vgrp,#vbar #vown{gap:0}}
 @media(max-width:360px){#wlDlg .dscroll{padding-left:17px;padding-right:17px}#wlDlg .wleyebrow{letter-spacing:.12em}}
 #cpGroups details.sec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
 #cpGroups details.sec:first-child{border-top:0}
@@ -106,7 +107,7 @@ header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;a
 .word{display:flex;flex-direction:column;line-height:1}
 .w1{font-size:20px;font-weight:600;letter-spacing:.26em;color:var(--fg)}
 .w2{font-size:10px;letter-spacing:.58em;color:var(--acc);margin-top:5px}
-.who{font-size:11px;letter-spacing:.06em;color:var(--mut);cursor:pointer;padding:9px 12px;background:transparent;
+.who{font-size:11px;letter-spacing:.06em;color:var(--mut);cursor:pointer;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:transparent;
   border:1px solid var(--line);border-radius:9px;font-family:inherit}
 .who:active{border-color:var(--acc);color:var(--acc2)}
 .who b{color:var(--acc2);font-weight:600}
