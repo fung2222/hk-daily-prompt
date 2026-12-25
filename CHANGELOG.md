@@ -1,3 +1,6 @@
+## 2026-12-25 — 同步 Handover 的快取版本記錄
+- Handover 的目前 Service Worker cache 版本同步更新為 `musea-v16`。
+
 ## 2026-12-25 — 更新最新 AI Handover 復修紀錄
 - 記錄 Guard 權限修正、10 項回歸測試、Node inline script check、AI 指示一致化、44px 觸控尺寸、Viewer 相鄰預載及 PWA favicon 版本。
 - 明確記錄主持推送時 Guard trusted-host bypass 的測試限制，以及仍需完成的真瀏覽器／真機驗收。
