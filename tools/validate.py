@@ -161,13 +161,10 @@ def main():
 
         # pin：置頂（可唔寫；true 或者毫秒時間整數；每人最多三張）
         if "pin" in it:
-            if isinstance(it["pin"], bool):
-                if it["pin"]:
-                    pin_counts[owner] = pin_counts.get(owner, 0) + 1
-            elif isinstance(it["pin"], int) and it["pin"] > 0:
+            if isinstance(it["pin"], int) and not isinstance(it["pin"], bool) and it["pin"] > 0:
                 pin_counts[owner] = pin_counts.get(owner, 0) + 1
             else:
-                errs.append(f"{tag}: pin 要係 true 或者毫秒時間（正整數）")
+                errs.append(f"{tag}: pin 要係毫秒時間（正整數）")
 
     for k, v in pin_counts.items():
         if v > 3:

@@ -255,7 +255,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
     <button class="joincard" id="btnApply" type="button">
       <b>新玩家？申請加入 <i>→</i></b>
-      <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，約一分鐘後自動加入。</span>
+      <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，主持批准後約 1 分鐘自動加入。</span>
     </button>
     <div class="rules">
       <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
@@ -351,7 +351,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="applyDlg">
   <div class="dscroll">
     <div class="utitle">申請加入 MUSEA Gallery</div>
-    <p class="upr">會開啟一個 GitHub issue（需要 GitHub 登入）。提交約 1 分鐘後，系統會自動把你加入，並在 issue 回覆你的 owner key。</p>
+    <p class="upr">會開啟一個 GitHub issue（需要 GitHub 登入）。提交後由主持在 issue 加 <code>approved</code> label；批准後約 1 分鐘系統會自動把你加入，並在 issue 回覆你的 owner key。</p>
     <div class="uplabel">GitHub 登入名</div>
     <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你的 GitHub 使用者名稱">
     <div class="uplabel">想用的 owner key（2–20 字，小寫英數／- _）</div>
@@ -569,7 +569,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
       + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
-      + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
+      + "3. 上載：media/<我>-<YYYYMMDD>-<NN>.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開 PR 或推送\n"
       + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
       + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
@@ -584,7 +584,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：隨機（或由我指定：____）\n"
       + "每日工作：\n"
       + "1. 創作一張 9:16（1080×1920）手機桌布，同時撰寫提示詞\n"
-      + "2. 相片存於 media/" + o + "-<YYYYMMDD>-01.png\n"
+      + "2. 相片存於 media/" + o + "-<YYYYMMDD>-<NN>.png\n"
       + "3. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "4. 於 data/auto.json 記錄開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
       + "5. 每日可創作多張（-01、-02、-03…），不設上限\n"
@@ -1024,9 +1024,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
-      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材由我指定\n"
+      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：隨機（或由我在對話中指定）\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
-      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
+      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
       + "4. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
       + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開 PR）\n"
@@ -1298,8 +1298,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#joinShare").onclick = function () { shareOrCopy(joinText(), "已複製——請貼給你的 AI"); };
   $("#joinCopy").onclick = function () { copyText(joinText(), "已複製——請貼給你的 AI"); };
   $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
-  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
-  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
+  $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
+  $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——請貼給你的 AI"); };
   $("#upAi").onclick = showAi;
   $("#upAdvToggle").onclick = toggleAdv;

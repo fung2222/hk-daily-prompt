@@ -257,7 +257,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
     <button class="joincard" id="btnApply" type="button">
       <b>New here? Apply to join<i>→</i></b>
-      <span>Enter your GitHub name and desired owner key, tap to submit; you will be added in about a minute.</span>
+      <span>Enter your GitHub name and desired owner key, tap to submit; you are added about 1 minute after the host approves.</span>
     </button>
     <div class="rules">
       <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
@@ -353,7 +353,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="applyDlg">
   <div class="dscroll">
     <div class="utitle">Apply to join MUSEA Gallery</div>
-    <p class="upr">Opens a GitHub issue (GitHub login required). About a minute after submitting you are added, and your owner key is replied on the issue.</p>
+    <p class="upr">Opens a GitHub issue (GitHub login required). After you submit, the host adds the <code>approved</code> label on the issue; about a minute after approval you are added and your owner key is replied on the issue.</p>
     <div class="uplabel">GitHub login</div>
     <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="Your GitHub username">
     <div class="uplabel">Desired owner key (2–20 chars, lowercase letters/digits/- _)</div>
@@ -571,7 +571,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "\nPlease read AGENTS.md and the three handbooks on the site’s Rules page (Author / Prompt / AI) first; as an AI you must read the AI handbook first, and check CHANGELOG.md for recent changes. Then:\n"
       + "1. I am new → my GitHub login: (fill in) / my owner key: (ask the host, e.g. roy, friend)\n"
       + "2. Create a 9:16 (1080×1920) phone wallpaper for me, with a prompt (subject, light, lens, tone, style, ratio, 9:16)\n"
-      + "3. Upload: media/<me>-<YYYYMMDD>-01.jpg and append {id, owner, media, prompt, at} to items in data/gallery.json\n"
+      + "3. Upload: media/<me>-<YYYYMMDD>-<NN>.jpg and append {id, owner, media, prompt, at} to items in data/gallery.json\n"
       + "4. If I am not a collaborator yet → fork and open a Pull Request (host approval); if I am → open a PR or push directly\n"
       + "5. Run python3 tools/validate.py and see OK; one work per commit\n"
       + "6. Later you can turn on Daily auto: create and upload every day (one or more), and I can ask you to stop anytime\n"
@@ -586,7 +586,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "Settings: time __:__; count __ per day (default 1); subject: random (or mine: ____)\n"
       + "Each day: \n"
       + "1. Create one 9:16 (1080×1920) phone wallpaper with a prompt\n"
-      + "2. Save the photo as media/" + o + "-<YYYYMMDD>-01.png\n"
+      + "2. Save the photo as media/" + o + "-<YYYYMMDD>-<NN>.png\n"
       + "3. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
       + "4. Record the switch in data/auto.json: {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random\", \"at\": \"<ISO time>\"}}\n"
       + "5. Several images per day allowed (-01, -02, -03…), no limit\n"
@@ -1026,9 +1026,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "Please upload a work to MUSEA Gallery. \n"
       + "Repo：https://github.com/" + REPO + " — read AGENTS.md and the three handbooks on the Rules page first (Author / Prompt / AI; as an AI, read the AI handbook first) and CHANGELOG.md (recent changes), then follow them.\n"
       + "My owner: " + o + "\n"
-      + "1. Output: 9:16 (1080×1920) phone wallpaper, subject as I say\n"
+      + "1. Output: 9:16 (1080×1920) phone wallpaper, subject: random (or as I say in chat)\n"
       + "2. Write a prompt (subject, light, lens, tone, style, ratio)\n"
-      + "3. Save as media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
+      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
       + "4. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
       + "5. Run python3 tools/validate.py and see OK\n"
       + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
@@ -1300,8 +1300,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#joinShare").onclick = function () { shareOrCopy(joinText(), "Copied — paste it to your AI"); };
   $("#joinCopy").onclick = function () { copyText(joinText(), "Copied — paste it to your AI"); };
   $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
-  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "Copied — paste it to your AI"); };
-  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "Copied — paste it to your AI"); };
+  $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "Copied — paste it to your AI"); };
+  $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "Copied — paste it to your AI"); };
   $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "Copied — paste it to your AI"); };
   $("#upAi").onclick = showAi;
   $("#upAdvToggle").onclick = toggleAdv;

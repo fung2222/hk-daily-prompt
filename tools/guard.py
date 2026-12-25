@@ -81,14 +81,12 @@ def main():
                 if o.get(iid) == item:
                     continue
                 if mine is None:
-                    # 未登記 github 對應 → 只准新增，唔准改別人
-                    if iid in o:
-                        errs.append(f"改到現有作品 {iid}，但 {actor} 未喺 members 登記 github 名")
+                    errs.append(f"{actor} 未喺 members 登記 github 名，唔可以改／新增作品 {iid}（要先申請加入）")
                     continue
                 if item.get("owner") != mine:
                     errs.append(f"{actor}（{mine}）只可以改自己嘅作品，唔准改 {item.get('owner')} 嘅 {iid}")
             for iid in o:
-                if iid not in n and mine is not None and o[iid].get("owner") != mine:
+                if iid not in n and (mine is None or o[iid].get("owner") != mine):
                     errs.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {iid}")
 
         # 4) data/auto.json：只准改自己個 key
