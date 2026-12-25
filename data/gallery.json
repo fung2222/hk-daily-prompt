@@ -82,6 +82,15 @@
       "model": "Gemini",
       "at": "2026-12-25T15:30:00+08:00",
       "ord": 1
+    },
+    {
+      "id": "roy-20261225-10",
+      "owner": "roy",
+      "media": "media/roy-20261225-10.jpg",
+      "prompt": "K11 art-mall atrium in Hong Kong, monumental curved champagne-gold fins, polished travertine, sculptural staircase, dramatic chiaroscuro light, bold colour contrast, editorial architectural photography, vertical 9:16, no text, no watermark",
+      "model": "Gemini",
+      "at": "2026-12-25T16:02:56+08:00",
+      "ord": 0
     }
   ]
 }
