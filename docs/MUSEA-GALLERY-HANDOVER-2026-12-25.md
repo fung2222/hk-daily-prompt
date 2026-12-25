@@ -3,6 +3,25 @@
 > **Updated:** 2026-12-25  
 > **Purpose:** This is the current source of truth for the AI project manager or any future maintainer. Read this document and `AGENTS.md` before making changes. If the older root `HANDOVER.md` conflicts with this document, this document wins.
 
+## Latest repair update — 2026-12-25
+
+The following fixes are now on `main`:
+
+- **Guard ownership protection:** non-host edits are checked against both the original and resulting owner. A member cannot take over another member's existing item by rewriting its `owner`. Member records now permit only the current member's own `avatar` change; changing `model` or any other member field is rejected.
+- **Guard regression tests:** `tools/test_guard.py` contains 10 tests covering ownership takeover, own-item edits, owner transfer, unregistered additions, deletion of others' works, and member-field restrictions. CI runs these tests.
+- **AI instruction consistency:** Chinese and English `joinText()`, `aiPromptText()`, `cpFullText()` and `autoOnText()` now specify 9:16, JPG, ≤2 MB, required prompt, actual model name, full gallery item fields, ISO +08:00 timestamp, validation, commit/push or PR, and the manual-upload fallback. Daily auto instructions update `data/auto.json.last` only after a successful upload.
+- **Instruction formatting:** copied/shared AI instructions use real line breaks.
+- **Mobile accessibility:** Viewer controls and prompt-builder chips have minimum 44×44 px touch targets.
+- **Viewer performance:** only the adjacent previous/next artwork is preloaded; the whole gallery is no longer downloaded on opening the viewer.
+- **PWA assets:** favicon URL is versioned; service worker cache is now `musea-v15`.
+- **CI checks:** `tools/check_inline_js.py` extracts the Chinese and English inline scripts and runs `node --check`. CI also runs the 10 Guard unit tests, `tools/validate.py` and `tools/guard.py`.
+
+**Latest verified CI:** Node syntax check passed for both pages; 10 Guard tests passed; gallery validation passed with 1 member and 11 works; Guard command passed. The Pages build and deployment workflow must also be checked after each push.
+
+**Guard CI caveat:** a push by repository owner `fung2222` runs `guard.py` in trusted-host mode, which intentionally skips non-host restrictions. The 10 unit tests directly exercise the non-host permission helpers. Do not interpret a host push's `guard OK` line alone as proof that an untrusted PR path was exercised.
+
+**Still requires manual QA:** real 390×844 browser interaction, Android/iPhone PWA, gestures/zoom, dialogs, token operations, console errors and broken-image inspection. A successful CI/Pages deployment is not a substitute.
+
 ## 1. Product definition
 
 MUSEA Gallery is a **shared AI artwork gallery for friends**. Members create vertical 9:16 phone wallpapers using their own AI tools, publish the artwork with its prompt and optional model information, and let other members discover, copy and adapt prompts.
@@ -111,7 +130,8 @@ The canonical gallery record is in `data/gallery.json`. A typical artwork item c
 - `media`: path under `media/`;
 - `prompt`: required text; prompt sharing is a core product feature;
 - `at`: ISO timestamp;
-- optional `model` and `ord`.
+- `model`: optional for manual uploads; required in AI-generated upload instructions and must name the actual model used (≤40 characters).
+- `ord`: optional integer for manual ordering.
 
 Keep the validator as the source of truth for exact constraints. Current project rules include image files under `media/`, size limit of 2 MB and preferred 9:16 ratio. Do not bypass validation or fabricate records.
 
