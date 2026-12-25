@@ -70,7 +70,8 @@
    {"id": "roy-20261225-01", "owner": "roy", "media": "media/roy-20261225-01.png",
     "prompt": "…提示詞…", "at": "2026-12-25T09:30:00+08:00"}
    ```
-   `at` 用 ISO 時間（+08:00）。全部頁同自己畫廊都係按 `at` 新 → 舊，冇手動排序。
+   `at` 用 ISO 時間（+08:00）。「全部」頁一律按 `at` 新 → 舊。
+   `ord`（可以唔寫，整數）＝ 手動排位：「我的畫廊」優先跟 `ord` 細 → 大，冇 `ord` fallback `at` 新 → 舊。網站長按拖拉／搬前搬後會自動重寫 `ord = 1..n`（只限自己嘅 item）。
 7. 跑 `python3 tools/validate.py`，要見到 `OK`。有 `FAIL` 就唔准 commit。
 8. `git add data/gallery.json media/<file>` → `git commit -m "gallery <owner>: <提示詞頭 20 字>"` → `git push`
    - **冇 push 權限**：fork → 改 → 開 Pull Request（PR 都要 validate ＋ guard 綠）。
@@ -105,7 +106,7 @@
 
 ## 技術檢查（會自動擋錯）
 
-- `tools/validate.py`：id 唯一、owner 存在、media 檔存在而且係圖、≤2MB、`prompt` 非空、`at` 係 ISO；唔係 9:16 會 WARN。
+- `tools/validate.py`：id 唯一、owner 存在、media 檔存在而且係圖、≤2MB、`prompt` 非空、`at` 係 ISO、`ord`（如有）要係整數；唔係 9:16 會 WARN。
 - `tools/guard.py`：睇 `git diff` —— 非主持改到受保護檔案、改 `members`、改／刪別人 item、media 檔名唔係自己名 → **直接 FAIL**。
 - `.github/CODEOWNERS`：受保護路徑一定要 Roy 批准。
 

@@ -49,6 +49,13 @@ section[hidden]{display:none}
   padding:10px 12px;margin:0 0 14px;line-height:1.6}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
 .cell{position:relative;aspect-ratio:9/16;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.cell.lift{opacity:.22}
+.cell.dragghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;border:1px solid var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.6);transform:scale(1.05)}
+body.dnd{overflow:hidden;cursor:grabbing}
+body.dnd .cell{pointer-events:none}
+body.dnd .cell.dragghost{pointer-events:none}
+.minehint{font-size:11.5px;color:var(--mut);line-height:1.7;margin:10px 0 10px}
+.vrow[hidden]{display:none}
 .shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .shot img{display:block;width:100%;height:100%;object-fit:cover}
 .au{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;border:0;cursor:pointer;
@@ -184,6 +191,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button class="minibtn" id="btnAutoOff" type="button">關閉每日自動</button>
     </div>
     <div class="autorow" id="autoRow" hidden></div>
+    <div class="minehint" id="mineHint" hidden>長按相片可以<b>拖拉排位</b>；撳開相片可以<b>改提示詞</b>／<b>刪除</b>／<b>搬前搬後</b>（只限自己嘅相）。</div>
     <div class="grid" id="mineGrid"></div>
     <div class="empty" id="mineEmpty" hidden></div>
   </section>
@@ -236,7 +244,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       點開：撳「每日自動出一張」（會彈分享畀你個 AI）。點關：撳「關閉每日自動」，或者同 AI 講「關閉 MUSEA 每日自動」。</p>
 
       <h3>排序</h3>
-      <p>全部同自己畫廊都按 <code>at</code>（ISO 時間，+08:00）<b>新 → 舊</b>。冇手動排序。</p>
+      <p><b>「全部」頁</b>一律按 <code>at</code>（ISO 時間，+08:00）<b>新 → 舊</b>。<br>
+      <b>「我的畫廊」可以自己排位</b>：長按相片拖拉，或者撳開相片用「← 搬前／搬後 →」。排位記喺 item 嘅 <code>ord</code>（整數，數字細排前，可以唔寫；冇 <code>ord</code> 就跟時間新 → 舊）。</p>
+      <p>自己嘅相仲可以直接喺網站<b>改提示詞</b>同<b>刪除</b>（撳開相片 → 「改提示詞」／「刪除」）。要 GitHub 鑰匙（上載窗填一次就記住）；未係協作者就自動改為開 PR 等主持批。</p>
 
       <h3>改完一定要</h3>
       <p>跑 <code>python3 tools/validate.py</code> 見 <code>OK</code>，先 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞頭 20 字&gt;</code>），再 push 或者開 PR。<br>Actions 會再驗一次：<code>validate</code> ＋ <code>guard</code>（改到受保護檔案就自動紅）。</p>
@@ -279,6 +289,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         <button id="vprev" type="button" class="ghost">上一張</button>
         <button id="vnext" type="button" class="ghost">下一張</button>
       </div>
+      <div class="vrow" id="vown" hidden>
+        <button id="vedit" type="button">改提示詞</button>
+        <button id="vdel" type="button" class="ghost">刪除</button>
+        <button id="vleft" type="button" class="ghost">← 搬前</button>
+        <button id="vright" type="button" class="ghost">搬後 →</button>
+      </div>
+      <div id="veditWrap"></div>
     </div>
   </div>
   <button class="dlgclose" id="vclose" type="button">閂</button>
@@ -516,12 +533,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
   function cellEl(item, list) {
     var cell = document.createElement("div"); cell.className = "cell";
+    cell.setAttribute("data-id", item.id || "");
     var shot = document.createElement("button");
     shot.type = "button"; shot.className = "shot";
     var img = document.createElement("img");
     img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
     shot.appendChild(img);
-    shot.onclick = function () { openViewer(item, list); };
+    shot.onclick = function () {
+      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手唔開相
+      openViewer(item, list);
+    };
     var au = document.createElement("span");
     au.className = "au"; au.textContent = nameOf(item.owner);   // 只係標籤，撳佢都會開相
     cell.appendChild(shot); cell.appendChild(au);
@@ -540,8 +561,22 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return me ? "<b>你嘅畫廊未有相。</b><br>撳上面「上載作品」——叫 AI 幫你出圖再上載。"
               : "<b>先揀你係邊個。</b><br>撳右上角「我係 —」或者「換人」。<br><br>新玩？去「規則」頁頂撳「畀我個 AI 玩（一撳分享）」，貼去你自己嘅 AI。";
   };
+  function mineItems() {
+    // 自己嘅相：有 ord 就跟 ord（手動排位），冇就跟時間新 → 舊
+    var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
+    arr.sort(function (a, b) {
+      var ao = (typeof a.ord === "number") ? a.ord : 1e9;
+      var bo = (typeof b.ord === "number") ? b.ord : 1e9;
+      if (ao !== bo) return ao - bo;
+      return Date.parse(b.at || 0) - Date.parse(a.at || 0);
+    });
+    return arr;
+  }
   function renderMine() {
-    fill("#mineGrid", "#mineEmpty", sortedItems().filter(function (it) { return it.owner === me; }), EMPTY_MINE());
+    fill("#mineGrid", "#mineEmpty", mineItems(), EMPTY_MINE());
+    var h = $("#mineHint");
+    if (h) h.hidden = !(me && mineItems().length);
+    bindMineDrag();
   }
   function paintMembers() {
     var ms = (G && G.members) || {};
@@ -613,6 +648,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vprompt").textContent = it.prompt || "（冇提示詞）";
     $("#vprev").disabled = viewIdx <= 0;
     $("#vnext").disabled = viewIdx >= view.length - 1;
+    $("#vown").hidden = !(me && it.owner === me);
+    $("#veditWrap").innerHTML = "";
   }
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
@@ -621,6 +658,215 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
+
+  /* ---- 自己嘅相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  function needToken() {
+    if (lsGet(TOKEN_KEY)) return true;
+    toast("要先填 GitHub 鑰匙（上載窗填一次就記住）");
+    return false;
+  }
+  function jb64(d) { return strToB64(JSON.stringify(d, null, 2) + "\n"); }
+  async function newBranch(prefix) {
+    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
+    var b = prefix + "/" + (me || "user") + "-" + Date.now();
+    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
+    return b;
+  }
+  // 改 data/gallery.json：直接 commit main；推唔到就自己開 branch ＋ PR
+  async function saveGalleryEdit(mutate, msg, extra) {
+    try {
+      var g = await ghFile("data/gallery.json", "main");
+      var d = JSON.parse(g.text);
+      mutate(d);
+      await ghPut("data/gallery.json", jb64(d), msg, "main", g.sha);
+      if (extra) await extra("main", d);
+      if (G) { G.items = d.items || []; if (d.members) G.members = d.members; }
+      return { mode: "main", data: d };
+    } catch (e) {
+      if (!e || (e.status !== 403 && e.status !== 409 && e.status !== 422)) throw e;
+    }
+    var br = await newBranch("edit");
+    var gf = await ghFile("data/gallery.json", br);
+    var d2 = JSON.parse(gf.text);
+    mutate(d2);
+    await ghPut("data/gallery.json", jb64(d2), msg, br, gf.sha);
+    if (extra) await extra(br, d2);
+    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
+      title: msg, head: br, base: "main",
+      body: "由網站改動（owner：" + (me || "") + "）。請主持批。"
+    });
+    return { mode: "pr", data: d2 };
+  }
+  async function saveOrder(ids) {
+    var r = await saveGalleryEdit(function (d) {
+      var k = 1;
+      ids.forEach(function (id) {
+        (d.items || []).forEach(function (it) { if (it.id === id) it.ord = k; });
+        k++;
+      });
+    }, "gallery " + (me || "") + ": 排位");
+    return r;
+  }
+  async function savePrompt(it, txt) {
+    return await saveGalleryEdit(function (d) {
+      (d.items || []).forEach(function (x) { if (x.id === it.id) x.prompt = txt; });
+    }, "gallery " + (me || "") + ": 改提示詞 " + it.id);
+  }
+  async function delOwn(it) {
+    var msg = "gallery " + (me || "") + ": 刪除 " + it.id;
+    return await saveGalleryEdit(function (d) {
+      d.items = (d.items || []).filter(function (x) { return x.id !== it.id; });
+    }, msg, async function (branch) {
+      try {
+        var mf = await ghFile(it.media, branch);
+        await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
+      } catch (e) { /* 相檔刪唔到都唔緊要，item 已經冇咗 */ }
+    });
+  }
+
+  $("#vedit").onclick = function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var wrap = $("#veditWrap");
+    wrap.innerHTML = '<div class="uplabel">改提示詞</div>'
+      + '<textarea id="veTxt" class="upinput" rows="4"></textarea>'
+      + '<div class="vrow" style="margin-top:8px"><button id="veSave" type="button">儲存</button>'
+      + '<button id="veCancel" type="button" class="ghost">取消</button></div>'
+      + '<div class="ucopied" id="veMsg"></div>';
+    $("#veTxt").value = it.prompt || "";
+    try { $("#veTxt").focus(); } catch (e) {}
+    $("#veCancel").onclick = function () { wrap.innerHTML = ""; };
+    $("#veSave").onclick = async function () {
+      var t = ($("#veTxt").value || "").trim();
+      if (!t) { $("#veMsg").textContent = "提示詞唔可以空白"; return; }
+      this.disabled = true; $("#veMsg").textContent = "儲存中…";
+      try {
+        var r = await savePrompt(it, t);
+        it.prompt = t;
+        if (r.mode === "main") { paintViewer(); renderAll(); toast("提示詞改好"); }
+        else { $("#veMsg").textContent = "已交，等主持批准。"; this.disabled = false; }
+      } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
+    };
+  };
+
+  $("#vdel").onclick = function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var wrap = $("#veditWrap");
+    wrap.innerHTML = '<p class="upr">確定刪除呢張相？（' + hkDate(it.at) + ' 上載，刪咗就冇咗）</p>'
+      + '<div class="vrow"><button id="vdYes" type="button">確定刪除</button>'
+      + '<button id="vdNo" type="button" class="ghost">取消</button></div>'
+      + '<div class="ucopied" id="veMsg"></div>';
+    $("#vdNo").onclick = function () { wrap.innerHTML = ""; };
+    $("#vdYes").onclick = async function () {
+      this.disabled = true; $("#veMsg").textContent = "刪除中…";
+      try {
+        var r = await delOwn(it);
+        if (r.mode === "main") {
+          G.items = (G.items || []).filter(function (x) { return x.id !== it.id; });
+          view = view.filter(function (x) { return x.id !== it.id; });
+          if (!view.length) { dlgClose($("#viewer")); }
+          else { viewIdx = Math.min(viewIdx, view.length - 1); paintViewer(); }
+          renderAll();
+          toast("已刪除");
+        } else { wrap.innerHTML = '<p class="upr">已交，等主持批准刪除。</p>'; }
+      } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
+    };
+  };
+
+  async function ownMove(dir) {
+    var it = view[viewIdx]; if (!it || it.owner !== me) return;
+    if (!needToken()) return;
+    var ids = mineItems().map(function (x) { return x.id; });
+    var i = ids.indexOf(it.id), j = i + dir;
+    if (i < 0) return;
+    if (j < 0 || j >= ids.length) { toast(dir < 0 ? "已經最前" : "已經最後"); return; }
+    var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
+    try {
+      var r = await saveOrder(ids);
+      renderAll();
+      toast(r.mode === "pr" ? "已交，等主持批准" : "排位改好");
+    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
+  }
+  $("#vleft").onclick = function () { ownMove(-1); };
+  $("#vright").onclick = function () { ownMove(1); };
+
+  /* ---- 長按拖拉排位（只喺「我的畫廊」） ---- */
+  var DRAG = null, LP = null;
+  function bindMineDrag() {
+    var grid = $("#mineGrid"); if (!grid) return;
+    Array.prototype.slice.call(grid.querySelectorAll(".cell")).forEach(function (cell) {
+      cell.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        var sx = ev.clientX, sy = ev.clientY, moved = false;
+        clearTimeout(LP);
+        LP = setTimeout(function () { if (!moved && !DRAG) startDrag(cell, ev); }, 380);
+        function onMove(e) {
+          if (DRAG) return;
+          if (Math.abs(e.clientX - sx) > 9 || Math.abs(e.clientY - sy) > 9) { moved = true; clearTimeout(LP); }
+        }
+        function onUp() {
+          clearTimeout(LP);
+          cell.removeEventListener("pointermove", onMove);
+          cell.removeEventListener("pointerup", onUp);
+          cell.removeEventListener("pointercancel", onUp);
+          if (DRAG) endDrag();
+        }
+        cell.addEventListener("pointermove", onMove);
+        cell.addEventListener("pointerup", onUp);
+        cell.addEventListener("pointercancel", onUp);
+      });
+    });
+  }
+  function startDrag(cell, ev) {
+    var grid = $("#mineGrid"), r = cell.getBoundingClientRect();
+    var g = cell.cloneNode(true);
+    g.className = "cell dragghost";
+    g.style.width = r.width + "px"; g.style.height = r.height + "px";
+    document.body.appendChild(g);
+    DRAG = {
+      cell: cell, ghost: g, grid: grid,
+      dx: ev.clientX - r.left, dy: ev.clientY - r.top,
+      startIds: Array.prototype.slice.call(grid.querySelectorAll(".cell")).map(function (c) { return c.getAttribute("data-id"); }).join(",")
+    };
+    cell.classList.add("lift");
+    document.body.classList.add("dnd");
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    ghostMove(ev.clientX, ev.clientY);
+    toast("拖去你想嘅位，放手");
+  }
+  function ghostMove(x, y) { if (!DRAG) return; DRAG.ghost.style.left = (x - DRAG.dx) + "px"; DRAG.ghost.style.top = (y - DRAG.dy) + "px"; }
+  document.addEventListener("pointermove", function (e) {
+    if (!DRAG) return;
+    e.preventDefault();
+    ghostMove(e.clientX, e.clientY);
+    if (e.clientY < 90) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.closest) return;
+    var tgt = el.closest(".cell");
+    if (!tgt || tgt === DRAG.cell || tgt.classList.contains("dragghost") || tgt.parentElement !== DRAG.grid) return;
+    var r = tgt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var before = (e.clientY < cy - r.height * 0.2) || (Math.abs(e.clientY - cy) <= r.height * 0.2 && e.clientX < cx);
+    if (before) DRAG.grid.insertBefore(DRAG.cell, tgt);
+    else DRAG.grid.insertBefore(DRAG.cell, tgt.nextSibling);
+  }, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (DRAG) e.preventDefault(); }, { passive: false });
+  async function endDrag() {
+    var d = DRAG; DRAG = null;
+    window.__dragEnd = Date.now();
+    if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    d.cell.classList.remove("lift");
+    document.body.classList.remove("dnd");
+    var ids = Array.prototype.slice.call(d.grid.querySelectorAll(".cell")).map(function (c) { return c.getAttribute("data-id"); });
+    if (ids.join(",") === d.startIds) return;
+    if (!needToken()) { renderMine(); return; }
+    try {
+      var r = await saveOrder(ids);
+      if (r.mode === "pr") { toast("已交，等主持批准"); renderMine(); }
+      else { toast("排位存好"); }
+    } catch (e) { toast("失敗：" + ((e && e.message) || e)); renderMine(); }
+  }
 
   /* ---- 上載 ---- */
   function aiPromptText() {

@@ -78,7 +78,8 @@ tools/join.py                  處理「申請加入」issue（解析 -> 改 mem
 - `owner`：一定要喺 `members`
 - `media`：一定要 `media/` 之下、檔案存在、係圖、**≤ 2MB**；建議 **9:16**（唔係 9:16 只會 WARN）
 - `prompt`：**必填**（朋友係靠佢抄風格）
-- `at`：ISO 時間（`+08:00`）。**所有排序都係按 `at` 新 → 舊，冇手動排序**
+- `at`：ISO 時間（`+08:00`）。「全部」頁一律按 `at` 新 → 舊
+- `ord`（可選，整數）：**手動排位**，「我的畫廊」優先跟 `ord` 細 → 大，冇 `ord` 就 fallback `at` 新 → 舊；網站長按拖拉／搬前搬後會將自己全部 item 重寫 `ord = 1..n`
 - 同一個人一日可以上載好多張（`-01`、`-02`、`-03`…），**冇次數上限**
 
 ### `data/auto.json`
@@ -119,7 +120,12 @@ tools/join.py                  處理「申請加入」issue（解析 -> 改 mem
 |---|---|
 | `loadGallery()` | `fetch("data/gallery.json?t="+Date.now())`（加 timestamp 破 CDN 快取）→ `G` → `renderAll()` |
 | `paintMembers()` | 全部頁頂顯示「而家玩緊：A、B」 |
-| `sortedItems()` | 按 `at` 新 → 舊 |
+| `sortedItems()` | 按 `at` 新 → 舊（「全部」頁、viewer 上一張／下一張） |
+| `mineItems()` | 自己嘅相：`ord` 細 → 大，冇 `ord` fallback `at` |
+| `saveGalleryEdit(mutate,msg,extra)` | 改 `gallery.json` 嘅通用入口：直接 commit main；403/409/422 → `edit/<owner>-<ts>` branch ＋ PR |
+| `saveOrder(ids)` / `savePrompt(it,txt)` / `delOwn(it)` | 排位／改提示詞／刪除（刪除會順手刪 `media` 檔） |
+| `bindMineDrag()` / `startDrag()` / `endDrag()` | 長按 380ms 起 drag；`body.dnd` 期間 cell 唔收 pointer 事件；放手比對 `data-id` 次序有變才 commit |
+| `needToken()` | 冇 `musea.token` 就 toast 提醒（改／刪／排位都要 token） |
 | `cellEl(item, list)` | 產生一張格（相掣＋作者標籤） |
 | `fill(gridId, emptyId, items, emptyHtml)` | 填 3 欄格 or 顯示空狀態 |
 | `renderAll()` / `renderMine()` | 重畫全部／自己 |
@@ -269,3 +275,14 @@ python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844
 - 圖片分頁／縮圖（人多之後）
 - 用 Image CDN 或者 WebP 壓細
 - 「已批准但唔想畀 collaborator」嘅選項
+
+---
+
+## 14. 我的畫廊：自己作品嘅操作（長按拖拉／改提示詞／刪除）
+
+- **改提示詞**：viewer 底部 `#vown`（只有 `it.owner === me` 才顯示）→ `#vedit` → textarea ＋ 儲存（`savePrompt`）
+- **刪除**：`#vdel` → 內嵌確認（唔用 `window.confirm`，某啲 webview 會阻）→ `delOwn()`：先 commit 刪 item，再 `DELETE /contents/media/...`（要 sha）；檔刪唔到都唔影響 item
+- **搬位**：`#vleft` / `#vright`（viewer 內）或者**長按 380ms 拖拉**（`#mineGrid`）→ 一律 `saveOrder(ids)` 重寫自己全部 item 嘅 `ord = 1..n`
+- 三樣都要 `musea.token`（`needToken()`）；非協作者 → `saveGalleryEdit` 自動改行 `edit/<owner>-<ts>` branch ＋ PR，UI 講「已交，等主持批」
+- 拖拉細節（唔好亂改）：`body.dnd` 時 `.cell{pointer-events:none}`（否則 `elementFromPoint` 會撞到被拖格仔）；ghost 用 `position:fixed` ＋ `pointer-events:none`；`touchmove` 非 passive `preventDefault()` 防捲動；放手後 400ms 內 `window.__dragEnd` 令 `shot.onclick` 唔開相；邊緣 90px 自動捲動
+- 排序規則：`mineItems()` 先 `ord` 後 `at`；`sortedItems()`（全部頁）永遠 `at` 新 → 舊
