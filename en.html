@@ -456,32 +456,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="upClose" type="button">Close</button>
 </dialog>
-  <div class="dscroll">
-    <div class="utitle">Upload work</div>
-    <details class="sec upsec" name="upacc">
-      <summary>Ask AI to upload for me</summary>
-      <div class="vrow" style="margin-top:6px">
-        <button type="button" id="aiShare">Share with my AI</button>
-        <button type="button" class="ghost" id="aiCopy">Copy instruction</button>
-      </div>
-      <p class="ucopied" id="aiMsg"></p>
-    </details>
-    <details class="sec upsec" name="upacc">
-      <summary>Prompt builder</summary>
-      <p class="upr" style="margin:6px 0 0">Pick style, subject, action, scene, light, colour and composition step by step, then hand it to your AI.</p>
-      <button type="button" class="uopt first" id="upCustom"><b>Open prompt builder</b><span>7 groups + random</span></button>
-    </details>
-    <details class="sec upsec" name="upacc">
-      <summary>Upload from phone</summary>
-      <button class="uopt" id="upPick" type="button"><b>Pick a photo and upload</b><span>Pick → auto-crop 9:16 → prompt → upload</span></button>
-      <input type="file" id="upFile" accept="image/*" style="display:none">
-      <button class="uopt" id="upShare" type="button"><b>Share to my AI (phone share sheet)</b><span>Opens share and lets you pick your AI app</span></button>
-      <p class="upr">Needs your own GitHub key (this repo only); stored once in this browser.</p>
-    </details>
-    <div id="upBody"></div>
-  </div>
-  <button class="dlgclose" id="upClose" type="button">關閉</button>
-</dialog>
+
+
 
 <!-- 複製不到時：顯示文字給你自己複製 -->
 <dialog id="copyDlg">
