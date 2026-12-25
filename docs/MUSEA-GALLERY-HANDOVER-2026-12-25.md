@@ -3,6 +3,10 @@
 > **Updated:** 2026-12-25  
 > **Purpose:** This is the current source of truth for the AI project manager or any future maintainer. Read this document and `AGENTS.md` before making changes. If the older root `HANDOVER.md` conflicts with this document, this document wins.
 
+## Latest UI audit update — 2026-12-25
+
+The getting-started dialog's Skip/略過 control overlapped the heading because it was absolutely positioned without a stable reserved header area, and multiple duplicated #wlDlg CSS rules overrode one another. The four-step onboarding layout has now been consolidated and made responsive in both languages; the malformed selector and dead step-number cleanup code were removed. Design-system rules, CHANGELOG and Service Worker cache (musea-v29) were updated. Full details and manual Android QA steps: [MUSEA UI Audit Handover](MUSEA-UI-AUDIT-HANDOVER-2026-12-25.md). CI and real-device verification must be checked against the new commit; do not treat static review as Android visual QA.
+
 ## 0. 本次完整交接摘要（2026-12-25，下一位 AI 必讀）
 
 ### 專案目前狀態

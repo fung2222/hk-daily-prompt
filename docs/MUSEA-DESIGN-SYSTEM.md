@@ -90,3 +90,11 @@ The current refinement is intentionally subtle and preserves layout:
 - Does it respect reduced motion and keyboard focus?
 - Has the PWA cache key been bumped if HTML/CSS/JS changed?
 - Have validation, deployment and a real mobile check been completed?
+
+## 9. Onboarding / getting-started dialog
+
+- The four onboarding steps share one layout: a reserved top action row, progress label, four-part progress track, title, body/form, then stacked actions.
+- The Skip control must never overlap the eyebrow, progress number or title; keep it in a dedicated top-right area with a comfortable touch target.
+- Dialog content scrolls independently when the keyboard is open or the viewport is short; primary and secondary actions remain full-width and consistently spaced.
+- Test narrow widths (320–360 px), standard mobile widths (390 px), short landscape-height viewports, long English labels, and safe-area insets.
+- Keep the Chinese and English step count, field order, button hierarchy and responsive behavior identical.

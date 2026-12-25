@@ -52,26 +52,28 @@ a{color:var(--acc);text-decoration:none}
 .avachip img,.avachip .avainit{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--acc2);font-size:24px}
 #vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform;backface-visibility:hidden}
 #vpeek[src]{display:block}
-#wlDlg .wstep{font-size:13.5px;line-height:1.8;color:var(--fg)}
-#wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--hair);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
-#wlDlg .wrow{display:flex;gap:10px;margin-top:16px}
-#wlDlg .wrow button{flex:1}
-#wlDlg[open]{width:min(94vw,520px);min-height:0}
-#wlDlg #wlDlg{position:relative}
-#wlSkip{position:absolute;top:34px;right:22px;width:auto;margin:0;background:none;border:0;color:var(--mut);font-size:12px;letter-spacing:.06em;padding:6px 4px;line-height:1}
-#wlDlg .wleyebrow{font-size:10px;letter-spacing:.24em;color:#a8925f;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
-#wlDlg .wstepno{font-size:10.5px;letter-spacing:.16em;color:#a8925f}
-
-#wlDlg .wlsegs{display:flex;gap:6px;margin:14px 0 6px}
-#wlDlg .wlsegs i{display:block;height:1px;flex:1;background:var(--line)}
+/* onboarding wizard — one consistent layout for all four steps */
+#wlDlg[open]{width:min(94vw,480px);max-height:min(88vh,88dvh,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-height:0;position:relative}
+#wlDlg .dscroll{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:62px 24px 20px}
+#wlSkip{position:absolute;top:12px;right:14px;z-index:4;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:inherit;font-size:12px;line-height:1.2;letter-spacing:.04em;cursor:pointer}
+#wlDlg .wleyebrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;color:#a8925f;font-size:10px;line-height:1.5;letter-spacing:.18em}
+#wlDlg .wstepno{flex:0 0 auto;color:#a8925f;font-size:10.5px;letter-spacing:.14em;white-space:nowrap}
+#wlDlg .wlsegs{display:flex;gap:6px;margin:0 0 18px}
+#wlDlg .wlsegs i{display:block;height:2px;flex:1;background:var(--line);border-radius:2px}
 #wlDlg .wlsegs i.on{background:var(--acc2)}
-#wlDlg .utitle{font-size:22px;font-weight:500;color:var(--fg);margin:8px 0 4px}
-#wlDlg .dscroll{padding:44px 26px 22px}
-#wlDlg .wnum{display:block;width:auto;height:auto;border:0;border-radius:0;margin:10px 0 12px;font-size:38px;line-height:1;font-weight:300;color:var(--acc2);letter-spacing:.04em}
-#wlDlg .wstep{font-size:14px;line-height:1.9;color:#cfc8bb;font-weight:400}
+#wlDlg #wlTitle{margin:0 0 16px;color:var(--acc2);font-size:clamp(19px,5vw,22px);font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+#wlDlg .wstep{color:#d8d1c5;font-size:14px;font-weight:400;line-height:1.85;letter-spacing:.01em;overflow-wrap:anywhere}
+#wlDlg .uplabel{margin:16px 0 7px;line-height:1.5;letter-spacing:.12em}
+#wlDlg .upinput{min-width:0}
+#wlDlg .ucopied{overflow-wrap:anywhere}
+#wlDlg .tpl{max-height:180px}
 #wlDlg .wrow{display:flex;flex-direction:column;gap:8px;margin-top:22px}
-#wlDlg .wrow button{background:var(--acc2);color:#171513;border:0;border-radius:8px;padding:14px 12px;font:inherit;font-size:14px;font-weight:600}
-#wlDlg .wrow button.ghost{background:none;color:var(--acc2);border:0;text-decoration:underline;text-underline-offset:3px;font-weight:400;padding:10px}
+#wlDlg .wrow button{width:100%;min-height:46px;padding:13px 14px;border:1px solid var(--acc2);border-radius:10px;background:var(--acc2);color:#171513;font:inherit;font-size:14px;font-weight:600;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#wlDlg .wrow button.ghost{border-color:var(--line);background:transparent;color:var(--mut);font-weight:400;text-decoration:none}
+#wlSkip:focus-visible,#wlDlg .wrow button:focus-visible{outline:2px solid var(--acc2);outline-offset:3px}
+@media(max-height:620px){#wlDlg[open]{max-height:94vh;max-height:94dvh}#wlDlg .dscroll{padding:56px 18px 16px}#wlDlg .wlsegs{margin-bottom:13px}#wlDlg #wlTitle{margin-bottom:12px}#wlDlg .wrow{margin-top:16px}}
+@media(max-width:360px){#wlDlg .dscroll{padding-left:17px;padding-right:17px}#wlDlg .wleyebrow{letter-spacing:.12em}}
+
 .rules details.sec{border-top:1px solid var(--hair);padding-top:14px;margin-bottom:2px}
 .rules details.sec:first-child{border-top:0;padding-top:0}
 .rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:46px}
@@ -91,13 +93,6 @@ a{color:var(--acc);text-decoration:none}
 .rules li{position:relative;margin:0 0 9px}
 .rules li::before{content:"";position:absolute;left:-16px;top:.82em;width:5px;height:5px;border:1px solid var(--hair);transform:rotate(45deg)}
 .rules p{margin:0 0 12px}
-#wlDlg .dscroll{display:flex;flex-direction:column;justify-content:center;padding:34px 24px 18px}
-#wlDlg .wprog{font-size:12px;letter-spacing:.08em;color:var(--mut);margin-bottom:10px}
-#wlDlg .wstep{font-size:15px;line-height:2;letter-spacing:.01em;color:var(--fg)}
-#wlDlg .utitle{font-size:20px;color:var(--acc2);margin-bottom:18px}
-#wlDlg .wnum{width:26px;height:26px;font-size:13px;margin-right:10px;flex:0 0 auto}
-#wlDlg .wrow{margin-top:22px}
-#wlDlg .wrow button{padding:13px 12px;border-radius:10px}
 #cpGroups details.sec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
 #cpGroups details.sec:first-child{border-top:0}
 #cpGroups summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.12em;color:#d8c08a;padding:8px 0}
@@ -674,10 +669,10 @@ button:focus-visible,a:focus-visible{
 </dialog>
 <dialog id="wlDlg">
   <div class="dscroll">
-    <div id="wlBody" class="wstep"></div>
+    <div id="wlBody" class="wstep" aria-live="polite"></div>
     <div class="wrow" id="wlBtns"></div>
   </div>
-  <button class="dlgclose" id="wlSkip" type="button">Skip</button>
+  <button class="dlgclose" id="wlSkip" type="button" aria-label="Skip the getting-started guide">Skip</button>
 </dialog>
 <dialog id="cpDlg">
   <div class="dscroll">
@@ -999,7 +994,6 @@ button:focus-visible,a:focus-visible{
   }
   function wlShow() {
     var b = $("#wlBody"), bt = $("#wlBtns");
-    function _fixNum() { b.querySelectorAll(".wnum").forEach(function (el) { var n = el.textContent.trim(); el.remove(); }); }
     bt.innerHTML = "";
     var segs = '<div class="wleyebrow">MUSEA GALLERY · GETTING STARTED<span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div><div class="wlsegs">';
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
@@ -1007,11 +1001,11 @@ button:focus-visible,a:focus-visible{
     var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","Your details","One-tap join","Done"][WL_I] + '</div>';
     var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
-      b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
+      b.innerHTML = prog + '<div class="wstep">' + TX[0] + '</div>';
       wlBtn("Next", function () { WL_I = 1; wlShow(); });
       wlBtn("Returning user: pick your name", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
-      b.innerHTML = prog + '<div class="wstep"><span class="wnum">2</span>' + TX[1] + '</div>'
+      b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
         + '<div class="uplabel">GitHub username</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
         + '<div class="uplabel">Name you want (owner key, 2–20 lowercase letters/digits/-_)</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
         + '<div class="uplabel">Display name (optional)</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
@@ -1026,15 +1020,14 @@ button:focus-visible,a:focus-visible{
         WL_I = 2; wlShow();
       });
     } else if (WL_I === 2) {
-      b.innerHTML = prog + '<div class="wstep"><span class="wnum">3</span>' + TX[2] + '</div><pre class="tpl" style="max-height:180px;overflow:auto">' + joinText().replace(/</g, "&lt;") + '</pre>';
+      b.innerHTML = prog + '<div class="wstep">' + TX[2] + '</div><pre class="tpl" style="max-height:180px;overflow:auto">' + joinText().replace(/</g, "&lt;") + '</pre>';
       wlBtn("Share with my AI", function () { copyText(joinText(), "Copied — paste it to your AI"); });
       wlBtn("Next", function () { WL_I = 3; wlShow(); }, "ghost");
     } else {
-      b.innerHTML = prog + '<div class="wstep"><span class="wnum">4</span>' + TX[3] + '</div>';
+      b.innerHTML = prog + '<div class="wstep">' + TX[3] + '</div>';
       wlBtn("Done", function () { wlClose(); });
       wlBtn("Open Rules", function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); }, "ghost");
     }
-    _fixNum();
   }
   function wlClose() { try { localStorage.setItem("musea.welcomed", "1"); } catch (e) {} dlgClose($("#wlDlg")); }
   $("#wlSkip").onclick = wlClose;
