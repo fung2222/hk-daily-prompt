@@ -549,7 +549,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載於此，點開相片可查看提示詞，參考風格再創作）。\n"
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\n請先花 1 分鐘閱讀：AGENTS.md 及網站「規則」頁。然後：\n"
+      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI）；你是 AI，要先讀「AI 手冊」。然後：\n"
       + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
       + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
@@ -562,7 +562,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function autoOnText() {
     var o = me || "roy";
     return "請為我開啟 MUSEA 畫廊的「每日自動」：每日自動創作 9:16 相片並上載（張數不限，每日一張或多張皆可）。\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md 及 data/auto.json）\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md、網站「規則」頁三本手冊的 AI 手冊，以及 data/auto.json）\n"
       + "我的 owner：" + o + "\n"
       + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：隨機（或由我指定：____）\n"
       + "每日工作：\n"
@@ -1005,7 +1005,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function aiPromptText() {
     var o = me || "roy";
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
-      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md，依指示執行。\n"
+      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊），依指示執行。\n"
       + "我的 owner：" + o + "\n"
       + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材由我指定\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
