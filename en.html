@@ -303,6 +303,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   background:#2c2822;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
   font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MUSEA 2.0 — clearer upload choices and mobile-first hierarchy */
+.upintro{margin:0 0 16px;color:var(--mut);font-size:13px;line-height:1.75}
+.upload-choice{border:1px solid var(--line);background:linear-gradient(145deg,rgba(186,161,111,.075),rgba(33,30,26,.92));border-radius:16px;padding:17px 16px;margin:12px 0;}
+.upload-choice h3{font-size:16px;line-height:1.4;margin:5px 0 7px;color:var(--fg);font-weight:700}
+.upload-choice p{font-size:13px;line-height:1.75;color:var(--mut);margin:0 0 12px}
+.choice-kicker{font-size:10px;letter-spacing:.13em;color:var(--acc2);font-weight:700}
+.upnote{font-size:11px!important;line-height:1.7!important;margin:11px 0 0!important;padding:10px 11px;border-left:2px solid var(--acc);background:rgba(0,0,0,.16);border-radius:0 8px 8px 0}
+.upload-choice .uopt{margin-top:6px}
+.upload-choice .vrow{margin-top:12px}
+.upload-choice button{min-height:44px}
 </style>
 </head>
 <body>
@@ -414,6 +425,37 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- 上載 -->
 <dialog id="upDlg">
+  <div class="dscroll">
+    <div class="utitle">Share your creation</div>
+    <p class="upintro">Choose the method that suits you. Ask your AI to help, or upload an image from your phone.</p>
+    <section class="upload-choice">
+      <div class="choice-kicker">01 · RECOMMENDED</div>
+      <h3>Ask AI to create and upload</h3>
+      <p>Share the complete instructions with ChatGPT, Gemini, Claude or another AI. If it can generate images and work with GitHub, it can complete the upload; otherwise it should give you the prompt and next steps.</p>
+      <div class="vrow">
+        <button type="button" id="aiShare">Share instructions with AI</button>
+        <button type="button" class="ghost" id="aiCopy">Copy instructions</button>
+      </div>
+      <p class="ucopied" id="aiMsg"></p>
+    </section>
+    <section class="upload-choice">
+      <div class="choice-kicker">02 · IMAGE READY</div>
+      <h3>Upload an image from my phone</h3>
+      <p>Choose an image, preview the automatic 9:16 crop, add a prompt and upload.</p>
+      <button class="uopt first" id="upPick" type="button"><b>Choose an image</b><span>Choose → preview crop → add prompt → upload</span></button>
+      <input type="file" id="upFile" accept="image/*" style="display:none">
+      <p class="upnote">This method requires your own GitHub Fine-grained Token with Contents read/write access to this repository only. You can clear it from this device. Do not save it on a public device.</p>
+    </section>
+    <section class="upload-choice">
+      <div class="choice-kicker">03 · PROMPT FIRST</div>
+      <h3>Build a prompt first</h3>
+      <p>Choose a style, subject, scene and lighting to build a prompt, then copy it or send it to your AI. This step does not upload an image.</p>
+      <button type="button" class="uopt first" id="upCustom"><b>Open prompt builder</b><span>Seven groups, extra description and random combinations</span></button>
+    </section>
+    <div id="upBody"></div>
+  </div>
+  <button class="dlgclose" id="upClose" type="button">Close</button>
+</dialog>
   <div class="dscroll">
     <div class="utitle">Upload work</div>
     <details class="sec upsec" name="upacc">
