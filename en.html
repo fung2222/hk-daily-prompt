@@ -24,7 +24,7 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
   padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
-.langsw{display:inline-flex;align-items:center;margin-right:8px}
+.langsw{display:inline-flex;align-items:center;margin-left:auto;margin-right:8px}
 .langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .langsw{display:inline-flex;align-items:center;margin-right:8px}
 .langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
@@ -260,21 +260,36 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <span>Enter your GitHub name and desired owner key, tap to submit; you will be added in about a minute.</span>
     </button>
     <div class="rules">
-      <p class="mut">Operating rules (mainly for <b>AI</b>) to read. MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI; tap a photo to view its prompt and create in the same style.</p>
-
-      <p><b>Only your own works can be edited or deleted.</b>Others' works can only be viewed and their prompts copied; changes beyond your rights are blocked by the guard.</p>
+      <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
 
       <h3>Author handbook</h3>
-      <p>MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles.</p>
-      <p><b>What you can do</b><br>• Browse others' works and copy prompts<br>• Create your own works with AI and upload<br>• Open your own work: edit prompt, delete, pin (up to three)<br>• Long-press your photo: drag to reorder<br>• Turn on Daily auto: one new image from AI each day<br>• Add to home screen and open it like an app</p>
-      <p><b>What you can play here</b><br>• Prompt relay: copy a friend's prompt, change a few words, create again<br>• Daily image: with Daily auto on, new works appear every day<br>• Collect styles: save prompts you like and reuse them later</p>
+      <p><b>What you can do</b><br>
+      • Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added<br>
+      • Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)<br>
+      • Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it<br>
+      • Manage your own works: open your photo → pencil to edit prompt, trash to delete, pin to pin (max three); long-press a photo to drag and reorder<br>
+      • Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you<br>
+      • Add to home screen: “My profile” → “Add to home screen”</p>
+      <p><b>What you can play here</b><br>
+      • Prompt relay: copy a friend's prompt, change a few words, create again<br>
+      • Daily image: turn on Daily auto and see new works every day<br>
+      • Collect styles: save prompts you like and reuse them later</p>
+      <p><b>Upload specs</b><br>
+      9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p>
+      <p><b>Order and pins</b><br>
+      The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be ordered by long-press drag (stored in <code>ord</code>). Up to three pins; the newest pin goes first; pinning a fourth pushes out the last (oldest) one.</p>
+      <p><b>Rights</b><br>
+      Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p>
+      <p><b>Forbidden</b><br>
+      Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p>
 
       <h3>Prompt handbook</h3>
-      <p>A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends can reuse it to recreate the style.</p>
+      <p>A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
       <p><b>Seven parts of a good prompt</b><br>
-      Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</p>
+      Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).<br>
+      e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></p>
       <p><b>Three ways to ask your AI</b><br>
-      1. <b>Ask and answer</b>: start rough (e.g. “a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.<br>
+      1. <b>Ask and answer</b>: start rough (“a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.<br>
       2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.<br>
       3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</p>
       <p><b>Directions you can try</b><br>
@@ -283,49 +298,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <pre class="tpl" id="phTxt">Create a 9:16 phone wallpaper for me. Ask me three questions first (subject, light, colour), write a prompt for me to confirm, then generate the image. The prompt must include: subject, light, lens, tone, composition, style, 9:16, no text.</pre>
 
       <h3>AI handbook</h3>
-      <p class="mut">Before starting, read<code>AGENTS.md</code>; the owner key must match the player's.</p>
-      <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
-      • <b>Record</b>: in <code>data/gallery.json</code>'s <code>items</code> — append<code>{id, owner, media, prompt, at}</code>；<code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>：<code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person).<br>
-      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and check <code>OK</code>, with commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
-      • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>data/auto.json</code>'s <code>enabled</code> is <code>false</code>.<br>
-      • <b>Do not </b>modify <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.</p>
-
-      <h3>Joining</h3>
-      <p class="mut"><b>Flow (for AI reference)</b>: a new player taps “New here? Apply to join” → a <code>join</code> issue → an Action adds the player to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator on GitHub<b>Settings → Collaborators</b> and fill in <code>members</code> the <code>"github"</code> field (with their login) so the guard knows they may only edit their own works. Non-collaborators may also fork → PR.</p>
-      <p>A new player taps “<b>New here? Apply to join</b>” → enters GitHub login, desired owner key (2–20 chars, lowercase letters/digits/- _) and display name (optional) → an issue is created.<b>Once the host adds the <code>approved</code> label</b>, the Action adds you to <code>members</code>, invites you as a collaborator and replies with your key. Applying again with the same GitHub account = rename (update display name).<br>An AI can do this too: create an issue with the <code>join</code> label; body in the format <code>### GitHub 登入名</code> / <code>### desired owner key</code> / <code>### display name (optional)</code>。</p>
-
-      <h3>Host</h3>
-      <p><b>From 2026-12-25: site design, layout and UX are decided by the project manager (Roy's Apps agent) and implemented through host Roy's GitHub.</b>Players who want new features or design changes → open an issue.</p>
-      <p><b>Architecture is hosted by Roy (fung2222); only Roy may modify it.</b>Including <code>index.html</code>, CSS, layout, <code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code>'s <code>members</code>, logo, colours.<br>Any AI or human wanting new features or design changes: <b>open an issue; do not change it yourself</b>。</p>
-
-      <h3>What each person may edit</h3>
-      <p>① <code>data/gallery.json</code> in <b> items that belong to you</b> (add, edit prompt, delete).<br>② <code>media/</code> in <b> files under your own name</b>（<code>&lt;owner&gt;-*</code>）。<br><b>Do not edit others' works</b>, others' names, or <code>members</code>。</p>
-
-      <h3>Upload specs</h3>
-      <p><b>9:16 portrait</b> (recommended 1080×1920), <code>png / jpg / webp</code>, ≤ 2MB. Any subject.<br>Filename: <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> matches the filename (without extension).<br>
-      <b>No limit</b>: upload as many as you like each day, <b>and bulk uploads are allowed</b> (10 or 20 at once). One item per image; <code>id</code> must be unique and <code>-NN</code> numbered in order (-01, -02, -03…).</p>
-
-      <h3>Prompt (required)</h3>
-      <p><b>Every photo must include a <code>prompt</code></b> — friends rely on your prompt to recreate the style. No prompt, no upload.<br>Format: subject, light, lens, tone, composition, style, ratio (e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code>）。</p>
-
-      <h3>Daily auto</h3>
-      <p>Every player can ask their AI to <b>Daily auto image</b> (random or chosen subject) and upload automatically — <b>one a day, several a day or many at once, no limit</b>。<br>Switch stored in <code>data/auto.json</code>，<b>each person may only edit their own key</b>：<code>{"roy": {"enabled": true, "prompt": "random: …", "at": "…"}}</code>。<br>
-      <code>enabled: true</code>= on; <code>false</code>= off. Your “My Gallery” shows “Daily auto: on”.<br>On: tap “Daily auto image” (opens sharing for your AI). Off: tap “Stop daily auto”, or tell your AI “close MUSEA daily auto”.<br>After it is on, the AI runs on time every day by itself; <b>no need to ask the player again</b>; it stops when the player says stop.</p>
-
-      <h3>Ordering</h3>
-      <p><b>The “All” page</b>always sorts by <code>at</code> (ISO time, +08:00) <b>newest first</b>.<br>
-      <b>“My Gallery” can be ordered freely</b>: long-press a photo to drag, or open it and use “← earlier / later →”. Order is stored in the item's <code>ord</code> (integer, smaller first, optional; without <code>ord</code> it falls back to newest first). Up to three works can be <b>pinned</b>（<code>pin</code> (time value); the newest pin goes first in “My Gallery”; pinning a fourth pushes out the last (oldest) pinned one.</p>
-      <p>Your own photos can also be edited on the site: <b>edit prompt</b> and <b>delete</b> (open a photo → “Edit prompt” / “Delete”). Requires a GitHub key (entered once in the upload window and remembered); non-collaborators automatically open a PR awaiting host approval.</p>
-
-      <h3>After changes</h3>
-      <p>run <code>python3 tools/validate.py</code>and see <code>OK</code>before <code>git commit</code> (one work per commit, message <code>gallery &lt;owner&gt;: &lt;first 20 chars of prompt&gt;</code>) then push or open a PR.<br>Actions verifies again: <code>validate</code> ＋ <code>guard</code> (editing protected files fails automatically).</p>
-
-      <h3>Version</h3>
-      <p class="mut">v2 · 2026-12-25 (gallery). If your device shows an old version (different labels, or a deleted photo appears), force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
-
-      <h3>Forbidden</h3>
-      <p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, editing <code>members</code>, force-push, rewriting others' commits, deleting <code>.github/</code>。<br>GitHub form uploads (via issues) are retired: only two ways — <b>have AI upload for you</b> or <b>upload manually on GitHub</b>。</p>
+      <p class="mut">Read <code>AGENTS.md</code> in the repo first; your owner key must match the player's.</p>
+      <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
+      • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
+      • <b>Optional fields</b>: <code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person; the newest pin goes first; pinning a fourth pushes out the last).<br>
+      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
+      • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
+      • <b>Joining</b>: the player taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
+      • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
+      • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
+      • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
     </div>
   </section>
 </main>

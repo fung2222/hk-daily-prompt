@@ -24,7 +24,7 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
   padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
-.langsw{display:inline-flex;align-items:center;margin-right:8px}
+.langsw{display:inline-flex;align-items:center;margin-left:auto;margin-right:8px}
 .langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
@@ -258,28 +258,34 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，約一分鐘後自動加入。</span>
     </button>
     <div class="rules">
-      <p class="mut">操作規則（主要供 <b>AI</b> 閱讀）。MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，點開相片可查看提示詞，參考風格再創作。</p>
-
-      <p><b>只有自己的作品可以修改或刪除。</b>別人的作品只可觀看及複製提示詞；越權改動會被守門（guard）擋下。</p>
+      <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
 
       <h3>作者手冊</h3>
-      <p>MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。</p>
       <p><b>可以做甚麼</b><br>
-      • 看別人的作品，複製提示詞<br>
-      • 用 AI 創作自己的作品並上載<br>
-      • 點開自己的作品：改提示詞、刪除、置頂（最多三張）<br>
-      • 長按自己的相片：拖拉排序<br>
-      • 開啟「每日自動」：每日由 AI 自動出一張<br>
-      • 加到手機主畫面，像 app 一樣開啟</p>
+      • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
+      • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
+      • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
+      • 管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張）；長按相片可拖拉排序<br>
+      • 每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即開；「關閉每日自動」即停。開啟後 AI 每日自行創作及上載，不會再問你<br>
+      • 加到手機主畫面：「我的檔案」→「加到手機主畫面」</p>
       <p><b>可以在這裡玩甚麼</b><br>
       • 提示詞接龍：複製朋友的提示詞，改幾個字再創作<br>
       • 每日一圖：開啟「每日自動」，畫廊日日有新相<br>
       • 收集風格：遇到喜歡的提示詞就存起來，日後再用</p>
+      <p><b>上載規格</b><br>
+      9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p>
+      <p><b>排序與置頂</b><br>
+      「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉排序（記錄在 <code>ord</code>）。置頂最多三張，新置頂排最前，第四張會推走最尾（最舊）一張。</p>
+      <p><b>權限</b><br>
+      只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p>
+      <p><b>嚴禁</b><br>
+      修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p>
 
       <h3>提示詞手冊</h3>
-      <p>提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。</p>
+      <p>提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
       <p><b>一條好提示詞的七個部分</b><br>
-      題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。</p>
+      題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。<br>
+      例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></p>
       <p><b>問 AI 的三種方法</b><br>
       1. <b>一問一答</b>：先講大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），一路對話直到滿意。<br>
       2. <b>直接抄</b>：看中畫廊哪一張相，複製它的提示詞，改幾個字再交給自己的 AI。<br>
@@ -293,51 +299,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>
       <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張）。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張；新置頂排最前，第四張推走最尾）。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
       • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。</p>
-
-      <h3>成為玩家</h3>
-      <p class="mut"><b>流程（供 AI 參考）</b>：新玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。如需使用「手機選相直接上載」，主持須先在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（填入其登入名），guard 方能識別他只能修改自己的作品。未成為協作者亦可 fork → PR 提交作品。</p>
-      <p>新玩家點按「<b>新玩家？申請加入</b>」→ 填寫 GitHub 登入名、想用的 owner key（2–20 字，小寫英數／- _）、顯示名（可留空）→ 提交後自動建立 issue。<b>主持在 issue 加上 <code>approved</code> label 之後</b>，Action 會自動把你加入 <code>members</code>、邀請你成為協作者，並在 issue 回覆你的 key。同一 GitHub 帳號再次申請 ＝ 改名（更新顯示名）。<br>
-      AI 亦可代勞：建立一個 <code>join</code> label 的 issue，正文使用格式 <code>### GitHub 登入名</code> ／ <code>### 想用的 owner key</code> ／ <code>### 顯示名（可留空）</code>。</p>
-
-      <h3>主持</h3>
-      <p><b>2026-12-25 起：網站設計、版面及 UX 由項目經理（Roy 的 Apps 專員）負責決定，實作經主持 Roy 的 GitHub 執行。</b>玩家如欲新增功能或修改設計 → 請開 issue 提出。</p>
-      <p><b>架構由 Roy（fung2222）主持，僅 Roy 可以修改。</b>包括 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code> 的 <code>members</code>、logo、配色。<br>任何 AI 或人如欲新增功能或修改設計：<b>請開 issue 提出，不得自行改動</b>。</p>
-
-      <h3>每人只可修改的兩項</h3>
-      <p>① <code>data/gallery.json</code> 內<b>屬於自己的 item</b>（新增、修改提示詞、刪除）。<br>② <code>media/</code> 內<b>以自己名義的檔案</b>（<code>&lt;owner&gt;-*</code>）。<br><b>不得修改他人的作品</b>、不得修改他人名義、不得修改 <code>members</code>。</p>
-
-      <h3>上載規格</h3>
-      <p><b>9:16 直幅</b>（建議 1080×1920）、<code>png / jpg / webp</code>、≤ 2MB。題材不限。<br>
-      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 與檔名相同（不含副檔名）。<br>
-      <b>沒有次數上限</b>：每日可上載任意數量，<b>亦可一次過大量上載</b>（10 張、20 張皆可）。每張為一個 item，<code>id</code> 不可重複、<code>-NN</code> 依序排列（-01、-02、-03…）。</p>
-
-      <h3>提示詞（必填）</h3>
-      <p><b>每張相片必須附有 <code>prompt</code></b> —— 朋友正是依賴你的提示詞重現同一風格。沒有提示詞不可上載。<br>
-      寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例如：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
-
-      <h3>每日自動</h3>
-      <p>每位玩家都可以請自己的 AI <b>每日自動出圖</b>（隨機題材或指定題材）並自動上載 —— <b>每日一張、每日多次或一次多張，皆無上限</b>。<br>
-      開關記錄於 <code>data/auto.json</code>，<b>每人只可修改自己的 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
-      <code>enabled: true</code> = 開啟；<code>false</code> = 關閉。網站會在你的「我的畫廊」顯示「每日自動：開啟中」。<br>
-      開啟：點按「每日自動出圖」（會開啟分享給你的 AI）。關閉：點按「關閉每日自動」，或向 AI 說「關閉 MUSEA 每日自動」。<br>開啟之後，AI 每日按時自行執行，<b>唔需要再問玩家</b>；玩家叫停即停。</p>
-
-      <h3>排序</h3>
-      <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
-      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。每人最多可將三張作品<b>置頂</b>（<code>pin</code> 記時間），新置頂排「我的畫廊」最前；置頂第四張時，會推走最尾（最舊）的一張置頂。</p>
-      <p>自己的相片亦可直接在網站<b>修改提示詞</b>及<b>刪除</b>（點開相片 →「修改提示詞」／「刪除」）。需要 GitHub 金鑰（於上載視窗填寫一次便會記住）；若非協作者，系統會自動改為開 PR 等待主持審批。</p>
-
-      <h3>修改後必須</h3>
-      <p>執行 <code>python3 tools/validate.py</code> 並見 <code>OK</code>，方可 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞首 20 字&gt;</code>），再 push 或開 PR。<br>Actions 會再次驗證：<code>validate</code> ＋ <code>guard</code>（改動受保護檔案會自動失敗）。</p>
-
-      <h3>版本</h3>
-      <p class="mut">v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版（「今日／全部／規則」字樣不同，或看見已刪除的舊相），請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
-
-      <h3>嚴禁</h3>
-      <p>修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、修改 <code>members</code>、force push、重寫他人 commit、刪除 <code>.github/</code>。<br>GitHub 表單（issue 上載）已取消：只有兩條路 —— <b>由 AI 為你上載</b>，或<b>你自行在 GitHub 網頁手動上載</b>。</p>
+      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
+      • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
+      • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
+      • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
     </div>
   </section>
 </main>
