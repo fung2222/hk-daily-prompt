@@ -556,6 +556,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">加到手機主畫面</div>
+    <button class="uopt first" id="instOneTap" type="button" style="display:none">
+      <b>一按加到手機主畫面</b><span>系統會彈出安裝視窗，按「安裝」即可</span>
+    </button>
     <p class="upr"><b>Android</b><br>用 Chrome 開啟本頁，點右上角三點選單，選「加到主畫面」或「安裝應用程式」。</p>
     <p class="upr"><b>iPhone</b><br>用 Safari 開啟本頁，點底部「分享」，向下滑，選「加入主畫面」。</p>
     <p class="upr">加到主畫面之後，會以全螢幕開啟，好似一個 app。</p>
@@ -1639,12 +1642,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
   $("#profInstall").onclick = function () {
     dlgClose($("#profDlg"));
-    if (INSTALL_EVT) {
-      try { INSTALL_EVT.prompt(); } catch (e) {}
-      if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; });
-      return;
-    }
+    var ob = $("#instOneTap");
+    if (ob) ob.style.display = INSTALL_EVT ? "flex" : "none";
     openDlg("#installDlg");
+  };
+  var instOne = $("#instOneTap");
+  if (instOne) instOne.onclick = function () {
+    if (!INSTALL_EVT) return;
+    try { INSTALL_EVT.prompt(); } catch (e) {}
+    if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; var ob = $("#instOneTap"); if (ob) ob.style.display = "none"; });
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };

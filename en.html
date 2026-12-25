@@ -558,6 +558,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">Add to home screen</div>
+    <button class="uopt first" id="instOneTap" type="button" style="display:none">
+      <b>Add to home screen in one tap</b><span>Your system install prompt will appear — tap Install</span>
+    </button>
     <p class="upr"><b>Android</b><br>On Chrome: open this site, tap the three-dot menu at top right, choose “Add to Home screen” or “Install app”.</p>
     <p class="upr"><b>iPhone</b><br>On Safari: open this site, tap Share at the bottom, scroll down and choose “Add to Home Screen”.</p>
     <p class="upr">Once added, it opens full screen like an app.</p>
@@ -1640,12 +1643,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
   $("#profInstall").onclick = function () {
     dlgClose($("#profDlg"));
-    if (INSTALL_EVT) {
-      try { INSTALL_EVT.prompt(); } catch (e) {}
-      if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; });
-      return;
-    }
+    var ob = $("#instOneTap");
+    if (ob) ob.style.display = INSTALL_EVT ? "flex" : "none";
     openDlg("#installDlg");
+  };
+  var instOne = $("#instOneTap");
+  if (instOne) instOne.onclick = function () {
+    if (!INSTALL_EVT) return;
+    try { INSTALL_EVT.prompt(); } catch (e) {}
+    if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; var ob = $("#instOneTap"); if (ob) ob.style.display = "none"; });
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
