@@ -301,6 +301,17 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   background:#2c2822;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
   font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;white-space:nowrap}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MUSEA 2.0 — clearer upload choices and mobile-first hierarchy */
+.upintro{margin:0 0 16px;color:var(--mut);font-size:13px;line-height:1.75}
+.upload-choice{border:1px solid var(--line);background:linear-gradient(145deg,rgba(186,161,111,.075),rgba(33,30,26,.92));border-radius:16px;padding:17px 16px;margin:12px 0;}
+.upload-choice h3{font-size:16px;line-height:1.4;margin:5px 0 7px;color:var(--fg);font-weight:700}
+.upload-choice p{font-size:13px;line-height:1.75;color:var(--mut);margin:0 0 12px}
+.choice-kicker{font-size:10px;letter-spacing:.13em;color:var(--acc2);font-weight:700}
+.upnote{font-size:11px!important;line-height:1.7!important;margin:11px 0 0!important;padding:10px 11px;border-left:2px solid var(--acc);background:rgba(0,0,0,.16);border-radius:0 8px 8px 0}
+.upload-choice .uopt{margin-top:6px}
+.upload-choice .vrow{margin-top:12px}
+.upload-choice button{min-height:44px}
 </style>
 </head>
 <body>
@@ -412,6 +423,37 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- 上載 -->
 <dialog id="upDlg">
+  <div class="dscroll">
+    <div class="utitle">分享你的創作</div>
+    <p class="upintro">選擇最適合你的方式。你可以請 AI 代勞，也可以直接從手機上載圖片。</p>
+    <section class="upload-choice">
+      <div class="choice-kicker">01 · 推薦方式</div>
+      <h3>請 AI 幫我創作及上載</h3>
+      <p>把完整指示交給 ChatGPT、Gemini、Claude 等 AI。AI 具備出圖及 GitHub 操作能力時，可代你完成；否則會提供提示詞及下一步。</p>
+      <div class="vrow">
+        <button type="button" id="aiShare">分享指示給 AI</button>
+        <button type="button" class="ghost" id="aiCopy">複製指示</button>
+      </div>
+      <p class="ucopied" id="aiMsg"></p>
+    </section>
+    <section class="upload-choice">
+      <div class="choice-kicker">02 · 已有圖片</div>
+      <h3>我想直接上載圖片</h3>
+      <p>從手機選擇圖片，預覽及自動裁切為 9:16，再填寫提示詞後上載。</p>
+      <button class="uopt first" id="upPick" type="button"><b>選擇手機圖片</b><span>選相 → 預覽裁切 → 填寫提示詞 → 上載</span></button>
+      <input type="file" id="upFile" accept="image/*" style="display:none">
+      <p class="upnote">此方式需要你自己的 GitHub Fine-grained Token，只授予本 Repository 的 Contents 讀寫權限。可在此裝置清除；不要在公用裝置保存。</p>
+    </section>
+    <section class="upload-choice">
+      <div class="choice-kicker">03 · 先寫提示詞</div>
+      <h3>我想先設計提示詞</h3>
+      <p>選擇風格、主體、場景及光線等元素，組合成提示詞，再複製或交給 AI。這一步不會自動上載作品。</p>
+      <button type="button" class="uopt first" id="upCustom"><b>開啟提示詞建構器</b><span>七組選項、補充描述及隨機配搭</span></button>
+    </section>
+    <div id="upBody"></div>
+  </div>
+  <button class="dlgclose" id="upClose" type="button">關閉</button>
+</dialog>
   <div class="dscroll">
     <div class="utitle">上載作品</div>
     <details class="sec upsec" name="upacc">
