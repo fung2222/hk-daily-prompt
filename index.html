@@ -608,7 +608,7 @@ button:focus-visible,a:focus-visible{
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
-      <details class="sec"><summary>如何使用畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
+      <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
       <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p></details>
@@ -633,13 +633,13 @@ button:focus-visible,a:focus-visible{
   <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與使用者相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <details class="sec"><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
-      <p class="lead">• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
-      • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數；AI 上載時必須設定，數值越小越前；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
-      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是使用者手動上載，就由使用者自己填。<br>
-      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開啟 PR 等主持批准。<br>
-      • <b>做不到時</b>：如果你不能出圖或不能寫入 GitHub，必須明確告訴使用者，並交出最終提示詞，叫他到 MUSEA「上載作品 → 手機上載」；不可靜靜停止、不可作假。<br>
-      • <b>每日自動</b>：使用者清楚表示開啟之後，<b>你必須每日按時自行創作及上載，不需要再詢問使用者，也不必等待確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依使用者設定；使用者叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      <p class="lead">• <b>AI 出圖格式</b>：9:16 直幅（建議 1080×1920），統一輸出 JPG，≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>。手機手動上載則可用 PNG／JPG／WebP。<br>
+      • <b>作品必填欄位</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, model, at, ord}</code>；<code>prompt</code> 必須完整，<code>model</code> 必須填實際使用的模型名稱，<code>at</code> 使用 ISO 時間及 <code>+08:00</code>。<br>
+      • <b>排序</b>：AI 每次上載都必須設定整數 <code>ord</code> 為該 owner 現有最小 <code>ord</code> 減 1；如沒有任何 <code>ord</code>，首件用 <code>1</code>，同批每件再遞減，確保新作品排在「我的畫廊」最前。手動上載及舊作品可沒有 <code>ord</code>；數值越小越前。<br>
+      • <b>模型</b>：AI 上載時必須填寫實際使用的大模型名稱（≤40 字），不可留空或猜測；使用者手機手動上載時可自行填寫。<br>
+      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；有寫入權限才 push，否則 fork 並開 PR 等主持批准。只回報實際完成的步驟及 commit／PR。<br>
+      • <b>做不到時</b>：如果不能出圖或不能寫入 GitHub，不得提交或作假；清楚交代限制，只交出最終提示詞，請使用者到 MUSEA「上載作品 → 手機上載」自行選圖。<br>
+      • <b>每日自動</b>：這是 AI 自己的排程功能，不是 MUSEA 伺服器功能。只有你確實支援可持續執行的每日排程，並能讀取 GitHub 及完成上載，才可設定；成功建立排程後才可回報已開啟。若不支援，必須明確告知使用者，不能承諾日後會自動執行。每次按使用者設定數量上載；成功後才更新 <code>data/auto.json</code> 的 <code>last</code>，失敗不可更新；使用者叫停或 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：使用者點按「新使用者？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
@@ -797,17 +797,12 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載；作品詳情可查看提示詞及模型，參考後再創作）。\n"
-      + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "請先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（使用者／提示詞／AI；AI 必須先讀 AI 手冊）。\n"
-      + "1. 確認我的 GitHub 登入名及 owner key；未加入 members 前先按加入流程申請，未獲批准不得冒認身份。\n"
-      + "2. 創作 9:16（1080×1920）桌布，提示詞必填，model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
-      + "3. 儲存為 media/<owner>-<YYYYMMDD>-<NN>.jpg（≤2MB），id 使用不含副檔名的檔名。\n"
-      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
-      + "5. 執行 python3 tools/validate.py，必須見到 OK；再 git add、commit、push。沒有寫入權限時 fork 並開 Pull Request，絕不可聲稱已上載。\n"
-      + "6. 如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行選圖上載（需 GitHub 金鑰）。\n"
-      + "不得修改 index.html、CSS、tools、members 或他人作品。完成後回報實際結果及 commit／PR 連結。";
+    return "我想加入 MUSEA Gallery（共用 AI 手機桌布畫廊）。\\n"
+      + "網站：https://fung2222.github.io/hk-daily-prompt/\\n"
+      + "Repo：https://github.com/" + REPO + "\\n"
+      + "請先確認我的 GitHub 登入名及 owner key。若我尚未在 data/gallery.json 的 members 登記，請按網站「新使用者？申請加入」流程建立 join issue，並等待主持批准。\\n"
+      + "主持批准及確認我已加入 members 之前，不得冒認身份、不得新增作品或修改 members。\\n"
+      + "加入成功後，請回報實際結果；如我之後要求上載作品，才使用獨立的 AI 上載指示。";
   }
   function autoOnText() {
     var o = me || "roy";
@@ -1084,7 +1079,7 @@ button:focus-visible,a:focus-visible{
   function cpFullText() {
     var o = me;
     return "請用以下提示詞創作一張 9:16 手機桌布，並上載到 MUSEA Gallery。\n"
-      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（你是 AI，先讀 AI 手冊）。\n"
+      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md（最頂最新）及網站「規則」頁的 AI 手冊；需要提示詞寫作參考時才閱讀提示詞手冊。\n"
       + "我的 owner：" + o + "\n"
       + "創作提示詞：" + cpPrompt() + "\n"
       + "1. 生成 9:16（1080×1920）直幅圖片，存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。\n"
@@ -1451,7 +1446,7 @@ button:focus-visible,a:focus-visible{
   function aiPromptText() {
     var o = me;
     return "請為我創作並上載一件作品至 MUSEA Gallery。\n"
-      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（你是 AI，先讀 AI 手冊）。\n"
+      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md（最頂最新）及網站「規則」頁的 AI 手冊；需要提示詞寫作參考時才閱讀提示詞手冊。\n"
       + "我的 owner：" + o + "\n"
       + "1. 創作 9:16 直幅（1080×1920）手機桌布；題材按我的要求，未指定才由你自選。\n"
       + "2. 撰寫完整提示詞（題材、構圖、光線、鏡頭、色調、畫風及比例），prompt 必填。\n"
@@ -1463,17 +1458,7 @@ button:focus-visible,a:focus-visible{
       + "如果不能生成圖片或不能寫入 GitHub：不要提交任何東西、不要作假圖；只回覆最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。\n"
       + "完成後只回報已實際完成的步驟及 commit／PR，不得虛報。";
   }
-  function jsonSnippet() {
-    var o = me;
-    return "    {\n"
-      + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
-      + "      \"owner\": \"" + o + "\",\n"
-      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.jpg\",\n"
-      + "      \"prompt\": \"你的提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
-      + "      \"model\": \"ChatGPT（如有）\",\n"
-      + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
-      + "    }";
-  }
+
   function markOpt(id) {
     ["#upAi", "#upPick"].forEach(function (s) {
       var el = $(s);
