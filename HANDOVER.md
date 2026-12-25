@@ -1,13 +1,13 @@
 # HANDOVER.md — MUSEA Gallery 交接報告（畀接手嘅 AI 睇）
 
-> 最後更新：2026-12-25（由 Roy 嘅 Hermes 寫）
+> 最後更新：2026-12-25（MUSEA 2.0 UX／架構整理）
 > 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
 
 ---
 
 ## 1. 一句講清
 
-**MUSEA Gallery** ＝ 一個人人都可以加入嘅共用畫廊。每個玩家用自己嘅 AI 生成 **9:16 手機桌布**放上去，撳開張相可以睇**提示詞**（可以複製）再照住抄風格創作。純靜態網頁（GitHub Pages），冇後台、冇資料庫、冇 build step。所有資料放喺 repo 入面嘅 JSON 檔。
+**MUSEA Gallery** is a shared AI artwork gallery for friends. Members create **9:16 phone wallpapers**, share the image and prompt, and let others explore or reuse the prompt as inspiration. It is a static GitHub Pages site with no application server, database or build step.
 
 - 網站：https://fung2222.github.io/hk-daily-prompt/
 - Repo：https://github.com/fung2222/hk-daily-prompt
@@ -32,7 +32,8 @@
 ## 3. 檔案地圖
 
 ```
-index.html                     成個網站（三個 tab、所有彈窗、全部 JS）
+index.html                     Chinese site (HTML/CSS/vanilla JS)
+en.html                         English site (keep feature parity)
 data/gallery.json              成員名單 + 全部作品（唯一資料來源）
 data/auto.json                 每日自動開關（每人自己一個 key）
 media/                         相片（檔名 <owner>-<YYYYMMDD>-<NN>.jpg）
@@ -105,7 +106,7 @@ tools/join.py                  處理「申請加入」issue（解析 -> 改 mem
 - `nav` 底部三個掣：`我的畫廊 / 全部 / 規則`
 - 彈窗（`<dialog>`）：
   - `#viewer` 放大睇（大圖、作者、日期、提示詞、複製、上一張／下一張）
-  - `#upDlg` 上載作品（叫 AI 上載／手機揀相直接上載／分享畀我個 AI）
+  - `#upDlg` upload dialog (AI-assisted upload / phone image upload / prompt builder)
   - `#authorDlg` 作者畫廊（3 欄、向下無限、撳相放大）
   - `#profDlg` 我的檔案、`#whoDlg` 揀你係邊個、`#joinDlg` 一鍵加入、`#applyDlg` 申請加入、`#copyDlg` 複製唔到時嘅文字窗
 - `#toast` 提示條
