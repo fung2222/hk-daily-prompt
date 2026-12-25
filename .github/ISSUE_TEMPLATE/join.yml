@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        填下面三項就得。撳 **Submit** 之後大約 1 分鐘會自動加你入去，之後就可以上載相。
+        填下面三項就得。撳 **Submit** 之後等主持加 `approved` label；批准後大約 1 分鐘會自動加你入去，之後就可以上載相。
   - type: input
     id: github
     attributes:
