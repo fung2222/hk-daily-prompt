@@ -42,8 +42,8 @@ a{color:var(--acc);text-decoration:none}
 .empty .art{display:block;margin:2px auto 14px;width:148px;max-width:50%;color:var(--acc);opacity:.6}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
-.pfmodel{margin-top:2px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
 .vmodel{font-size:11px;color:var(--acc2);margin-left:6px;letter-spacing:.03em}
+.cell .au{pointer-events:none}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -438,7 +438,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">作者手冊</div><div class="rules">
       <p><b>可以做甚麼</b><br>
-      • 任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 就得；可用「我的檔案」標明你用邊個模型<br>
+      • 任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 就得<br>
       • 加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入<br>
       • 上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）<br>
       • 看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製<br>
@@ -509,16 +509,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="aProfClose" type="button">關閉</button>
 </dialog>
-<dialog id="modelDlg">
-  <div class="dscroll">
-    <div class="utitle">用哪一個大模型</div>
-    <p class="upr">寫你用邊個 AI 大模型（例：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes）。任何模型都可以，只要上載到同一個 GitHub。</p>
-    <div class="uplabel">模型</div>
-    <input id="mdIn" class="upinput" type="text" maxlength="40" autocomplete="off" placeholder="例如 Claude">
-    <div class="vrow" style="margin-top:14px"><button type="button" id="mdGo">儲存</button><button type="button" class="ghost" id="mdCancel">取消</button></div>
-  </div>
-  <button class="dlgclose" id="mdClose" type="button">關閉</button>
-</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">加到手機主畫面</div>
@@ -560,7 +550,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -833,7 +823,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#modelDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1203,6 +1193,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var media = "media/" + id + ".jpg";
     var msg = "gallery " + o + ": " + promptText.slice(0, 20);
     var newItem = { id: id, owner: o, media: media, prompt: promptText, at: isoLocal(new Date()) };
+    newItem.ord = (data.items || []).filter(function (x) { return x.owner === o && typeof x.ord === "number"; }).reduce(function (m, x) { return Math.min(m, x.ord); }, 1e9) - 1;
     data.items.push(newItem);
     var jsonB64 = strToB64(JSON.stringify(data, null, 2) + "\n");
     try {

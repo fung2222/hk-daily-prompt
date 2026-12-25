@@ -67,6 +67,10 @@ def main():
             for k, v in (new.get("members") or {}).items():
                 if isinstance(v, dict) and str(v.get("github") or "").lower() == actor.lower():
                     mine = k
+            if mine is None:
+                mm = (new.get("members") or {}).get(actor)
+                if isinstance(mm, dict) and not str(mm.get("github") or "").strip():
+                    mine = actor
         if isinstance(old, dict) and isinstance(new, dict):
             # 2) members 唔准改
             if (old.get("members") or {}) != (new.get("members") or {}):
@@ -119,8 +123,7 @@ def main():
             bn = os.path.basename(p)
             if mine is not None and bn == "avatar-%s.jpg" % mine:
                 continue
-            owner_of_file = bn.split("-")[0]
-            if mine is None or owner_of_file != mine:
+            if mine is None or not bn.startswith(mine + "-"):
                 errs.append(f"media 檔 {p} 唔係你自己名字開頭（要 media/<owner>-YYYYMMDD-NN.ext）")
 
     if errs:
