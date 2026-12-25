@@ -44,7 +44,8 @@ def pick(sec, *names):
 def main():
     body = os.environ.get("ISSUE_BODY", "")
     sec = parse_sections(body)
-    login = pick(sec, "GitHub 登入名", "GitHub login", "GitHub")
+    author = os.environ.get("ISSUE_AUTHOR", "").strip()
+    login = pick(sec, "GitHub 登入名", "GitHub login", "GitHub") or author
     key = pick(sec, "owner key", "key").lower()
     name = pick(sec, "顯示名", "display name", "Display name") or login
     name = re.sub(r"[<>&\"'`\\]", "", name).strip()[:20] or login
@@ -53,7 +54,6 @@ def main():
         print(f"FAIL GitHub 登入名唔啱：{login!r}")
         return 1
 
-    author = os.environ.get("ISSUE_AUTHOR", "").strip()
     if author and author.lower() != login.lower():
         print(f"FAIL 你填嘅 GitHub 登入名（{login}）同開 issue 嗰個帳號（{author}）唔同 —— "
               f"請用你自己嘅 GitHub 帳號開申請，再填返同一個名")

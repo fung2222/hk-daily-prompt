@@ -516,7 +516,7 @@ button:focus-visible,a:focus-visible{
   <div class="dscroll">
     <div class="utitle">申請加入 MUSEA Gallery</div>
     <p class="upr">會開啟一個 GitHub issue（需要 GitHub 登入）。提交後由主持在 issue 加 <code>approved</code> label；批准後約 1 分鐘系統會自動把你加入，並在 issue 回覆你的 owner key。</p>
-    <div class="uplabel">GitHub 登入名</div>
+    <div class="uplabel">GitHub 登入名（唔記得可留空，會用你開 issue 個帳戶）</div>
     <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你的 GitHub 使用者名稱">
     <div class="uplabel">想用的 owner key（2–20 字，小寫英數／- _）</div>
     <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="例如 abc123">
@@ -584,7 +584,7 @@ button:focus-visible,a:focus-visible{
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫想用的 owner key（GitHub 登入名唔記得可以留空，系統會自動用你開 issue 嘅 GitHub 帳號）；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
@@ -988,14 +988,14 @@ button:focus-visible,a:focus-visible{
       wlBtn("我是舊使用者：選回身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
-        + '<div class="uplabel">GitHub 登入名</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
+        + '<div class="uplabel">GitHub 登入名（唔記得可留空，會用你開 issue 個帳戶）</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
         + '<div class="uplabel">想用的名字（owner key，2–20 字小寫英數／-_）</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
         + '<div class="uplabel">顯示名（可留空）</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
         + '<div class="ucopied" id="wlMsg"></div>';
       wlBtn("提交申請", function () {
         var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
         var msg = $("#wlMsg");
-        if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
+        if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
         if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
         msg.textContent = "已開啟 GitHub — 記得按綠色「Create」／「Submit new issue」。";
         window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
@@ -1687,14 +1687,14 @@ button:focus-visible,a:focus-visible{
   $("#apGo").onclick = function () {
     var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
     var msg = $("#apMsg");
-    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
+    if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
     if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
     msg.textContent = "正在開啟 GitHub… 記得點按綠色「Create」／「Submit new issue」。";
     window.open(applyUrl(g, k), "_blank", "noopener");
   };
   $("#apCopy").onclick = function () {
     var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    if (!g || !k) { $("#apMsg").textContent = "請先填寫 GitHub 名稱及 owner key"; return; }
+    if (!k) { $("#apMsg").textContent = "請填寫 owner key"; return; }
     copyText(applyBody(g, k, $("#apName").value.trim()), "已複製申請內容");
   };
   $("#btnJoinAi").onclick = function () {

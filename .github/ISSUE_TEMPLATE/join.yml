@@ -11,11 +11,11 @@ body:
   - type: input
     id: github
     attributes:
-      label: GitHub 登入名
-      description: 你嘅 GitHub username（唔係顯示名）
+      label: GitHub 登入名（唔記得可以留空）
+      description: 你嘅 GitHub username（唔係顯示名）；留空會自動用你開 issue 個 GitHub 帳號
       placeholder: "example"
     validations:
-      required: true
+      required: false
   - type: input
     id: key
     attributes:

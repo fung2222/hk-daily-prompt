@@ -988,14 +988,14 @@ button:focus-visible,a:focus-visible{
       wlBtn("Returning user: pick your name", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
-        + '<div class="uplabel">GitHub username</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
+        + '<div class="uplabel">GitHub username (leave empty if you forgot — we use your issue account)</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
         + '<div class="uplabel">Name you want (owner key, 2–20 lowercase letters/digits/-_)</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
         + '<div class="uplabel">Display name (optional)</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
         + '<div class="ucopied" id="wlMsg"></div>';
       wlBtn("Submit", function () {
         var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
         var msg = $("#wlMsg");
-        if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "Invalid GitHub username"; return; }
+        if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "Invalid GitHub username"; return; }
         if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "Owner key must be 2–20 lowercase letters/digits/-_"; return; }
         msg.textContent = "GitHub opened — press the green Create / Submit new issue.";
         window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
@@ -1689,7 +1689,7 @@ button:focus-visible,a:focus-visible{
   $("#apGo").onclick = function () {
     var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
     var msg = $("#apMsg");
-    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub login is invalid (letters, digits, - only)"; return; }
+    if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub login is invalid (letters, digits, - only)"; return; }
     if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key must be 2–20 chars, lowercase letters/digits/- _"; return; }
     msg.textContent = "Opening GitHub… remember to tap the green “Create” / “Submit new issue”.";
     window.open(applyUrl(g, k), "_blank", "noopener");

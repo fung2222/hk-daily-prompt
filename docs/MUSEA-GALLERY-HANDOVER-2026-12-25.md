@@ -542,3 +542,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `#wlSkip` 由 `.wlTopbar`（小標題上方）移去 `.dscroll` 最底、`#wlBtns` 之後；移走 `.wlTopbar` CSS。
 - 樣式改純文字：`border:0;background:transparent;color:var(--mut);text-align:center;min-height:44px`。中英同步；`sw musea-v33`。
 - 驗證（390×844）：skipTop 554 > 按鈕底 550（喺最底）、border 0px、透明底、高 44px；vision 睇過無重疊、三層級清楚。
+
+### 18.9 加入申請可留空 GitHub 登入名（2026-12-26）
+- 原因：申請人唔記得自己 GitHub username。
+- 改動：`tools/join.py` `login = pick(...) or ISSUE_AUTHOR`；`.github/ISSUE_TEMPLATE/join.yml` 該欄 `required: false`；`index.html`／`en.html` 引導頁同規則頁 label 加「唔記得可留空」＋驗證改 `if (g && ...)`；`apCopy` 只需 owner key；使用者手冊文字更新；`sw musea-v34`。
+- 測試：temp 複本 `ISSUE_AUTHOR=abcuser`、`GitHub 登入名` 空白 → `JOINED newbie ↔ abcuser（阿明）`。
