@@ -60,7 +60,7 @@ def members_avatar_only(old_members, new_members, mine):
         if old_fields != new_fields:
             return False
         if avatar is not None and re.match(
-            r"^media/avatar-" + re.escape(mine) + r"(-\\d+)?\\.jpg$", str(avatar)
+            r"^media/avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", str(avatar)
         ) is None:
             return False
     return True

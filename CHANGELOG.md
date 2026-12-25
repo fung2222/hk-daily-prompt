@@ -1,3 +1,6 @@
+## 2026-12-25 — 修正 Guard 頭像檔名回歸測試正規表示式
+- 修正 avatar 檔名驗證 pattern，正確接受 `media/avatar-<owner>-<timestamp>.jpg`，並保留 owner 限定。
+
 ## 2026-12-25 — 加入 Guard 權限回歸測試
 - 將 members avatar 權限及作品 owner 不可轉移規則抽成可測試函數。
 - 新增 10 項 unittest，覆蓋盜取作品、修改他人作品、未登記新增、刪除他人作品、修改 model 及 members 權限。
