@@ -482,6 +482,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
       • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（用邊個大模型，例 Claude；會喺相片資訊顯示）。<br>
+      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（用邊個大模型，例 Claude、ChatGPT、Gemini）；如果是玩家手動上載，就由玩家自己填。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
       • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
