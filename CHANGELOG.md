@@ -4,6 +4,8 @@
 
 ## 2026-12-25
 
+- icon 再縮細：logo 縮放 0.60 → 0.54（約 39% 闊）；manifest icon 加 ?v=2 強制更新 cache；apple-touch icon 同步。
+
 - 修手冊頂部睇唔到：flex 置中 CSS 誤全局套落 `.dscroll`（scroll 內容會被推上去）→ 改回只限 `#wlDlg .dscroll`。
 
 - 美術重做：引導頁改極簡編輯感（金色 eyebrow、4 段進度線＋01/04、大標題、單金色主掣＋文字連結、略過移右上）；三本手冊排版重構（分節 h4 金色細字、菱形 bullet、分隔線、行高 1.95、統一 bullet 格式）。
