@@ -319,3 +319,79 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 ## 14. Instruction to the next AI maintainer
 
 Treat MUSEA as an artwork-sharing gallery. First inspect, then make the smallest useful change. Preserve the current architecture and user-approved layout. Keep both languages in sync, update docs and changelog, run validation, confirm deployment, and report clearly what was and was not tested. Never claim real-device QA unless it was actually performed.
+
+
+---
+
+## Viewer swipe optimization — 2026-12-25
+
+### Scope and evidence-based root cause
+
+The Android report maps to the implementation path in both Chinese and English pages (same viewer logic):
+
+- vSlideTo(idx, animate) previously assigned the adjacent image src and immediately started a fixed 420 ms CSS transform transition. It did not wait for image load or HTMLImageElement.decode(). A slow decode could expose an empty/late preview during the slide.
+- Completion was driven by setTimeout(..., 420) rather than the actual transitionend; a delayed frame or interrupted transition could leave the visual and viewIdx out of sync.
+- Pointer movement assigned transforms, but the adjacent image was loaded only after the gesture crossed a small threshold and was not decoded before release. The first drag could move the current image before its neighbour was ready.
+- The gesture did not capture the pointer. Pinch pan used movementX/movementY, which are not reliable as a stable accumulated delta across all Pointer Event implementations.
+- The original implementation had no velocity-based completion; it used a fixed 22% distance check. The edge path cancelled the preview instead of applying continuous resistance.
+
+These are code-path findings, not measured Android frame timings. No physical Android device or browser performance trace was available during this change.
+
+### Changes made
+
+Files changed:
+- index.html
+- en.html
+- sw.js
+- CHANGELOG.md
+- this handover
+
+Viewer behavior now:
+- Uses Pointer Events with pointer capture and touch-action:none on the stage.
+- Horizontal drag directly applies translate3d(dx, 0, 0) to the current image; the adjacent image follows at width + dx. The drag itself has no CSS transition, so it is not eased behind the finger.
+- At the first/last image, the current image follows a resistance factor of 0.28 rather than stopping abruptly.
+- On release, commits at 23% of stage width, or with horizontal velocity of at least 0.48 px/ms and at least 36 px travel. Otherwise it springs back over 220 ms.
+- Adjacent images are preloaded and awaited through decode() (where supported) before a slide starts.
+- Slide duration is now 280 ms. Completion listens for the current image's transitionend, with a guarded 400 ms fallback (280 + 120 ms) for interrupted/missing events.
+- Zoom pan uses accumulated pointer deltas from a stable starting point; two-pointer pinch remains separate from one-pointer swipe.
+- Added desktop ArrowLeft / ArrowRight viewer navigation in both languages.
+
+### Baseline feature inventory caveat
+
+At the time of inspection, the checked-in main versions of both pages contained no 10-second autoplay countdown/progress bar, autoplay timer, or keydown/arrow-key handler. Keyboard navigation has now been added. The requested 10-second autoplay countdown was not invented as part of this gesture repair because it was not present in the checked-in baseline; confirm the intended autoplay design before adding it as a separate feature. Existing bottom viewer controls and clean/immersive class behavior were left in place.
+
+### Verification status
+
+**Verified by source inspection / repository changes**
+- Chinese and English pages use the same gesture and slide logic.
+- data/gallery.json, media/, members, tools/validate.py, and tools/guard.py were not modified.
+- No external library or CDN was added.
+- Service worker cache was advanced to musea-v28.
+
+**Not yet verified**
+- 390×844 browser viewport drag simulation and frame-by-frame transform measurements.
+- Real Android Chrome / installed PWA touch feel, frame pacing, and pinch/swipe interaction.
+- python3 tools/check_inline_js.py / node --check, python3 tools/validate.py, and GUARD_ALLOW_LOCAL=1 python3 tools/guard.py on a local checkout after these changes.
+- GitHub Actions validation and Pages deployment for the final documentation/cache commit.
+- No before/after frame trace or screenshots are available; do not describe these as measured results.
+
+### Before / after behavior
+
+| Item | Before | After |
+|---|---|---|
+| Finger tracking | JS transform on move, but preview could still be undecoded | Current image transform follows pointer delta 1:1; preview tracks beside it after decode |
+| Release decision | Distance only, 22% | 23% distance, or velocity ≥0.48 px/ms with ≥36 px travel |
+| Edge | Preview path cancelled / no continuous resistance | 0.28 rubber-band resistance |
+| Slide duration | 420 ms | 280 ms |
+| Completion | Fixed 420 ms timeout | transitionend + guarded 400 ms fallback |
+| Decode safety | No decode wait | Adjacent image preloaded and decoded before slide |
+| Zoom pan | movementX/movementY increments | Stable pointer-start delta with clamp |
+| Runtime measurements | Not recorded | Not recorded; 390×844 / Android QA remains outstanding |
+
+### Alternative controls (not applied)
+
+1. Current design — follow-finger carousel: best match for native photo-gallery behavior; requires careful decode and gesture arbitration.
+2. Tap-only previous/next controls: most deterministic and accessible, but loses the requested natural swipe interaction.
+3. Hybrid swipe + edge tap zones: keeps gestures while allowing quick one-handed navigation; adds invisible hit regions and can conflict with clean-mode tapping.
+
+The current implementation keeps option 1. No other layout or visual redesign was made.
