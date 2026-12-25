@@ -428,7 +428,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button type="button" class="uopt first" id="upCustom"><b>開啟自訂提示詞</b><span>7 組選項＋隨機配搭</span></button>
     </details>
     <details class="sec upsec" name="upacc">
-      <summary>進階：手機選相上載（需 GitHub 金鑰）</summary>
+      <summary>手機上載</summary>
       <button class="uopt" id="upPick" type="button"><b>以手機選相直接上載</b><span>選相 → 自動裁切 9:16 → 填寫提示詞 → 上載</span></button>
       <input type="file" id="upFile" accept="image/*" style="display:none">
       <button class="uopt" id="upShare" type="button"><b>分享給我的 AI（手機分享選單）</b><span>直接開啟分享，選擇你的 AI 應用（無需金鑰）</span></button>
@@ -522,7 +522,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「進階：手機選相上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>可以在這裡玩甚麼</summary><ul><li>提示詞接龍：複製朋友的提示詞，略作修改再創作</li><li>每日一圖：開啟「每日自動」，畫廊每日都有新作品</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p></details>
@@ -553,7 +553,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
       • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是使用者手動上載，就由使用者自己填。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開啟 PR 等主持批准。<br>
-      • <b>做不到時</b>：如果你不能出圖或不能寫入 GitHub，必須明確告訴使用者，並交出最終提示詞，叫他到 MUSEA「上載作品 → 進階：手機選相上載」；不可靜靜停止、不可作假。<br>
+      • <b>做不到時</b>：如果你不能出圖或不能寫入 GitHub，必須明確告訴使用者，並交出最終提示詞，叫他到 MUSEA「上載作品 → 手機上載」；不可靜靜停止、不可作假。<br>
       • <b>每日自動</b>：使用者清楚表示開啟之後，<b>你必須每日按時自行創作及上載，不需要再詢問使用者，也不必等待確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依使用者設定；使用者叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：使用者點按「新使用者？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
@@ -723,7 +723,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
       + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
       + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "8. 讀完請直接開始：為我創作第一張 9:16 作品並上載，不用再問我";
   }
   function autoOnText() {
@@ -999,7 +999,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1367,7 +1367,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
       + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 進階：手機選相上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
   function jsonSnippet() {
@@ -1672,7 +1672,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!file) return;
     var msg = $("#profAvaMsg");
     function say(t) { if (msg) msg.textContent = t; }
-    if (!lsGet(TOKEN_KEY)) { say("要先填 GitHub 金鑰：「我的檔案」→「上載作品」→「進階」入面填一次"); return; }
+    if (!lsGet(TOKEN_KEY)) { say("要先填 GitHub 金鑰：「我的檔案」→「GitHub 金鑰」入面填一次"); return; }
     say("正在上載頭像…");
     try {
       var bmp = await compressAvatar(file);

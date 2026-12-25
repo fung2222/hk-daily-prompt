@@ -430,7 +430,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button type="button" class="uopt first" id="upCustom"><b>Open prompt builder</b><span>7 groups + random</span></button>
     </details>
     <details class="sec upsec" name="upacc">
-      <summary>Advanced: upload from phone (needs GitHub key)</summary>
+      <summary>Upload from phone</summary>
       <button class="uopt" id="upPick" type="button"><b>Pick a photo and upload</b><span>Pick → auto-crop 9:16 → prompt → upload</span></button>
       <input type="file" id="upFile" accept="image/*" style="display:none">
       <button class="uopt" id="upShare" type="button"><b>Share to my AI (phone share sheet)</b><span>Opens share and lets you pick your AI app</span></button>
@@ -525,7 +525,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
-      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Advanced: upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first; “My Gallery” can be dragged to any position (stored in <code>ord</code>). Open your own photo and tap “Move to top”: it goes first, the old first becomes second, and so on. There is no permanent pin.</p></details>
@@ -556,7 +556,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
       • <b>AI must fill <code>model</code> itself</b>: when you upload, <b>add <code>model</code> yourself</b> (the AI model you used, e.g. Claude, ChatGPT, Gemini); if the user uploads manually, the user fills it in.<br>
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
-      • <b>If you cannot do it</b>: when you cannot generate an image or cannot write to GitHub, tell the user clearly and hand back the final prompt, asking them to use MUSEA → Upload work → Advanced (phone picker); never stop silently and never fake an image.<br>
+      • <b>If you cannot do it</b>: when you cannot generate an image or cannot write to GitHub, tell the user clearly and hand back the final prompt, asking them to use MUSEA → Upload work → Upload from phone; never stop silently and never fake an image.<br>
       • <b>Daily auto</b>: once the user explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the user again or waiting for confirmation</b>; 1 or more images per run as the user sets; stop when the user says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
       • <b>Joining</b>: the user taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the user as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
       • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
@@ -723,7 +723,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK; one work per commit\n"
       + "6. Later you can turn on Daily auto: create and upload every day (one or more), and I can ask you to stop anytime\n"
       + "7. Do not modify index.html/CSS/tools/members or others’ works; open an issue to ask the host if in doubt\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
       + "8. Read this and start right away: create my first 9:16 work and upload it, no need to ask me again";
   }
   function autoOnText() {
@@ -999,7 +999,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1366,7 +1366,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK\n"
       + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
       + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Advanced (phone picker), which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
       + "Read this and start right away: create and upload my first work, no need to ask me again.";
   }
   function jsonSnippet() {
