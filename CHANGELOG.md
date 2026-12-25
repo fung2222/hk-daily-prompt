@@ -1,3 +1,8 @@
+## 2026-12-25 — 修正 AI 上載及每日自動指示
+- 中英文 `joinText()`、`aiPromptText()`、`cpFullText()`、`autoOnText()` 同步統一 JPG、9:16、≤2MB、完整 gallery item 欄位及 model 必填規則。
+- 每日自動指示加入成功上載後更新 `data/auto.json.last`、設定時間 `at`、validate、commit、push／PR 及失敗 fallback。
+- AI 無法出圖或寫入時，只交最終提示詞，並指示使用者到「上載作品 → 我想直接上載圖片」。
+
 ## 2026-12-25 — 權限修復：鎖定作品原作者及 members 欄位
 - `tools/guard.py`：非主持修改既有作品時，同時檢查舊紀錄及新紀錄 owner，禁止透過改寫 owner 取得他人作品。
 - `tools/guard.py`：成員只可修改自己 members 項目的 avatar；不再豁免 model 欄位。
