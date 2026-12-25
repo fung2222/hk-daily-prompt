@@ -147,7 +147,7 @@ The 2026-12-25 visual refinement touched:
 - `HANDOVER.md`
 - this handover and the design-system document.
 
-The visual change is CSS-only in the two language pages. It preserves DOM structure, data shape, tab layout and upload logic. Service worker cache key is now `musea-v5`.
+The visual refinement preserves the approved DOM structure, data shape and three-tab layout. Subsequent reliability fixes updated both language pages and the guard. Current service worker cache key is `musea-v15`.
 
 ## 11. Test and release procedure
 
@@ -155,10 +155,12 @@ Before every release:
 1. Read `AGENTS.md`, this handover and the design system.
 2. Keep `index.html` and `en.html` feature/style parity.
 3. Check no duplicate IDs and no orphan markup.
-4. Run:
+4. Run the complete CI checks:
    ```bash
+   python3 tools/check_inline_js.py
+   python3 -m unittest discover -s tools -p 'test_guard.py'
    python3 tools/validate.py
-   python3 tools/guard.py
+   GUARD_ALLOW_LOCAL=1 python3 tools/guard.py
    ```
 5. Test at mobile width (at least 360–430 px) and desktop.
 6. Test all three tabs, artwork viewer, prompt copy, upload dialog, prompt builder, profile/identity flow and dialogs.

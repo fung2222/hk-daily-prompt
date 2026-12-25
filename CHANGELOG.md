@@ -1,3 +1,8 @@
+## 2026-12-25 — 更新權威 Handover（除錯修復及測試狀態）
+- 記錄 Guard 權限修復、10 項回歸測試、AI 上載指示同步、Viewer 相鄰圖片預載、44px 觸控目標、favicon 版本及 `musea-v15`。
+- 更新 CI 執行指令，加入 Node inline script 檢查及 Guard unittest。
+- 明確區分已通過的自動測試與仍待完成的真瀏覽器／真機測試。
+
 ## 2026-12-25 — 修正 Inline JavaScript 檢查器的 Python 正規表示式
 - 修正 HTML script tag 與 src 屬性的 regex 跳脫，確保檢查器能真正抽取 inline script，而非匹配字面反斜線。
 
