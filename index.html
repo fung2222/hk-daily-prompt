@@ -52,9 +52,9 @@ a{color:var(--acc);text-decoration:none}
 #vpeek[src]{display:block}
 /* onboarding wizard — one consistent layout for all four steps */
 #wlDlg[open]{width:min(94vw,480px);max-height:min(88vh,88dvh,calc(100dvh - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));min-height:0}
-#wlDlg .wlTopbar{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;padding:12px 14px 0}
+#wlDlg 
 #wlDlg .dscroll{display:flex;flex-direction:column;justify-content:flex-start;gap:0;padding:12px 24px 20px}
-#wlSkip{position:static;display:inline-flex;align-items:center;justify-content:center;min-width:64px;min-height:42px;margin:0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:inherit;font-size:12px;line-height:1.2;letter-spacing:.04em;cursor:pointer}
+#wlSkip{display:block;width:100%;min-height:44px;margin:4px 0 0;padding:10px 8px;border:0;border-radius:0;background:transparent;color:var(--mut);font:inherit;font-size:12px;line-height:1.3;letter-spacing:.06em;text-align:center;cursor:pointer}
 #wlDlg .wleyebrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin:0 0 12px;color:#a8925f;font-size:10px;line-height:1.5;letter-spacing:.18em}
 #wlDlg .wstepno{flex:0 0 auto;color:#a8925f;font-size:10.5px;letter-spacing:.14em;white-space:nowrap}
 #wlDlg .wlsegs{display:flex;gap:6px;margin:0 0 18px}
@@ -648,12 +648,10 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
 <dialog id="wlDlg">
-  <div class="wlTopbar">
-    <button class="dlgclose" id="wlSkip" type="button" aria-label="略過新手指引">略過</button>
-  </div>
   <div class="dscroll">
     <div id="wlBody" class="wstep" aria-live="polite"></div>
     <div class="wrow" id="wlBtns"></div>
+    <button class="wlskiptext" id="wlSkip" type="button" aria-label="略過新手指引">略過</button>
   </div>
 </dialog>
 <dialog id="cpDlg">

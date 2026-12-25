@@ -537,3 +537,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Chrome Android「加到主畫面」+ 從新圖示 standalone 開啟 + 移除舊 PWA 捷徑（需人手按，我冇代按）。
 - 雙指縮放（pinch）同長按拖拉排序未在模擬器測（模擬器多點觸控未能可靠自動化）。
 - 真 iPhone Safari 未測。
+
+### 18.8 引導頁「略過」位置（2026-12-25，Roy 要求）
+- `#wlSkip` 由 `.wlTopbar`（小標題上方）移去 `.dscroll` 最底、`#wlBtns` 之後；移走 `.wlTopbar` CSS。
+- 樣式改純文字：`border:0;background:transparent;color:var(--mut);text-align:center;min-height:44px`。中英同步；`sw musea-v33`。
+- 驗證（390×844）：skipTop 554 > 按鈕底 550（喺最底）、border 0px、透明底、高 44px；vision 睇過無重疊、三層級清楚。
