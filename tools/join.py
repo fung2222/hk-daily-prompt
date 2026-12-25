@@ -44,9 +44,9 @@ def pick(sec, *names):
 def main():
     body = os.environ.get("ISSUE_BODY", "")
     sec = parse_sections(body)
-    login = pick(sec, "GitHub 登入名", "GitHub")
+    login = pick(sec, "GitHub 登入名", "GitHub login", "GitHub")
     key = pick(sec, "owner key", "key").lower()
-    name = pick(sec, "顯示名") or login
+    name = pick(sec, "顯示名", "display name", "Display name") or login
 
     if not GH_RE.match(login):
         print(f"FAIL GitHub 登入名唔啱：{login!r}")

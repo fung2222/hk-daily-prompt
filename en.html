@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MUSEA · Gallery</title>
+<meta name="description" content="MUSEA Gallery — everyone creates 9:16 phone wallpapers with AI. Tap a photo to view its prompt and create in the same style.">
+<meta name="theme-color" content="#171513">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="media/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MUSEA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+:root{
+  --bg:#171513; --fg:#f4f3f1; --mut:#9a9079; --line:#3a352c; --card:#211e1a;
+  --acc:#baa16f; --acc2:#e8c571; --gap:2px;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans HK","Microsoft JhengHei",sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,.shot,.au,.uopt,.chip,.minibtn,.upbtn{touch-action:manipulation}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
+  padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+a{color:var(--acc);text-decoration:none}
+.langsw{display:inline-flex;align-items:center;margin-right:8px}
+.langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.langsw{display:inline-flex;align-items:center;margin-right:8px}
+.langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
+.mark{width:30px;height:30px;flex:0 0 auto}
+.word{display:flex;flex-direction:column;line-height:1}
+.w1{font-size:20px;font-weight:600;letter-spacing:.26em;color:var(--fg)}
+.w2{font-size:10px;letter-spacing:.58em;color:var(--acc);margin-top:5px}
+.who{font-size:11px;letter-spacing:.06em;color:var(--mut);cursor:pointer;padding:9px 12px;background:transparent;
+  border:1px solid var(--line);border-radius:9px;font-family:inherit}
+.who:active{border-color:var(--acc);color:var(--acc2)}
+.who b{color:var(--acc2);font-weight:600}
+main{padding:10px 14px 24px}
+section[hidden]{display:none}
+.bar{display:flex;gap:10px;align-items:center;margin:6px 0 14px}
+.upbtn{flex:1;padding:14px;border:1px solid var(--acc);border-radius:10px;background:transparent;
+  color:var(--acc2);font:inherit;font-size:15px;font-weight:600;letter-spacing:.04em;cursor:pointer}
+.minibtn{padding:14px 14px;border:1px solid var(--line);border-radius:10px;background:transparent;
+  color:var(--mut);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.h2{font-size:11px;letter-spacing:.2em;color:var(--mut);margin:0 0 12px;font-weight:600}
+.back{display:inline-block;margin:2px 0 12px;padding:9px 14px;border:1px solid var(--line);border-radius:9px;
+  background:transparent;color:var(--mut);font:inherit;font-size:12.5px;cursor:pointer}
+
+/* 畫廊格：三欄、緊貼、直角、細線 */
+.membersline{font-size:11.5px;color:var(--mut);letter-spacing:.02em;margin:2px 0 12px;line-height:1.6}
+.membersline b{color:var(--acc2);font-weight:600}
+.bar2{display:flex;gap:10px;margin:-4px 0 12px}
+.bar2 .minibtn{flex:1;text-align:center}
+.autorow{font-size:12px;color:var(--acc2);border:1px solid var(--line);border-radius:9px;
+  padding:10px 12px;margin:0 0 14px;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+.cell{position:relative;aspect-ratio:9/16;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.cell.lift{opacity:.22}
+.cell.dragghost{position:fixed;z-index:9999;pointer-events:none;opacity:.95;border:1px solid var(--acc2);box-shadow:0 14px 34px rgba(0,0,0,.6);transform:scale(1.05)}
+body.dnd{overflow:hidden;cursor:grabbing}
+body.dnd .cell{pointer-events:none}
+body.dnd .cell.dragghost{pointer-events:none}
+.minehint{font-size:11.5px;color:var(--mut);line-height:1.7;margin:10px 0 10px}
+.vrow[hidden]{display:none}
+#vown{display:flex;gap:2px;flex:0 0 auto}
+.vbtn.on{background:rgba(232,197,113,.26);color:var(--acc2)}
+#vown[hidden]{display:none}
+#veditWrap .vrow button{flex:1}
+.shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.shot img{display:block;width:100%;height:100%;object-fit:cover}
+.au{position:absolute;left:0;right:0;bottom:0;padding:16px 6px 5px;border:0;cursor:pointer;
+  background:linear-gradient(transparent,rgba(0,0,0,.62));color:#f4f3f1;font:inherit;font-size:9.5px;
+  letter-spacing:.06em;text-align:left;opacity:.72}
+.empty{font-size:14px;color:var(--mut);line-height:1.85;padding:22px 2px}
+.empty b{color:var(--fg);font-weight:600}
+
+/* 底欄 */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(23,21,19,.96);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);
+  padding-bottom:env(safe-area-inset-bottom);z-index:10}
+nav button{flex:1;background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:18px 0 17px;cursor:pointer}
+nav button.on{color:var(--acc2)}
+
+/* dialog */
+dialog:not([open]){display:none}
+dialog[open]{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);
+  max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
+/* 舊 iOS（冇 showModal）時用嘅簡單彈窗模式 */
+body.modal-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50}
+body.modal-fallback dialog[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60}
+body.modal-fallback dialog::backdrop{display:none}
+dialog *{scrollbar-width:thin;scrollbar-color:#3a352c transparent}
+dialog ::-webkit-scrollbar{width:6px}
+dialog ::-webkit-scrollbar-thumb{background:#3a352c;border-radius:3px}
+dialog ::-webkit-scrollbar-track{background:transparent}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.dscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;flex:1;min-height:0;padding:20px 18px 8px}
+.dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
+  border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
+
+/* viewer：全螢幕相片，文字喺角落，按鈕喺最底 */
+#viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000}
+#viewer::backdrop{background:#000}
+#vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+#vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+#vimg:not([src]){display:none}
+#vstage::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;z-index:1;pointer-events:none;
+  background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#vstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;z-index:1;pointer-events:none;
+  background:linear-gradient(transparent,rgba(0,0,0,.78))}
+#viewer.clean #vtop,#viewer.clean #vpromptBox,#viewer.clean #vbar,#viewer.clean #vstage::before,#viewer.clean #vstage::after{opacity:0;pointer-events:none}
+#vtop{position:absolute;left:16px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.vwho{display:flex;align-items:baseline;gap:9px;min-width:0}
+.vclose{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#f4f3f1;cursor:pointer;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#vauthor{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#vdate{font-size:11px;color:rgba(244,243,241,.72);letter-spacing:.03em}
+#vpromptBox{position:absolute;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:3;max-width:74%;
+  padding:9px 12px;border-radius:10px;background:rgba(10,9,8,.58);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#f4f3f1;font-size:12.5px;line-height:1.62;cursor:pointer}
+#vprompt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+#vpromptBox.open #vprompt{display:block;-webkit-line-clamp:unset;max-height:32vh;overflow:auto}
+#vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 7px calc(10px + env(safe-area-inset-bottom))}
+.vgrp{display:flex;align-items:center;gap:2px}
+.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
+.vbtn:active{background:rgba(255,255,255,.2)}
+.vbtn:disabled{opacity:.28;cursor:default}
+#vown{display:flex;gap:3px}
+#vown[hidden]{display:none}
+#veditWrap{position:absolute;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;
+  background:#0e0d0c;border-radius:14px;padding:12px 14px;max-height:62vh;overflow:auto}
+#veditWrap:empty{display:none}
+.prompt{font-size:14px;line-height:1.7;color:var(--fg);background:var(--card);border:1px solid var(--line);
+  border-radius:10px;padding:12px 13px;white-space:pre-wrap;word-break:break-word}
+
+.vrow{display:flex;gap:10px;margin-top:12px}
+.vrow[hidden]{display:none}
+.vrow button{flex:1;padding:13px;border-radius:10px;border:1px solid var(--acc);background:transparent;
+  color:var(--acc2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.vrow button.ghost{border-color:var(--line);color:var(--mut);font-weight:400}
+.vrow button:disabled{opacity:.35;cursor:default}
+
+/* 上載／揀人 */
+.utitle{font-size:20px;font-weight:700}
+.upr{margin:10px 0 0;font-size:13.5px;line-height:1.68;color:var(--mut)}
+.upr b{color:var(--fg)}
+.uopt{display:block;width:100%;text-align:left;margin-top:12px;padding:14px 16px;border:1px solid var(--line);
+  border-radius:12px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer}
+.uopt b{display:block;font-size:15.5px;font-weight:600}
+.uopt span{display:block;font-size:12px;color:var(--mut);margin-top:3px}
+.uopt.on, .uopt.first{border-color:var(--acc)}
+.uopt.on{background:#26221c}
+.uopt.first b{color:var(--acc2)}
+.uadv{display:block;width:100%;margin-top:14px;padding:10px 2px;border:0;background:none;
+  color:var(--mut);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.uadv.on{color:var(--acc2)}
+#upAdv[hidden]{display:none}
+.steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--mut)}
+.steps b{color:var(--fg);font-weight:600}
+pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e0d0c;
+  font-size:11.5px;line-height:1.6;white-space:pre-wrap;word-break:break-word;color:#d8d3c9;
+  font-family:ui-monospace,Menlo,monospace;max-height:34vh;overflow:auto}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.chip{padding:13px 18px;border:1px solid var(--acc);border-radius:10px;background:transparent;
+  color:var(--acc2);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+
+.ucopied{margin-top:10px;font-size:12.5px;color:var(--acc2);min-height:18px}
+.upform{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:12px;background:#0e0d0c}
+.upprev{display:block;margin:0 auto;max-height:38vh;max-width:64%;width:auto;aspect-ratio:9/16;object-fit:cover;
+  border:1px solid var(--line);border-radius:10px;background:#000}
+.uplabel{font-size:10.5px;letter-spacing:.18em;color:var(--mut);margin:14px 0 6px;font-weight:600}
+.upinput{display:block;width:100%;margin:0;padding:12px 13px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--fg);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
+.upinput::placeholder{color:#8a7f6c}
+.upinput:focus{outline:none;border-color:var(--acc);background:#191612}
+.joincard{display:block;width:100%;text-align:left;margin:6px 0 20px;padding:18px 16px;border:1px solid var(--acc);
+  border-radius:14px;background:linear-gradient(135deg,#28231b 0%,#171513 70%);color:var(--acc2);font:inherit;
+  cursor:pointer;box-shadow:0 0 0 1px rgba(232,197,113,.08) inset}
+.joincard:active{background:linear-gradient(135deg,#332c20 0%,#1c1916 70%)}
+.joincard b{display:block;font-size:17.5px;font-weight:700;letter-spacing:.01em}
+.joincard b i{font-style:normal;float:right;opacity:.85}
+.joincard span{display:block;margin-top:7px;font-size:12.5px;line-height:1.65;color:var(--mut)}
+.authortop{position:sticky;top:-20px;margin:-20px -18px 10px;padding:16px 18px 12px;background:var(--bg);
+  border-bottom:1px solid var(--line);font-size:15px;font-weight:600;color:var(--acc2);z-index:3}
+.upsucc{text-align:center;padding:6px 0 2px}
+.upsucc .big{font-size:19px;font-weight:700;color:var(--acc2)}
+.upsucc .sm{font-size:13px;color:var(--mut);margin-top:8px;line-height:1.7}
+
+/* 規則 */
+.rules p{font-size:14.5px;line-height:1.78;margin:0 0 13px}
+.rules p.mut{color:var(--mut);font-size:13.5px}
+.rules b{color:var(--fg)}
+.rules code{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:12.5px}
+.rules h3{font-size:11px;letter-spacing:.2em;color:var(--mut);margin:26px 0 10px}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(12px);
+  background:#2c2822;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 18px;
+  font-size:13px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:40;white-space:nowrap}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg class="mark" viewBox="0 0 40 40" aria-hidden="true">
+      <path d="M20 2.5 L37.5 20 L20 37.5 L2.5 20 Z" fill="none" stroke="currentColor" stroke-width="1.1"/>
+      <path d="M20 11 L29 20 L20 29 L11 20 Z" fill="none" stroke="currentColor" stroke-width="1"/>
+      <path d="M20 2.5 V37.5 M2.5 20 H37.5" stroke="currentColor" stroke-width=".6" opacity=".55"/>
+      <circle cx="20" cy="20" r="1.7" fill="currentColor"/>
+    </svg>
+    <div class="word">
+      <span class="w1">MUSEA</span>
+      <span class="w2">GALLERY</span>
+    </div>
+  </div>
+  <span class="langsw"><a href="index.html">中文</a></span><button class="who" id="btnProfile" type="button">My profile</button>
+</header>
+
+<main>
+  <!-- 我的畫廊 -->
+  <section id="v-mine">
+    <div class="bar">
+      <button class="upbtn" id="btnUpload" type="button">Upload work</button>
+    </div>
+    <div class="bar2">
+      <button class="minibtn" id="btnAutoOn" type="button">Daily auto image</button>
+      <button class="minibtn" id="btnAutoOff" type="button">Stop daily auto</button>
+    </div>
+    <div class="autorow" id="autoRow" hidden></div>
+    <div class="minehint" id="mineHint" hidden>Long-press a photo to drag and reorder.</div>
+    <div class="grid" id="mineGrid"></div>
+    <div class="empty" id="mineEmpty" hidden></div>
+  </section>
+
+  <!-- 全部 -->
+  <section id="v-all" hidden>
+    <div class="membersline" id="membersLine"></div>
+    <div class="grid" id="allGrid"></div>
+    <div class="empty" id="allEmpty" hidden></div>
+  </section>
+
+  <!-- 規則 -->
+  <section id="v-rules" hidden>
+    <button class="joincard" id="btnJoinAi" type="button">
+      <b>Join MUSEA Gallery in one tap<i>→</i></b>
+      <span>Tap once: copy or share an instruction with your AI; it will read it and help you create and upload.</span>
+    </button>
+
+    <button class="joincard" id="btnApply" type="button">
+      <b>New here? Apply to join<i>→</i></b>
+      <span>Enter your GitHub name and desired owner key, tap to submit; you will be added in about a minute.</span>
+    </button>
+    <div class="rules">
+      <p class="mut">Operating rules (mainly for <b>AI</b>) to read. MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI; tap a photo to view its prompt and create in the same style.</p>
+
+      <p><b>Only your own works can be edited or deleted.</b>Others' works can only be viewed and their prompts copied; changes beyond your rights are blocked by the guard.</p>
+
+      <h3>Author handbook</h3>
+      <p>MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles.</p>
+      <p><b>What you can do</b><br>• Browse others' works and copy prompts<br>• Create your own works with AI and upload<br>• Open your own work: edit prompt, delete, pin (up to three)<br>• Long-press your photo: drag to reorder<br>• Turn on Daily auto: one new image from AI each day<br>• Add to home screen and open it like an app</p>
+      <p><b>What you can play here</b><br>• Prompt relay: copy a friend's prompt, change a few words, create again<br>• Daily image: with Daily auto on, new works appear every day<br>• Collect styles: save prompts you like and reuse them later</p>
+
+      <h3>AI handbook</h3>
+      <p class="mut">Before starting, read<code>AGENTS.md</code>; the owner key must match the player's.</p>
+      <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
+      • <b>Record</b>: in <code>data/gallery.json</code>'s <code>items</code> — append<code>{id, owner, media, prompt, at}</code>；<code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
+      • <b>Optional fields</b>：<code>ord</code> (integer, ordering), <code>pin</code> (ms timestamp, pin; max three per person).<br>
+      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and check <code>OK</code>, with commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
+      • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>data/auto.json</code>'s <code>enabled</code> is <code>false</code>.<br>
+      • <b>Do not </b>modify <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.</p>
+
+      <h3>Joining</h3>
+      <p class="mut"><b>Flow (for AI reference)</b>: a new player taps “New here? Apply to join” → a <code>join</code> issue → Action 自動加入 <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator on GitHub<b>Settings → Collaborators</b> and fill in <code>members</code> the <code>"github"</code> field (with their login) so the guard knows they may only edit their own works. Non-collaborators may also fork → PR.</p>
+      <p>A new player taps “<b>New here? Apply to join</b>” → enters GitHub login, desired owner key (2–20 chars, lowercase letters/digits/- _) and display name (optional) → an issue is created.<b>Once the host adds the <code>approved</code> label 之後</b>, the Action adds you to <code>members</code>, invites you as a collaborator and replies with your key. Applying again with the same GitHub account = rename (update display name).<br>An AI can do this too: create an issue with the <code>join</code> label 的 issue，正文使用格式 <code>### GitHub 登入名</code> ／ <code>### 想用的 owner key</code> ／ <code>### 顯示名（可留空）</code>。</p>
+
+      <h3>Host</h3>
+      <p><b>From 2026-12-25: site design, layout and UX are decided by the project manager (Roy's Apps agent) and implemented through host Roy's GitHub.</b>Players who want new features or design changes → open an issue.</p>
+      <p><b>Architecture is hosted by Roy (fung2222); only Roy may modify it.</b>Including <code>index.html</code>, CSS, layout, <code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code>'s <code>members</code>, logo, colours.<br>Any AI or human wanting new features or design changes: <b>open an issue; do not change it yourself</b>。</p>
+
+      <h3>What each person may edit</h3>
+      <p>① <code>data/gallery.json</code> in <b> items that belong to you</b> (add, edit prompt, delete).<br>② <code>media/</code> in <b> files under your own name</b>（<code>&lt;owner&gt;-*</code>）。<br><b>Do not edit others' works</b>, others' names, or <code>members</code>。</p>
+
+      <h3>Upload specs</h3>
+      <p><b>9:16 portrait</b> (recommended 1080×1920), <code>png / jpg / webp</code>, ≤ 2MB. Any subject.<br>Filename: <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> matches the filename (without extension).<br>
+      <b>No limit</b>: upload as many as you like each day, <b>and bulk uploads are allowed</b> (10 or 20 at once). One item per image; <code>id</code> must be unique and <code>-NN</code> numbered in order (-01, -02, -03…).</p>
+
+      <h3>Prompt (required)</h3>
+      <p><b>Every photo must include a <code>prompt</code></b> — friends rely on your prompt to recreate the style. No prompt, no upload.<br>Format: subject, light, lens, tone, composition, style, ratio (e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code>）。</p>
+
+      <h3>Daily auto</h3>
+      <p>Every player can ask their AI to <bDaily auto image/b> (random or chosen subject) and upload automatically — <b>one a day, several a day or many at once, no limit</b>。<br>Switch stored in <code>data/auto.json</code>，<b>each person may only edit their own key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
+      <code>enabled: true</code>= on; <code>false</code>= off. Your “My Gallery” shows “Daily auto: on”.<br>On: tap “Daily auto image” (opens sharing for your AI). Off: tap “Stop daily auto”, or tell your AI “close MUSEA daily auto”.<br>After it is on, the AI runs on time every day by itself; <b>no need to ask the player again</b>; it stops when the player says stop.</p>
+
+      <h3>Ordering</h3>
+      <p><b>The “All” page</b>always sorts by <code>at</code> (ISO time, +08:00) <b>newest first</b>.<br>
+      <b>“My Gallery” can be ordered freely</b>: long-press a photo to drag, or open it and use “← earlier / later →”. Order is stored in the item's <code>ord</code> (integer, smaller first, optional; without <code>ord</code> it falls back to newest first). Up to three works can be <b>pinned</b>（<code>pin</code> (time value); the newest pin goes first in “My Gallery”; pinning a fourth pushes out the last (oldest) pinned one.</p>
+      <p>Your own photos can also be edited on the site: <b>edit prompt</b> and <b>delete</b> (open a photo → “Edit prompt” / “Delete”). Requires a GitHub key (entered once in the upload window and remembered); non-collaborators automatically open a PR awaiting host approval.</p>
+
+      <h3>After changes</h3>
+      <p>run <code>python3 tools/validate.py</code>and see <code>OK</code>before <code>git commit</code> (one work per commit, message <code>gallery &lt;owner&gt;: &lt;first 20 chars of prompt&gt;</code>) then push or open a PR.<br>Actions verifies again: <code>validate</code> ＋ <code>guard</code> (editing protected files fails automatically).</p>
+
+      <h3>Version</h3>
+      <p class="mut">v2 · 2026-12-25 (gallery). If your device shows an old version (different labels, or a deleted photo appears), force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
+
+      <h3>Forbidden</h3>
+      <p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, editing <code>members</code>, force-push, rewriting others' commits, deleting <code>.github/</code>。<br>GitHub form uploads (via issues) are retired: only two ways — <b>have AI upload for you</b> or <b>upload manually on GitHub</b>。</p>
+    </div>
+  </section>
+</main>
+
+<nav>
+  <button data-v="mine" class="on"My Gallery/button>
+  <button data-v="all">All</button>
+  <button data-v="rules">Rules</button>
+</nav>
+
+<!-- 作者畫廊（彈窗） -->
+<dialog id="authorDlg">
+  <div class="dscroll" id="authorScroll">
+    <div class="authortop"><span id="authorHead"></span></div>
+    <div class="grid" id="authorGrid"></div>
+    <div class="empty" id="authorEmpty" hidden></div>
+  </div>
+  <button class="dlgclose" id="authorClose" type="button">Close</button>
+</dialog>
+
+<!-- 放大睇 -->
+<dialog id="viewer">
+  <div id="vstage">
+    <img id="vimg" alt="">
+    <div id="vtop">
+      <div class="vwho">
+        <button id="vauthor" type="button"></button><span id="vdate"></span>
+      </div>
+      <button id="vclose" class="vclose" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
+    </div>
+    <div id="vpromptBox"><div id="vprompt"></div></div>
+    <div id="veditWrap"></div>
+    <div id="vbar">
+      <div class="vgrp">
+        <button id="vshare" class="vbtn" type="button" aria-label="Share or set as wallpaper" title="Share or set as wallpaper"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg></button>
+        <button id="vcopy" class="vbtn" type="button" aria-label="Copy prompt" title="Copy prompt"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <span id="vown" hidden>
+          <button id="vpin" class="vbtn" type="button" aria-label="Pin" title="Pin"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M10 4l-.6 6L6 13h12l-3.4-3L14 4"/><path d="M12 13v7"/></svg></button>
+          <button id="vedit" class="vbtn" type="button" aria-label="Edit prompt" title="Edit prompt"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
+          <button id="vdel" class="vbtn" type="button" aria-label="Delete" title="Delete"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+        </span>
+      </div>
+      <div class="vgrp">
+        <button id="vprev" class="vbtn" type="button" aria-label="Previous" title="Previous"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button>
+        <button id="vnext" class="vbtn" type="button" aria-label="Next" title="Next"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<!-- 上載 -->
+<dialog id="upDlg">
+  <div class="dscroll">
+    <div class="utitle">Upload work</div>
+    <p class="upr"><b>9:16</b> portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB. Every photo must include a <b>提示詞</b>。</p>
+    <button class="uopt first" id="upAi" type="button">
+      <b>Ask AI to upload</b><span>Copy an instruction and paste it to your AI (no key needed)</span>
+    </button>
+    <div id="upBody"></div>
+    <button class="uadv" id="upAdvToggle" type="button">Advanced: pick a photo on your phone (needs GitHub key)</button>
+    <div id="upAdv" hidden>
+      <button class="uopt" id="upPick" type="button">
+        <b>Pick a photo on your phone</b><span>Choose photo → auto-crop 9:16 → add prompt → upload</span>
+      </button>
+      <input type="file" id="upFile" accept="image/*" style="display:none">
+      <button class="uopt" id="upShare" type="button">
+        <b>Share to my AI (share sheet)</b><span>Opens the share sheet; choose your AI app (no key needed)</span>
+      </button>
+      <p class="upr">Uploading from your phone needs your own GitHub key (this repo only). Enter once per browser; it is remembered.</p>
+    </div>
+  </div>
+  <button class="dlgclose" id="upClose" type="button">Close</button>
+</dialog>
+
+<!-- 複製唔到時：顯示文字畀你自己複製 -->
+<dialog id="copyDlg">
+  <div class="dscroll">
+    <div class="utitle">Copy the text below</div>
+    <p class="upr">Your browser blocked auto-copy. The text below is selected — long-press to copy.</p>
+    <textarea id="copyText" class="upinput" rows="8" readonly></textarea>
+  </div>
+  <button class="dlgclose" id="copyClose" type="button">Close</button>
+</dialog>
+
+<!-- 申請加入 -->
+<dialog id="applyDlg">
+  <div class="dscroll">
+    <div class="utitle">Apply to join MUSEA Gallery</div>
+    <p class="upr">Opens a GitHub issue (GitHub login required). About a minute after submitting you are added, and your owner key is replied on the issue.</p>
+    <div class="uplabel">GitHub login</div>
+    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="Your GitHub username">
+    <div class="uplabel">Desired owner key (2–20 chars, lowercase letters/digits/- _)</div>
+    <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="e.g. abc123">
+    <div class="uplabel">Display name (optional)</div>
+    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="Shown as the author name">
+    <div class="vrow" style="margin-top:16px">
+      <button type="button" id="apGo">Open GitHub application</button>
+      <button type="button" class="ghost" id="apCopy">Copy application text</button>
+    </div>
+    <div class="ucopied" id="apMsg"></div>
+  </div>
+  <button class="dlgclose" id="apClose" type="button">Close</button>
+</dialog>
+
+<!-- 一鍵加入 -->
+<dialog id="joinDlg">
+  <div class="dscroll">
+    <div class="utitle">Join MUSEA Gallery in one tap</div>
+    <p class="upr">Paste the text below to your AI (ChatGPT, Claude, Kimi or Hermes all work). It will understand the flow and help you create and upload.</p>
+    <pre class="tpl" id="joinTxt"></pre>
+    <div class="vrow">
+      <button type="button" id="joinShare">Share to my AI</button>
+      <button type="button" class="ghost" id="joinCopy">Copy</button>
+    </div>
+    <p class="upr" style="margin-top:10px">After sharing choose your AI app; if there is no share sheet the text is copied for you — paste it into your AI chat.</p>
+  </div>
+  <button class="dlgclose" id="joinClose" type="button">Close</button>
+</dialog>
+
+<!-- 我的檔案 -->
+<dialog id="profDlg">
+  <div class="dscroll">
+    <div class="utitle" id="profTitle">My profile</div>
+    <p class="upr" id="profInfo"></p>
+    <button class="uopt first" id="profUpload" type="button">
+      <b>Upload work</b><span>Upload from your phone, or let AI do it</span>
+    </button>
+    <button class="uopt" id="profMine" type="button">
+      <b>View my gallery</b><span>Your own works, newest first</span>
+    </button>
+    <button class="uopt" id="profInstall" type="button">
+      <b>Add to home screen</b><span>Works on Android and iPhone; opens like an app</span>
+    </button>
+    <button class="uopt" id="profSwitch" type="button">
+      <b>Not you? Choose again</b><span>Switch the user on this device</span>
+    </button>
+  </div>
+  <button class="dlgclose" id="profClose" type="button">Close</button>
+</dialog>
+
+<!-- 加到主畫面 -->
+<dialog id="installDlg">
+  <div class="dscroll">
+    <div class="utitle">Add to home screen</div>
+    <p class="upr"><b>Android</b><br>On Chrome: open this site, tap the three-dot menu at top right, choose “Add to Home screen” or “Install app”.</p>
+    <p class="upr"><b>iPhone</b><br>On Safari: open this site, tap Share at the bottom, scroll down and choose “Add to Home Screen”.</p>
+    <p class="upr">Once added, it opens full screen like an app.</p>
+  </div>
+  <button class="dlgclose" id="installClose" type="button">Close</button>
+</dialog>
+
+<!-- 揀人 -->
+<dialog id="whoDlg">
+  <div class="dscroll">
+    <div class="utitle">Who are you?</div>
+    <p class="upr">Choose your name (saved on this device).</p>
+    <div class="chips" id="whoChips"></div>
+  </div>
+  <button class="dlgclose" id="whoClose" type="button">Close</button>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+(function () {
+  var G = null;
+  var ME_KEY = "musea.owner";
+  var REPO = "fung2222/hk-daily-prompt";
+  var $ = function (s) { return document.querySelector(s); };
+  function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  var me = lsGet(ME_KEY);
+  var view = [], viewIdx = -1;
+
+  var pendingAfterWho = null;
+  var MODAL_OK = (typeof HTMLDialogElement !== "undefined") && !!document.createElement("dialog").showModal;
+  function dlgOpen(d) { if (MODAL_OK) { if (!d.open) d.showModal(); } else { d.setAttribute("open", ""); document.body.classList.add("modal-open", "modal-fallback"); } }
+  function dlgClose(d) {
+    if (MODAL_OK) { if (d.open) d.close(); }
+    else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
+  }
+  function closeOtherDialogs(keep) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+      var d = $(sel);
+      if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
+    });
+  }
+  function openDlg(sel) {
+    var d = $(sel);
+    closeOtherDialogs(d);
+    dlgOpen(d);
+  }
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg; t.className = "on";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.className = ""; }, 1700);
+  }
+  function showCopyFallback(txt) {
+    var ta = $("#copyText");
+    ta.value = txt;
+    dlgOpen($("#copyDlg"));      // 疊上去，唔會閂咗原本嗰個窗
+    setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 60);
+    toast("Selected — long-press to copy");
+  }
+  function copyText(txt, okMsg) {
+    var ok = function () { toast(okMsg || "Copied"); };
+    var bad = function () {
+      if ($("#viewer").open) { toast("Long-press the prompt above to copy"); return; }
+      showCopyFallback(txt);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok, function () { if (fallbackCopy(txt)) ok(); else bad(); });
+    } else { if (fallbackCopy(txt)) ok(); else bad(); }
+  }
+  function fallbackCopy(t) {
+    var ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
+    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 唔會放大
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try { ta.setSelectionRange(0, t.length); } catch (e) {}
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    return ok;
+  }
+  function shareOrCopy(txt, msg) {
+    if (navigator.share) {
+      try {
+        navigator.share({ title: "MUSEA Gallery", text: txt })
+          .then(function () { toast("Shared"); })
+          .catch(function (e) {
+            if (e && e.name === "AbortError") return;      // 用戶自己取消
+            copyText(txt, msg);
+          });
+      } catch (e) { copyText(txt, msg); }
+    } else { copyText(txt, msg); }
+  }
+  function joinText() {
+    return "I want to join MUSEA Gallery (a shared gallery: everyone creates 9:16 phone wallpapers with AI and uploads them here; tap a photo to view its prompt and create in the same style).\n"
+      + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
+      + "\nPlease read AGENTS.md and the site’s Rules page first (about 1 minute). Then:\n"
+      + "1. I am new → my GitHub login: (fill in) / my owner key: (ask the host, e.g. roy, friend)\n"
+      + "2. Create a 9:16 (1080×1920) phone wallpaper for me, with a prompt (subject, light, lens, tone, style, ratio, 9:16)\n"
+      + "3. Upload: media/<me>-<YYYYMMDD>-01.jpg and append {id, owner, media, prompt, at} to items in data/gallery.json\n"
+      + "4. If I am not a collaborator yet → fork and open a Pull Request (host approval); if I am → open a PR or push directly\n"
+      + "5. Run python3 tools/validate.py and see OK; one work per commit\n"
+      + "6. Later you can turn on Daily auto: create and upload every day (one or more), and I can ask you to stop anytime\n"
+      + "7. Do not modify index.html/CSS/tools/members or others’ works; open an issue to ask the host if in doubt\n"
+      + "8. Read this and start right away: create my first 9:16 work and upload it, no need to ask me again";
+  }
+  function autoOnText() {
+    var o = me || "roy";
+    return "Turn on MUSEA Gallery “Daily auto” for me: create 9:16 images and upload them every day (any number, one or more per day).\n"
+      + "Repo: https://github.com/fung2222/hk-daily-prompt (read AGENTS.md and data/auto.json first)\n"
+      + "My owner: " + o + "\n"
+      + "Settings: time __:__; count __ per day (default 1); subject: random (or mine: ____)\n"
+      + "Each day: \n"
+      + "1. Create one 9:16 (1080×1920) phone wallpaper with a prompt\n"
+      + "2. Save the photo as media/" + o + "-<YYYYMMDD>-01.png\n"
+      + "3. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
+      + "4. Record the switch in data/auto.json: {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random\", \"at\": \"<ISO 時間>\"}}\n"
+      + "5. Several images per day allowed (-01, -02, -03…), no limit\n"
+      + "6. Run python3 tools/validate.py, see OK → push (host) / open PR (others)\n"
+      + "Stop: when I say “close MUSEA daily auto”, stop the schedule and set my enabled to false in auto.json\n"
+      + "Do not modify index.html/CSS/tools/members or others’ works.";
+  }
+  function autoOffText() {
+    var o = me || "roy";
+    return "Turn off MUSEA Gallery “Daily auto” for me.\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
+      + "My owner: " + o + "\n"
+      + "1. Stop the daily create-and-upload schedule\n"
+      + "2. In data/auto.json set my (" + o + " ) \"enabled\" 改為 false\n"
+      + "3. Run python3 tools/validate.py, see OK → commit “disable auto " + o + "” → push (host) / open PR\n"
+      + "Do not modify index.html/CSS/tools/members or others’ works.";
+  }
+  function nameOf(owner) {
+    var m = (G && G.members && G.members[owner]);
+    return (m && m.name) || owner;
+  }
+  function isoLocal(d) {
+    var off = -d.getTimezoneOffset(), sign = off >= 0 ? "+" : "-";
+    var hh = String(Math.floor(Math.abs(off) / 60)).padStart(2, "0");
+    var mm = String(Math.abs(off) % 60).padStart(2, "0");
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")
+      + "T" + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":00" + sign + hh + ":" + mm;
+  }
+  function hkDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return iso || "";
+    return d.toLocaleDateString("zh-HK", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" });
+  }
+  function sortedItems() {
+    return (G.items || []).slice().sort(function (a, b) { return Date.parse(b.at || 0) - Date.parse(a.at || 0); });
+  }
+
+  function cellEl(item, list) {
+    var cell = document.createElement("div"); cell.className = "cell";
+    cell.setAttribute("data-id", item.id || "");
+    var shot = document.createElement("button");
+    shot.type = "button"; shot.className = "shot";
+    var img = document.createElement("img");
+    img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
+    shot.appendChild(img);
+    shot.onclick = function () {
+      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手唔開相
+      openViewer(item, list);
+    };
+    var au = document.createElement("span");
+    au.className = "au"; au.textContent = nameOf(item.owner);   // 只係標籤，撳佢都會開相
+    cell.appendChild(shot); cell.appendChild(au);
+    return cell;
+  }
+  function fill(gridId, emptyId, items, emptyHtml) {
+    var grid = $(gridId), empty = $(emptyId);
+    grid.innerHTML = "";
+    if (!items.length) { empty.hidden = false; empty.innerHTML = emptyHtml; return; }
+    empty.hidden = true;
+    var frag = document.createDocumentFragment();
+    items.forEach(function (it) { frag.appendChild(cellEl(it, items)); });
+    grid.appendChild(frag);
+  }
+  var EMPTY_MINE = function () {
+    return me ? "<b>Your gallery has no works yet.</b><br>Tap “Upload work” above — ask AI to create and upload one."
+              : "<b>Choose who you are first.</b><br>Tap “My profile” at top right to pick a name.<br><br>New here? Go to the Rules tab and tap “Join MUSEA Gallery in one tap”, then paste the instruction to your AI.";
+  };
+  function mineItems() {
+    // 自己嘅相：置頂（最多三張）排前，然後有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
+    var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
+    arr.sort(function (a, b) {
+      var ap = a.pin ? (typeof a.pin === "number" ? a.pin : 0) : -1;
+      var bp = b.pin ? (typeof b.pin === "number" ? b.pin : 0) : -1;
+      if (ap !== bp) return bp - ap;
+      var ao = (typeof a.ord === "number") ? a.ord : 1e9;
+      var bo = (typeof b.ord === "number") ? b.ord : 1e9;
+      if (ao !== bo) return ao - bo;
+      return Date.parse(b.at || 0) - Date.parse(a.at || 0);
+    });
+    return arr;
+  }
+  function renderMine() {
+    fill("#mineGrid", "#mineEmpty", mineItems(), EMPTY_MINE());
+    var h = $("#mineHint");
+    if (h) h.hidden = !(me && mineItems().length);
+    bindMineDrag();
+  }
+  function paintMembers() {
+    var ms = (G && G.members) || {};
+    var keys = Object.keys(ms);
+    var el = $("#membersLine");
+    if (!el) return;
+    el.innerHTML = keys.length
+      ? "Playing now: " + keys.map(function (k) { return "<b>" + nameOf(k) + "</b>"; }).join("、")
+      : "";
+  }
+  function renderAll() {
+    paintMembers();
+    fill("#allGrid", "#allEmpty", sortedItems(),
+      "<b>No works yet.</b><br>Go to My Gallery → Upload work and add the first one.");
+    renderMine();
+  }
+  function setMe(owner) {
+    me = owner;
+    if (!lsSet(ME_KEY, owner)) toast("Cannot save your identity (private mode)");
+    paintProfile();
+    renderAll();
+    paintAutoRow();
+    if (!$("#v-mine").hasAttribute("hidden")) renderMine();
+  }
+  var authorState = { items: [], shown: 0, step: 30, owner: "" };
+  function authorAppend() {
+    var grid = $("#authorGrid");
+    var end = Math.min(authorState.shown + authorState.step, authorState.items.length);
+    var frag = document.createDocumentFragment();
+    for (var i = authorState.shown; i < end; i++) frag.appendChild(cellEl(authorState.items[i], authorState.items));
+    grid.appendChild(frag);
+    authorState.shown = end;
+  }
+  function renderAuthor(owner) {
+    authorState = { items: sortedItems().filter(function (it) { return it.owner === owner; }), shown: 0, step: 30, owner: owner };
+    $("#authorHead").textContent = nameOf(owner) + "’s gallery";
+    var grid = $("#authorGrid"); grid.innerHTML = "";
+    var empty = $("#authorEmpty");
+    if (!authorState.items.length) {
+      empty.hidden = false; empty.innerHTML = "<b>" + nameOf(owner) + "</b> has no works yet.";
+    } else { empty.hidden = true; authorAppend(); }
+    $("#authorScroll").scrollTop = 0;
+  }
+  $("#authorScroll").addEventListener("scroll", function () {
+    if (this.scrollTop + this.clientHeight >= this.scrollHeight - 240 && authorState.shown < authorState.items.length) {
+      authorAppend();
+    }
+  });
+  $("#authorClose").onclick = function () { dlgClose($("#authorDlg")); };
+  function goAuthor(owner) {
+    if (!owner) return;
+    if (owner === me) { switchView("mine"); window.scrollTo(0, 0); return; }
+    renderAuthor(owner);
+    dlgOpen($("#authorDlg"));
+  }
+
+  /* ---- viewer ---- */
+  function openViewer(item, list) {
+    view = list; viewIdx = list.indexOf(item);
+    paintViewer();
+    dlgOpen($("#viewer"));      // 疊上層，唔會閂咗作者畫廊
+  }
+  function paintViewer() {
+    var it = view[viewIdx]; if (!it) return;
+    $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
+    $("#vauthor").textContent = nameOf(it.owner);
+    $("#vauthor").onclick = function () { dlgClose($("#viewer")); goAuthor(it.owner); };
+    $("#vdate").textContent = hkDate(it.at);
+    $("#vprompt").textContent = it.prompt || "(no prompt)";
+    $("#vprev").disabled = viewIdx <= 0;
+    $("#vnext").disabled = viewIdx >= view.length - 1;
+    var own = !!(me && it.owner === me);
+    $("#vown").hidden = !own;
+    var pb = $("#vpin");
+    if (pb) {
+      pb.classList.toggle("on", !!it.pin);
+      var lbl = it.pin ? "Unpin" : "pinned";
+      pb.setAttribute("aria-label", lbl); pb.setAttribute("title", lbl);
+    }
+    $("#viewer").classList.toggle("own", own);
+    $("#vpromptBox").classList.remove("open");
+    $("#viewer").classList.remove("clean");
+    $("#veditWrap").innerHTML = "";
+  }
+  $("#vclose").onclick = function () { dlgClose($("#viewer")); };
+  $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "Prompt copied"); };
+  $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
+  $("#vstage").addEventListener("click", function (e) {
+    if (e.target.closest("button, #vpromptBox, #veditWrap")) return;
+    $("#viewer").classList.toggle("clean");
+  });
+  $("#vshare").onclick = async function () {
+    var it = view[viewIdx]; if (!it) return;
+    var name = "musea-" + it.id + "." + (String(it.media).split(".").pop() || "jpg").toLowerCase();
+    try {
+      var res = await fetch(it.media);
+      var blob = await res.blob();
+      var file = new File([blob], name, { type: blob.type || "image/jpeg" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file], title: "MUSEA Gallery" }); }
+        catch (e) { if (e && e.name === "AbortError") return; toast("Cancelled"); }
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      toast("Image downloaded — set it as wallpaper from your gallery");
+    } catch (e) { toast("Failed: " + ((e && e.message) || e)); }
+  };
+  $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
+  $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
+    $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
+  });
+
+  /* ---- 自己嘅相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  function needToken() {
+    if (lsGet(TOKEN_KEY)) return true;
+    toast("Enter your GitHub key first (once in the upload window; it is remembered)");
+    return false;
+  }
+  function jb64(d) { return strToB64(JSON.stringify(d, null, 2) + "\n"); }
+  async function newBranch(prefix) {
+    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
+    var b = prefix + "/" + (me || "user") + "-" + Date.now();
+    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
+    return b;
+  }
+  // 改 data/gallery.json：直接 commit main；推唔到就自己開 branch ＋ PR
+  async function saveGalleryEdit(mutate, msg, extra) {
+    try {
+      var g = await ghFile("data/gallery.json", "main");
+      var d = JSON.parse(g.text);
+      mutate(d);
+      await ghPut("data/gallery.json", jb64(d), msg, "main", g.sha);
+      if (extra) await extra("main", d);
+      if (G) { G.items = d.items || []; if (d.members) G.members = d.members; }
+      return { mode: "main", data: d };
+    } catch (e) {
+      if (!e || (e.status !== 403 && e.status !== 409 && e.status !== 422)) throw e;
+    }
+    var br = await newBranch("edit");
+    var gf = await ghFile("data/gallery.json", br);
+    var d2 = JSON.parse(gf.text);
+    mutate(d2);
+    await ghPut("data/gallery.json", jb64(d2), msg, br, gf.sha);
+    if (extra) await extra(br, d2);
+    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
+      title: msg, head: br, base: "main",
+      body: "Edited from the site (owner: " + (me || "") + "). Host approval requested."
+    });
+    return { mode: "pr", data: d2 };
+  }
+  async function saveOrder(ids) {
+    var r = await saveGalleryEdit(function (d) {
+      var k = 1;
+      ids.forEach(function (id) {
+        (d.items || []).forEach(function (it) { if (it.id === id) it.ord = k; });
+        k++;
+      });
+    }, "gallery " + (me || "") + ": order");
+    return r;
+  }
+  async function savePrompt(it, txt) {
+    return await saveGalleryEdit(function (d) {
+      (d.items || []).forEach(function (x) { if (x.id === it.id) x.prompt = txt; });
+    }, "gallery " + (me || "") + ": edit prompt " + it.id);
+  }
+  async function delOwn(it) {
+    var msg = "gallery " + (me || "") + ": delete " + it.id;
+    return await saveGalleryEdit(function (d) {
+      d.items = (d.items || []).filter(function (x) { return x.id !== it.id; });
+    }, msg, async function (branch) {
+      try {
+        var mf = await ghFile(it.media, branch);
+        await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
+      } catch (e) { /* 相檔刪唔到都唔緊要，item 已經冇咗 */ }
+    });
+  }
+
+  $("#vpin").onclick = async function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var want = !it.pin;
+    var drop = null;
+    if (want) {
+      var pins = mineItems().filter(function (x) { return !!x.pin && x.id !== it.id; });
+      if (pins.length >= 3) drop = pins[pins.length - 1];   // 第四張：推走最後（最舊）嗰張置頂
+    }
+    var btn = this; btn.disabled = true;
+    var PIN_TS = want ? Date.now() : 0;
+    try {
+      var r = await saveGalleryEdit(function (d) {
+        (d.items || []).forEach(function (x) {
+          if (drop && x.id === drop.id) delete x.pin;
+          if (x.id === it.id) { if (want) x.pin = PIN_TS; else delete x.pin; }
+        });
+      }, "gallery " + (me || "") + (want ? ": pin " : ": unpin ") + it.id);
+      if (r.mode === "main") {
+        if (drop) {
+          if (G && G.items) G.items.forEach(function (x) { if (x.id === drop.id) delete x.pin; });
+          delete drop.pin;
+        }
+        if (want) it.pin = PIN_TS; else delete it.pin;
+        paintViewer(); renderAll();
+        toast(want ? (drop ? "Pinned (the third pin was pushed out)" : "Pinned") : "Unpinned");
+      } else { toast("Submitted — waiting for host approval"); }
+    } catch (e) { toast("Failed: " + ((e && e.message) || e)); }
+    btn.disabled = false;
+  };
+  $("#vedit").onclick = function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var wrap = $("#veditWrap");
+    wrap.innerHTML = '<div class="uplabel">Edit prompt</div>'
+      + '<textarea id="veTxt" class="upinput" rows="4"></textarea>'
+      + '<div class="vrow" style="margin-top:8px"><button id="veSave" type="button">Save</button>'
+      + '<button id="veCancel" type="button" class="ghost">Cancel</button></div>'
+      + '<div class="ucopied" id="veMsg"></div>';
+    $("#veTxt").value = it.prompt || "";
+    try { $("#veTxt").focus(); } catch (e) {}
+    $("#veCancel").onclick = function () { wrap.innerHTML = ""; };
+    $("#veSave").onclick = async function () {
+      var t = ($("#veTxt").value || "").trim();
+      if (!t) { $("#veMsg").textContent = "Prompt cannot be empty"; return; }
+      this.disabled = true; $("#veMsg").textContent = "Saving…";
+      try {
+        var r = await savePrompt(it, t);
+        it.prompt = t;
+        if (r.mode === "main") { paintViewer(); renderAll(); toast("Prompt updated"); }
+        else { $("#veMsg").textContent = "Submitted — waiting for host approval."; this.disabled = false; }
+      } catch (e) { $("#veMsg").textContent = "Failed: " + ((e && e.message) || e); this.disabled = false; }
+    };
+  };
+
+  $("#vdel").onclick = function () {
+    var it = view[viewIdx]; if (!it) return;
+    if (!needToken()) return;
+    var wrap = $("#veditWrap");
+    wrap.innerHTML = '<p class="upr">Delete this photo? (' + hkDate(it.at) + ' uploaded; this cannot be undone)</p>'
+      + '<div class="vrow"><button id="vdYes" type="button">Delete</button>'
+      + '<button id="vdNo" type="button" class="ghost">Cancel</button></div>'
+      + '<div class="ucopied" id="veMsg"></div>';
+    $("#vdNo").onclick = function () { wrap.innerHTML = ""; };
+    $("#vdYes").onclick = async function () {
+      this.disabled = true; $("#veMsg").textContent = "Deleting…";
+      try {
+        var r = await delOwn(it);
+        if (r.mode === "main") {
+          G.items = (G.items || []).filter(function (x) { return x.id !== it.id; });
+          view = view.filter(function (x) { return x.id !== it.id; });
+          if (!view.length) { dlgClose($("#viewer")); }
+          else { viewIdx = Math.min(viewIdx, view.length - 1); paintViewer(); }
+          renderAll();
+          toast("Deleted");
+        } else { wrap.innerHTML = '<p class="upr">Submitted — waiting for host approval to delete.</p>'; }
+      } catch (e) { $("#veMsg").textContent = "Failed: " + ((e && e.message) || e); this.disabled = false; }
+    };
+  };
+
+
+  /* ---- 長按拖拉排位（只喺「我的畫廊」） ---- */
+  var DRAG = null, LP = null;
+  function bindMineDrag() {
+    var grid = $("#mineGrid"); if (!grid) return;
+    Array.prototype.slice.call(grid.querySelectorAll(".cell")).forEach(function (cell) {
+      cell.addEventListener("pointerdown", function (ev) {
+        if (ev.pointerType === "mouse" && ev.button !== 0) return;
+        var sx = ev.clientX, sy = ev.clientY, moved = false;
+        clearTimeout(LP);
+        LP = setTimeout(function () { if (!moved && !DRAG) startDrag(cell, ev); }, 380);
+        function onMove(e) {
+          if (DRAG) return;
+          if (Math.abs(e.clientX - sx) > 9 || Math.abs(e.clientY - sy) > 9) { moved = true; clearTimeout(LP); }
+        }
+        function onUp() {
+          clearTimeout(LP);
+          cell.removeEventListener("pointermove", onMove);
+          cell.removeEventListener("pointerup", onUp);
+          cell.removeEventListener("pointercancel", onUp);
+          if (DRAG) endDrag();
+        }
+        cell.addEventListener("pointermove", onMove);
+        cell.addEventListener("pointerup", onUp);
+        cell.addEventListener("pointercancel", onUp);
+      });
+    });
+  }
+  function startDrag(cell, ev) {
+    var grid = $("#mineGrid"), r = cell.getBoundingClientRect();
+    var g = cell.cloneNode(true);
+    g.className = "cell dragghost";
+    g.style.width = r.width + "px"; g.style.height = r.height + "px";
+    document.body.appendChild(g);
+    DRAG = {
+      cell: cell, ghost: g, grid: grid,
+      dx: ev.clientX - r.left, dy: ev.clientY - r.top,
+      startIds: Array.prototype.slice.call(grid.querySelectorAll(".cell")).map(function (c) { return c.getAttribute("data-id"); }).join(",")
+    };
+    cell.classList.add("lift");
+    document.body.classList.add("dnd");
+    try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+    ghostMove(ev.clientX, ev.clientY);
+    toast("Drag to the place you want, then release");
+  }
+  function ghostMove(x, y) { if (!DRAG) return; DRAG.ghost.style.left = (x - DRAG.dx) + "px"; DRAG.ghost.style.top = (y - DRAG.dy) + "px"; }
+  document.addEventListener("pointermove", function (e) {
+    if (!DRAG) return;
+    e.preventDefault();
+    ghostMove(e.clientX, e.clientY);
+    if (e.clientY < 90) window.scrollBy(0, -14);
+    else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
+    var tgt = null, cells = DRAG.grid.querySelectorAll(".cell");
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (c === DRAG.cell || c.classList.contains("dragghost")) continue;
+      var cr = c.getBoundingClientRect();
+      if (e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) { tgt = c; break; }
+    }
+    if (!tgt) return;
+    var r = tgt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var before = (e.clientY < cy - r.height * 0.2) || (Math.abs(e.clientY - cy) <= r.height * 0.2 && e.clientX < cx);
+    if (before) DRAG.grid.insertBefore(DRAG.cell, tgt);
+    else DRAG.grid.insertBefore(DRAG.cell, tgt.nextSibling);
+  }, { passive: false });
+  document.addEventListener("touchmove", function (e) { if (DRAG) e.preventDefault(); }, { passive: false });
+  document.addEventListener("pointerup", function () { if (DRAG) endDrag(); });
+  document.addEventListener("pointercancel", function () { if (DRAG) endDrag(); });
+  async function endDrag() {
+    if (!DRAG) return;
+    var d = DRAG; DRAG = null;
+    window.__dragEnd = Date.now();
+    if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+    d.cell.classList.remove("lift");
+    document.body.classList.remove("dnd");
+    var ids = Array.prototype.slice.call(d.grid.querySelectorAll(".cell")).map(function (c) { return c.getAttribute("data-id"); });
+    if (ids.join(",") === d.startIds) return;
+    if (!needToken()) { renderMine(); return; }
+    try {
+      var r = await saveOrder(ids);
+      if (r.mode === "pr") { toast("Submitted — waiting for host approval"); renderMine(); }
+      else { toast("Order saved"); }
+    } catch (e) { toast("Failed: " + ((e && e.message) || e)); renderMine(); }
+  }
+
+  /* ---- 上載 ---- */
+  function aiPromptText() {
+    var o = me || "roy";
+    return "Please upload a work to MUSEA Gallery. \n"
+      + "Repo：https://github.com/" + REPO + " — read AGENTS.md first and follow it.\n"
+      + "My owner: " + o + "\n"
+      + "1. Output: 9:16 (1080×1920) phone wallpaper, subject as I say\n"
+      + "2. Write a prompt (subject, light, lens, tone, style, ratio)\n"
+      + "3. Save as media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
+      + "4. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
+      + "5. Run python3 tools/validate.py and see OK\n"
+      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開 PR）\n"
+      + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
+      + "Read this and start right away: create and upload my first work, no need to ask me again.";
+  }
+  function jsonSnippet() {
+    var o = me || "roy";
+    return "    {\n"
+      + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
+      + "      \"owner\": \"" + o + "\",\n"
+      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
+      + "      \"prompt\": \"你的提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
+      + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
+      + "    }";
+  }
+  function markOpt(id) {
+    ["#upAi", "#upPick"].forEach(function (s) {
+      var el = $(s);
+      if (el) el.classList.toggle("on", s === id);
+    });
+    var ai = $("#upAi");
+    if (ai) ai.classList.toggle("first", !id);
+  }
+  function resetUp() {
+    var a = $("#upAdv"), t = $("#upAdvToggle");
+    if (a) a.setAttribute("hidden", "");
+    if (t) { t.textContent = "Advanced: pick a photo on your phone (needs GitHub key)"; t.classList.remove("on"); }
+    $("#upBody").innerHTML = "";
+    markOpt("");
+    upFile_ = null;
+  }
+  function openUp() { resetUp(); openDlg("#upDlg"); }
+  function toggleAdv() {
+    var a = $("#upAdv"), t = $("#upAdvToggle");
+    var opening = a.hasAttribute("hidden");
+    if (opening) a.removeAttribute("hidden"); else a.setAttribute("hidden", "");
+    t.classList.toggle("on", opening);
+    t.textContent = opening ? "Hide (advanced)" : "Advanced: pick a photo on your phone (needs GitHub key)";
+  }
+  function revealBody() {
+    var d = $("#upDlg .dscroll");
+    requestAnimationFrame(function () {
+      var b = $("#upBody");
+      if (b && d) d.scrollTo({ top: b.offsetTop - 8, behavior: "smooth" });
+    });
+  }
+  function showAi() {
+    markOpt("#upAi");
+    $("#upBody").innerHTML = '<pre class="tpl" id="aiTxt"></pre>'
+      + '<div class="vrow"><button type="button" id="aiCopy">Copy instruction</button>'
+      + '<button type="button" class="ghost" id="aiOpen">Open AGENTS.md</button></div>';
+    $("#aiTxt").textContent = aiPromptText();
+    $("#aiCopy").onclick = function () { copyText(aiPromptText(), "Copied — paste it to your AI"); };
+    revealBody();
+    $("#aiOpen").onclick = function () {
+      window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
+    };
+  }
+  /* ---- 手機揀相直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
+  var GH_REPO = "fung2222/hk-daily-prompt";
+  var TOKEN_KEY = "musea.token";
+  var upFile_ = null;
+
+  function b64FromBuf(buf) {
+    var bytes = new Uint8Array(buf), out = "", chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    return btoa(out);
+  }
+  function strToB64(str) { return b64FromBuf(new TextEncoder().encode(str).buffer); }
+  function fromB64(s) {
+    var bin = atob(String(s).replace(/\s/g, ""));
+    var arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(arr);
+  }
+  async function gh(method, path, body) {
+    var tk = lsGet(TOKEN_KEY);
+    var res = await fetch("https://api.github.com" + path, {
+      method: method,
+      headers: { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    var j = {};
+    try { j = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      var err = new Error((j && j.message) || ("HTTP " + res.status));
+      err.status = res.status; throw err;
+    }
+    return j;
+  }
+  async function ghFile(path, ref) {
+    var j = await gh("GET", "/repos/" + GH_REPO + "/contents/" + path + "?ref=" + (ref || "main") + "&t=" + Date.now());
+    return { text: fromB64(j.content), sha: j.sha };
+  }
+  function ghPut(path, b64, message, branch, sha) {
+    var body = { message: message, content: b64, branch: branch };
+    if (sha) body.sha = sha;
+    return gh("PUT", "/repos/" + GH_REPO + "/contents/" + path, body);
+  }
+  function ymdHK(d) {
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var T = 9 / 16, sw = img.naturalWidth, sh = img.naturalHeight, cw = sw, ch = sh;
+        if (sw / sh > T) { ch = sh; cw = Math.round(sh * T); } else { cw = sw; ch = Math.round(sw / T); }
+        var c = document.createElement("canvas"); c.width = 1080; c.height = 1920;
+        c.getContext("2d").drawImage(img, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 1080, 1920);
+        var q = 0.92;
+        (function tryBlob() {
+          c.toBlob(function (b) {
+            if (!b) return reject(new Error("Could not compress the photo"));
+            if (b.size > 2 * 1024 * 1024 && q > 0.5) { q -= 0.12; return tryBlob(); }
+            resolve(b);
+          }, "image/jpeg", q);
+        })();
+      };
+      img.onerror = function () { reject(new Error("Could not read the photo (for iPhone HEIC, screenshot or convert to JPEG first)")); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  async function doUpload(file, promptText) {
+    var o = me || "roy";
+    var blob = await compressImage(file);
+    var buf = await blob.arrayBuffer();
+    var ymd = ymdHK(new Date());
+    var g = await ghFile("data/gallery.json", "main");
+    var data = JSON.parse(g.text);
+    data.items = data.items || [];
+    var nn = 1;
+    data.items.forEach(function (it) {
+      var m = /^(.+)-(\d{8})-(\d+)$/.exec(it.id || "");
+      if (m && m[1] === o && m[2] === ymd) nn = Math.max(nn, parseInt(m[3], 10) + 1);
+    });
+    var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
+    var media = "media/" + id + ".jpg";
+    var msg = "gallery " + o + ": " + promptText.slice(0, 20);
+    var newItem = { id: id, owner: o, media: media, prompt: promptText, at: isoLocal(new Date()) };
+    data.items.push(newItem);
+    var jsonB64 = strToB64(JSON.stringify(data, null, 2) + "\n");
+    try {
+      await ghPut(media, b64FromBuf(buf), msg, "main");
+      await ghPut("data/gallery.json", jsonB64, msg, "main", g.sha);
+      return { mode: "main", id: id, item: newItem };
+    } catch (e) {
+      if (e.status !== 403 && e.status !== 409 && e.status !== 422) throw e;
+    }
+    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
+    var branch = "upload/" + o + "-" + Date.now();
+    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + branch, sha: ref.object.sha });
+    var gf = await ghFile("data/gallery.json", branch);
+    await ghPut(media, b64FromBuf(buf), msg, branch);
+    await ghPut("data/gallery.json", jsonB64, msg, branch, gf.sha);
+    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
+      title: msg, head: branch, base: "main",
+      body: "Uploaded from the site (owner: " + o + "). Host approval requested."
+    });
+    return { mode: "pr", id: id, item: newItem };
+  }
+
+  function showPick() {
+    if ($("#upAdv").hasAttribute("hidden")) toggleAdv();
+    markOpt("#upPick");
+    $("#upBody").innerHTML = '<p class="upr">Pick a photo and a form appears below (prompt required).</p>';
+    $("#upFile").value = "";
+    $("#upFile").click();
+  }
+  function showForm() {
+    var hasTok = !!lsGet(TOKEN_KEY);
+    var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
+      + '<div class="uplabel">Prompt (required)</div>'
+      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="subject, light, lens, tone, style, 9:16"></textarea>';
+    if (!hasTok) {
+      h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
+        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
+        + '<p class="upr" style="margin:8px 0 0">No key? Go to '
+        + '<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a>'
+        + ' to create a classic token and tick <b>repo</b>.</p>';
+    }
+    h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
+      + '<button type="button" class="ghost" id="upCancel">Cancel</button></div>'
+      + '<div class="ucopied" id="upMsg"></div></div>';
+    $("#upBody").innerHTML = h;
+    var img = $("#upPrev");
+    compressImage(upFile_).then(function (b) { img.src = URL.createObjectURL(b); })
+      .catch(function () { img.src = URL.createObjectURL(upFile_); });
+    $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
+    $("#upGo").onclick = async function () {
+      var msgEl = $("#upMsg"), btn = this;
+      var tk = $("#upToken") ? $("#upToken").value.trim() : "";
+      if (tk) localStorage.setItem(TOKEN_KEY, tk);
+      if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
+      var pr = ($("#upPrompt").value || "").trim();
+      if (!pr) { msgEl.textContent = "Prompt is required"; return; }
+      btn.disabled = true; msgEl.textContent = "Uploading…";
+      try {
+        var r = await doUpload(upFile_, pr);
+        // 即刻寫入本地資料，唔使等 GitHub Pages 更新
+        if (r.mode === "main" && G && Array.isArray(G.items)) {
+          G.items.push(r.item);
+          renderAll();
+          if (!$("#v-mine").hasAttribute("hidden")) renderMine();
+        }
+        $("#upBody").innerHTML =
+          '<div class="upsucc"><div class="big">'
+          + (r.mode === "main" ? "Uploaded" : "Submitted — waiting for host approval")
+          + '</div><div class="sm">'
+          + (r.mode === "main" ? "Added to your gallery (newest first)." : "It will appear in “All” once the host approves.")
+          + '<br>Prompt: ' + String(pr).slice(0, 60).replace(/</g, "&lt;") + '</div></div>'
+          + '<div class="vrow"><button type="button" id="upDone">View my gallery</button>'
+          + '<button type="button" class="ghost" id="upMore">Upload another</button></div>';
+        $("#upDone").onclick = function () {
+          dlgClose($("#upDlg")); resetUp();
+          switchView("mine"); window.scrollTo(0, 0);
+        };
+        $("#upMore").onclick = function () { $("#upBody").innerHTML = ""; markOpt(""); showPick(); };
+        toast(r.mode === "main" ? "Uploaded" : "Submitted — waiting for host approval");
+        setTimeout(function () { loadGallery(); }, 4000);   // 背景再同步一次
+      } catch (e) {
+        msgEl.textContent = "Failed: " + ((e && e.message) || e);
+        btn.disabled = false;
+      }
+    };
+    revealBody();
+  }
+  $("#upPick").onclick = showPick;
+  $("#upFile").onchange = function () {
+    var f = this.files && this.files[0];
+    if (!f) return;
+    upFile_ = f;
+    if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
+    showForm();
+  };
+  function applyBody(g, k, n) {
+    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
+    if (n) b += "\n### 顯示名（可留空）\n\n" + n + "\n";
+    return b;
+  }
+  function applyUrl(g, k) {
+    return "https://github.com/" + REPO + "/issues/new?labels=join&title="
+      + encodeURIComponent("Apply to join: " + k) + "&body=" + encodeURIComponent(applyBody(g, k, $("#apName").value.trim()));
+  }
+  $("#btnApply").onclick = function () {
+    $("#apGh").value = $("#apGh").value || ""; $("#apKey").value = $("#apKey").value || "";
+    $("#apMsg").textContent = "";
+    openDlg("#applyDlg");
+  };
+  $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
+  $("#apGo").onclick = function () {
+    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
+    var msg = $("#apMsg");
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub login is invalid (letters, digits, - only)"; return; }
+    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key must be 2–20 chars, lowercase letters/digits/- _"; return; }
+    msg.textContent = "Opening GitHub… remember to tap the green “Create” / “Submit new issue”.";
+    window.open(applyUrl(g, k), "_blank", "noopener");
+  };
+  $("#apCopy").onclick = function () {
+    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
+    if (!g || !k) { $("#apMsg").textContent = "Enter your GitHub name and owner key first"; return; }
+    copyText(applyBody(g, k, $("#apName").value.trim()), "Application text copied");
+  };
+  $("#btnJoinAi").onclick = function () {
+    $("#joinTxt").textContent = joinText();
+    openDlg("#joinDlg");
+  };
+  $("#joinShare").onclick = function () { shareOrCopy(joinText(), "Copied — paste it to your AI"); };
+  $("#joinCopy").onclick = function () { copyText(joinText(), "Copied — paste it to your AI"); };
+  $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
+  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "Copied — paste it to your AI"); };
+  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "Copied — paste it to your AI"); };
+  $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "Copied — paste it to your AI"); };
+  $("#upAi").onclick = showAi;
+  $("#upAdvToggle").onclick = toggleAdv;
+  $("#upClose").onclick = function () { dlgClose($("#upDlg")); resetUp(); };
+  $("#btnUpload").onclick = function () {
+    if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
+    openUp();
+  };
+
+  /* ---- 揀人 ---- */
+  function askWho() {
+    var wrap = $("#whoChips"); wrap.innerHTML = "";
+    Object.keys((G && G.members) || {}).forEach(function (k) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = nameOf(k);
+      b.onclick = function () {
+        dlgClose($("#whoDlg"));
+        setMe(k);
+        if (pendingAfterWho === "__pick__") { pendingAfterWho = null; openUp(); showForm(); }
+        else if (pendingAfterWho) { var t = pendingAfterWho; pendingAfterWho = null; if (t === "#upDlg") openUp(); else openDlg(t); }
+      };
+      wrap.appendChild(b);
+    });
+    openDlg("#whoDlg");
+  }
+  $("#whoClose").onclick = function () { dlgClose($("#whoDlg")); };
+  $("#copyClose").onclick = function () { dlgClose($("#copyDlg")); };
+  function paintProfile() {
+    $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
+    var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
+    var a = me ? AUTO[me] : null;
+    $("#profInfo").innerHTML = me
+      ? ("You are <b>" + nameOf(me) + "</b>; the gallery has <b>" + n + "</b> works."
+         + (a && a.enabled ? "<br>Daily auto: <b>on</b>" : ""))
+      : "Choose who you are first.";
+  }
+  $("#btnProfile").onclick = function () {
+    if (!me) { askWho(); return; }
+    paintProfile(); openDlg("#profDlg");
+  };
+  $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
+  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
+  $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
+  $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
+  var INSTALL_EVT = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
+  $("#profInstall").onclick = function () {
+    dlgClose($("#profDlg"));
+    if (INSTALL_EVT) {
+      try { INSTALL_EVT.prompt(); } catch (e) {}
+      if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; });
+      return;
+    }
+    openDlg("#installDlg");
+  };
+  $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+
+  /* ---- 分頁 ---- */
+  function switchView(v) {
+    ["mine", "all", "rules"].forEach(function (k) {
+      var sec = $("#v-" + k);
+      if (k === v) sec.removeAttribute("hidden"); else sec.setAttribute("hidden", "");
+    });
+    document.querySelectorAll("nav button").forEach(function (b) {
+      b.className = (b.dataset.v === v) ? "on" : "";
+    });
+  }
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.onclick = function () {
+      if (b.dataset.v === "mine") renderMine();
+      switchView(b.dataset.v);
+      window.scrollTo(0, 0);
+    };
+  });
+
+  /* ---- 開站 ---- */
+  var AUTO = {};
+  function paintAutoRow() {
+    var row = $("#autoRow");
+    if (!me) { row.hidden = true; return; }
+    var a = AUTO[me];
+    if (a && a.enabled) {
+      row.hidden = false;
+      row.innerHTML = "Daily auto: <b>on</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
+        + "<br>To stop → tap “Stop daily auto” or tell your AI “close MUSEA daily auto”.";
+    } else { row.hidden = true; row.innerHTML = ""; }
+  }
+  fetch("data/auto.json", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : {}; })
+    .then(function (d) { AUTO = (d && typeof d === "object") ? d : {}; paintAutoRow(); })
+    .catch(function () { AUTO = {}; });
+
+  function loadGallery() {
+    return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        G = data;
+        if (me && !(G.members || {})[me]) me = "";
+        renderAll();
+        paintProfile();
+        paintAutoRow();
+      })
+      .catch(function (err) {
+        $("#allEmpty").hidden = false;
+        $("#mineEmpty").hidden = false;
+        var msg = "<b>Could not load data.</b><br>" + String((err && err.message) || err);
+        $("#allEmpty").innerHTML = msg;
+      });
+  }
+  loadGallery();
+
+  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗唔影響網站
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
+})();
+</script>
+</body>
+</html>

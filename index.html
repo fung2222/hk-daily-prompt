@@ -24,6 +24,8 @@ html,body{margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font-family:var(--sans);-webkit-font-smoothing:antialiased;
   padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 a{color:var(--acc);text-decoration:none}
+.langsw{display:inline-flex;align-items:center;margin-right:8px}
+.langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -218,7 +220,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <span class="w2">GALLERY</span>
     </div>
   </div>
-  <button class="who" id="btnProfile" type="button">我的檔案</button>
+  <span class="langsw"><a href="en.html">EN</a></span><button class="who" id="btnProfile" type="button">我的檔案</button>
 </header>
 
 <main>
@@ -261,13 +263,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p><b>只有自己的作品可以修改或刪除。</b>別人的作品只可觀看及複製提示詞；越權改動會被守門（guard）擋下。</p>
 
       <h3>作者手冊</h3>
-      <p>1. <b>加入</b>：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入。<br>
-      2. <b>上載</b>：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或選「進階」以手機選相直接上載（需 GitHub 金鑰）。<br>
-      3. <b>看與抄風格</b>：點開任何相片可看提示詞，按複製圖示即可複製。<br>
-      4. <b>管理自己的作品</b>：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張；新置頂排最前，第四張會推走最尾一張）；長按相片可拖拉排序。<br>
-      5. <b>每日自動</b>：點按「每日自動出圖」並把指示分享給你的 AI 即開；點按「關閉每日自動」即停。<b>開啟後，AI 每日按時自行創作及上載，不會再問你。</b><br>
-      6. <b>權限</b>：只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。<br>
-      7. <b>加到手機主畫面</b>：「我的檔案」→「加到手機主畫面」。</p>
+      <p>MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。</p>
+      <p><b>可以做甚麼</b><br>
+      • 看別人的作品，複製提示詞<br>
+      • 用 AI 創作自己的作品並上載<br>
+      • 點開自己的作品：改提示詞、刪除、置頂（最多三張）<br>
+      • 長按自己的相片：拖拉排序<br>
+      • 開啟「每日自動」：每日由 AI 自動出一張<br>
+      • 加到手機主畫面，像 app 一樣開啟</p>
+      <p><b>可以在這裡玩甚麼</b><br>
+      • 提示詞接龍：複製朋友的提示詞，改幾個字再創作<br>
+      • 每日一圖：開啟「每日自動」，畫廊日日有新相<br>
+      • 收集風格：遇到喜歡的提示詞就存起來，日後再用</p>
 
       <h3>AI 手冊</h3>
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>

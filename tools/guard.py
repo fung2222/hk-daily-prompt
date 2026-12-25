@@ -21,7 +21,7 @@ HOST = "fung2222"                      # 主持（唯一可以改架構）
 TRUSTED = {HOST.lower(), "github-actions[bot]"}
 
 # 只有主持可以改嘅路徑（前綴／檔名）
-PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js"]
+PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js", "en.html"]
 ITEM_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
