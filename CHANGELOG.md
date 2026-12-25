@@ -1,3 +1,7 @@
+## 2026-12-25 — 將中英文 Inline JavaScript 語法檢查加入 CI
+- 新增 `tools/check_inline_js.py`，抽取中英文頁面 inline script 並實際執行 `node --check`。
+- validate workflow 加入 Node 22 setup 及語法檢查步驟，避免只依賴靜態字串解析。
+
 ## 2026-12-25 — 修正 Guard 頭像檔名回歸測試正規表示式
 - 修正 avatar 檔名驗證 pattern，正確接受 `media/avatar-<owner>-<timestamp>.jpg`，並保留 owner 限定。
 
