@@ -70,7 +70,21 @@ def main():
         if isinstance(old, dict) and isinstance(new, dict):
             # 2) members 唔准改
             if (old.get("members") or {}) != (new.get("members") or {}):
-                errs.append("members 唔准改（加人／改名只有主持可以做）")
+                o_m = old.get("members") or {}
+                n_m = new.get("members") or {}
+                ok_avatar = (mine is not None and set(o_m) == set(n_m))
+                if ok_avatar:
+                    for k in n_m:
+                        if o_m.get(k) == n_m.get(k):
+                            continue
+                        if k != mine:
+                            ok_avatar = False; break
+                        a1 = dict(o_m.get(k) or {}); a2 = dict(n_m.get(k) or {})
+                        av = a2.pop("avatar", None); a1.pop("avatar", None)
+                        if a1 != a2 or av != "media/avatar-%s.jpg" % mine:
+                            ok_avatar = False; break
+                if not ok_avatar:
+                    errs.append("members 唔准改（加人／改名只有主持可以做；玩家只可以改自己頭像）")
 
             # 3) 只可以動自己 owner 嘅 item
             def by_id(g):
@@ -101,7 +115,10 @@ def main():
         for p in changed:
             if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg", "icon-180.png", "icon-192.png", "icon-512.png")):
                 continue
-            owner_of_file = os.path.basename(p).split("-")[0]
+            bn = os.path.basename(p)
+            if mine is not None and bn == "avatar-%s.jpg" % mine:
+                continue
+            owner_of_file = bn.split("-")[0]
             if mine is None or owner_of_file != mine:
                 errs.append(f"media 檔 {p} 唔係你自己名字開頭（要 media/<owner>-YYYYMMDD-NN.ext）")
 

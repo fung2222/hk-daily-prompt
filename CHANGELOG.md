@@ -4,6 +4,9 @@
 
 ## 2026-12-25
 
+- 作者檔案：圓形頭像（右下「+」更換，存 `media/avatar-<owner>.jpg`）＋名稱＋GitHub 連結；作者畫廊顯示頭像。guard／validate 支援頭像欄位。
+- 三項顧問建議：fine-grained 金鑰指引；AGENTS 加「中英同步」規則；CODEOWNERS 補 en.html／manifest.json／sw.js／CHANGELOG.md；README 更新。
+
 - 顧問審計修正：加入文案改為「主持批准後約 1 分鐘」；每日自動掣要先揀身份；guard 擋未登記 actor 改／刪／新增；`pin` 全部轉毫秒時間、validate 只收正整數；AI 指示改「隨機或對話指定題材」與 `<NN>` 檔名。
 
 - 全站正體書面語（中文版）；新增全英文版 `en.html`（頁首 EN／中文 切換）。

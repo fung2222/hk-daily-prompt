@@ -28,6 +28,19 @@ a{color:var(--acc);text-decoration:none}
 .langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .langsw{display:inline-flex;align-items:center;margin-right:8px}
 .langsw a{font-size:11px;letter-spacing:.08em;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.pfhead{display:flex;flex-direction:column;align-items:center;gap:6px;margin:4px 0 10px}
+.pfava{position:relative;width:92px;height:92px;border-radius:50%}
+.pfava img{width:92px;height:92px;border-radius:50%;object-fit:cover;display:block;border:1px solid var(--line);background:var(--card)}
+.pfava img:not([src]){display:none}
+.pfinit{width:92px;height:92px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:var(--card);border:1px solid var(--line);color:var(--acc2);font-size:34px}
+.pfava.hasimg .pfinit{display:none}
+.pfplus{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;border:2px solid var(--bg);
+  background:var(--acc2);color:#171513;font-size:18px;line-height:1;padding:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.pfname{font-size:18px;font-weight:700;color:var(--fg);margin-top:4px}
+.pfgh{font-size:12px;color:var(--mut)}
+.auava{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:8px;border:1px solid var(--line)}
+.auava:not([src]){display:none}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -278,7 +291,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 作者畫廊（彈窗） -->
 <dialog id="authorDlg">
   <div class="dscroll" id="authorScroll">
-    <div class="authortop"><span id="authorHead"></span></div>
+    <div class="authortop"><img id="authorAva" class="auava" alt=""><span id="authorHead"></span></div>
     <div class="grid" id="authorGrid"></div>
     <div class="empty" id="authorEmpty" hidden></div>
   </div>
@@ -387,8 +400,16 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 我的檔案 -->
 <dialog id="profDlg">
   <div class="dscroll">
-    <div class="utitle" id="profTitle">My profile</div>
-    <p class="upr" id="profInfo"></p>
+        <div class="pfhead">
+      <div class="pfava" id="profAvaWrap">
+        <img id="profAva" alt=""><div class="pfinit" id="profAvaInit"></div>
+        <button class="pfplus" id="profAvaBtn" type="button" aria-label="Change photo" title="Change photo">+</button>
+      </div>
+      <input type="file" id="profAvaFile" accept="image/*" style="display:none">
+      <div class="pfname" id="profTitle">My profile</div>
+      <div class="pfgh" id="profGh"></div>
+    </div>
+<p class="upr" id="profInfo"></p>
     <button class="uopt first" id="profUpload" type="button">
       <b>Upload work</b><span>Upload from your phone, or let AI do it</span>
     </button>
@@ -1207,9 +1228,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!hasTok) {
       h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">No key? Go to '
-        + '<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a>'
-        + ' to create a classic token and tick <b>repo</b>.</p>';
+        + '<p class="upr" style="margin:8px 0 0">No key? Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>, choose <b>Only select repositories → fung2222/hk-daily-prompt</b>, permission <b>Contents: Read and write</b>. The key stays on your phone.</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
       + '<button type="button" class="ghost" id="upCancel">Cancel</button></div>'
@@ -1329,8 +1348,57 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   $("#whoClose").onclick = function () { dlgClose($("#whoDlg")); };
   $("#copyClose").onclick = function () { dlgClose($("#copyDlg")); };
+
+  function avatarSrc(o){ var m=(G && G.members && G.members[o]) || {}; return m.avatar || ""; }
+  function paintAvatar(){
+    if (!me) return;
+    var src = avatarSrc(me);
+    var img = $("#profAva"), wrap = $("#profAvaWrap");
+    if (img) { if (src) img.src = src; else img.removeAttribute("src"); }
+    if (wrap) wrap.classList.toggle("hasimg", !!src);
+    var ini = $("#profAvaInit"); if (ini) ini.textContent = (nameOf(me) || "?").slice(0,1).toUpperCase();
+    var gh = $("#profGh");
+    if (gh) {
+      var m = (G && G.members && G.members[me]) || {};
+      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
+    }
+  }
+  async function saveAvatar(file){
+    if (!file) return;
+    if (!needToken()) return;
+    try {
+      var bmp = await compressAvatar(file);
+      var b64 = b64FromBuf(await bmp.arrayBuffer());
+      var path = "media/avatar-" + me + ".jpg";
+      var sha = null;
+      try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
+      await ghPut(path, b64, "avatar " + me, "main", sha);
+      var r = await saveGalleryEdit(function (d) {
+        if (!d.members) d.members = {};
+        if (!d.members[me]) d.members[me] = {};
+        d.members[me].avatar = path;
+      }, "gallery " + me + ": avatar");
+      if (G && G.members && G.members[me]) G.members[me].avatar = path;
+      paintProfile(); toast(r.mode === "pr" ? "已提交，等待主持批准" : "頭像已更新");
+    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
+  }
+  function compressAvatar(file){
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () {
+        var s = Math.min(img.width, img.height);
+        var c = document.createElement("canvas"); c.width = 256; c.height = 256;
+        var x = c.getContext("2d");
+        x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+        c.toBlob(function (b) { b ? resolve(b) : reject(new Error("無法壓縮相片")); }, "image/jpeg", 0.88);
+      };
+      img.onerror = function () { reject(new Error("無法讀取相片")); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
+    paintAvatar();
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
@@ -1343,6 +1411,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     paintProfile(); openDlg("#profDlg");
   };
   $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
+  $("#profAvaBtn").onclick = function () { if (!me) { askWho(); return; } $("#profAvaFile").value = ""; $("#profAvaFile").click(); };
+  $("#profAvaFile").onchange = function () { var f = this.files && this.files[0]; if (f) saveAvatar(f); };
   $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };

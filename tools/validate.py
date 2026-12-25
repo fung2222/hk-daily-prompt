@@ -98,6 +98,13 @@ def main():
     for k, v in members.items():
         if not isinstance(v, dict) or not str(v.get("name") or "").strip():
             errs.append(f"gallery.json: member {k!r} 要有 name")
+            continue
+        av = v.get("avatar")
+        if av is not None:
+            if not isinstance(av, str) or not av.startswith("media/") or not os.path.isfile(os.path.join(ROOT, av)):
+                errs.append(f"gallery.json: member {k!r} 嘅 avatar 要係 media/ 之下存在嘅圖")
+            elif os.path.getsize(os.path.join(ROOT, av)) > MAX_BYTES:
+                errs.append(f"gallery.json: member {k!r} 嘅 avatar 太大（>2MB）")
 
     items = gal.get("items")
     if not isinstance(items, list):
