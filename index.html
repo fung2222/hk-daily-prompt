@@ -51,6 +51,11 @@ a{color:var(--acc);text-decoration:none}
 .installbar{display:block;width:calc(100% - 32px);margin:0 auto 14px;padding:12px 14px;border:1px solid var(--acc2);
   border-radius:12px;background:var(--card);color:var(--acc2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
 .installbar[hidden]{display:none}
+#vpeek{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;display:none;will-change:transform}
+#vpeek[src]{display:block}
+#vprog{display:none;position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.14);z-index:6}
+#viewer.clean #vprog{display:block}
+#vprogBar{display:block;height:100%;width:0;background:var(--acc2)}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -315,7 +320,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 放大睇 -->
 <dialog id="viewer">
   <div id="vstage">
-    <img id="vimg" alt="">
+    <img id="vimg" alt=""><img id="vpeek" alt="">
     <div id="vtop">
       <div class="vwho">
         <button id="vauthor" type="button"></button><span id="vdate"></span><span id="vmodel" class="vmodel" hidden></span>
@@ -324,6 +329,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     </div>
     <div id="vpromptBox"><div id="vprompt"></div></div>
     <div id="veditWrap"></div>
+    <div id="vprog"><i id="vprogBar"></i></div>
     <div id="vbar">
       <div class="vgrp">
         <button id="vshare" class="vbtn" type="button" aria-label="分享或設為桌布" title="分享或設為桌布"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg></button>
@@ -801,6 +807,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
     if (typeof vzReset === "function") vzReset();
+    if (typeof vAutoStart === "function" && $("#viewer") && $("#viewer").classList.contains("clean")) setTimeout(vAutoStart, 320);
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
@@ -830,6 +837,37 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var mx = Math.max(0, (w * VZ.s - w) / 2), my = Math.max(0, (h * VZ.s - h) / 2);
     VZ.x = Math.max(-mx, Math.min(mx, VZ.x)); VZ.y = Math.max(-my, Math.min(my, VZ.y));
   }
+
+  /* ---- smooth slide + auto play ---- */
+  function vSlideTo(idx, animate) {
+    if (idx < 0 || idx >= view.length || idx === viewIdx) return;
+    var st = $("#vstage"), W = st.clientWidth, cur = $("#vimg"), pk = $("#vpeek");
+    var dir = idx > viewIdx ? 1 : -1;
+    pk.src = view[idx].media;
+    pk.style.transition = "none"; pk.style.transform = "translateX(" + (dir * W) + "px)";
+    if (!animate) { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); return; }
+    cur.style.transition = "transform .3s cubic-bezier(.22,.61,.36,1)";
+    requestAnimationFrame(function () {
+      pk.style.transition = "transform .3s cubic-bezier(.22,.61,.36,1)";
+      cur.style.transform = "translateX(" + (-dir * W) + "px)";
+      pk.style.transform = "translateX(0px)";
+    });
+    setTimeout(function () { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); }, 300);
+  }
+  function vAutoStop() {
+    if (VZ.autoT) clearTimeout(VZ.autoT); VZ.autoT = null;
+    var bar = $("#vprogBar"); if (bar) { bar.style.transition = "none"; bar.style.width = "0%"; }
+  }
+  function vAutoStart() {
+    vAutoStop();
+    if (view.length < 2) return;
+    if (!$("#viewer").classList.contains("clean")) return;
+    var bar = $("#vprogBar"); if (!bar) return;
+    bar.style.transition = "none"; bar.style.width = "0%"; void bar.offsetWidth;
+    bar.style.transition = "width 10s linear"; bar.style.width = "100%";
+    VZ.autoT = setTimeout(function () { var nxt = viewIdx + 1; if (nxt >= view.length) nxt = 0; vSlideTo(nxt, true); }, 10000);
+  }
+
   (function () {
     var st = $("#vstage"); if (!st) return;
     st.style.touchAction = "none";
@@ -855,6 +893,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         var dx = e.clientX - VZ.sx, dy = e.clientY - VZ.sy;
         VZ.moved = Math.max(VZ.moved, Math.abs(dx) + Math.abs(dy));
         if (VZ.s > 1) { VZ.x += (e.movementX || 0); VZ.y += (e.movementY || 0); vzClamp(); vzApply(); }
+        else if (Math.abs(dx) > 4) {
+          var pdir = dx < 0 ? 1 : -1;
+          if (!VZ.pdir) { VZ.pdir = pdir; var tgt = viewIdx + pdir; var pk0 = $("#vpeek");
+            if (tgt < 0 || tgt >= view.length) { VZ.pdir = null; } else { pk0.src = view[tgt].media; } }
+          if (VZ.pdir) { var im0 = $("#vimg"), pk1 = $("#vpeek"), W0 = st.clientWidth;
+            VZ.wipe = true; im0.style.transition = "none"; pk1.style.transition = "none";
+            im0.style.transform = "translateX(" + dx + "px)";
+            pk1.style.transform = "translateX(" + (pdir * W0 + dx) + "px)"; }
+        }
       }
     });
     function up(e) {
@@ -865,12 +912,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (!had || ids.length) return;
       if (VZ.s > 1 && VZ.s <= 1.08) { vzReset(); }
       var dx = e.clientX - VZ.sx, dy = e.clientY - VZ.sy;
-      if (VZ.s > 1) { if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) { if (viewIdx < view.length - 1) { viewIdx++; vzReset(); paintViewer(); } } else { if (viewIdx > 0) { viewIdx--; vzReset(); paintViewer(); } } } return; }
-      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.3) {
-        if (dx < 0) { if (viewIdx < view.length - 1) { viewIdx++; vzReset(); paintViewer(); } }
-        else { if (viewIdx > 0) { viewIdx--; vzReset(); paintViewer(); } }
+      if (VZ.wipe && VZ.pdir) {
+        var W1 = st.clientWidth, go = Math.abs(dx) > W1 * 0.22;
+        var im1 = $("#vimg"), pk2 = $("#vpeek");
+        VZ.wipe = false; VZ.pdir = null;
+        if (go) { var t2 = viewIdx + (dx < 0 ? 1 : -1); if (t2 >= 0 && t2 < view.length) { vSlideTo(t2, true); } else { im1.style.transition = ""; im1.style.transform = ""; pk2.style.transition = ""; pk2.style.transform = ""; pk2.removeAttribute("src"); } }
+        else { im1.style.transition = "transform .25s ease-out"; im1.style.transform = ""; pk2.style.transition = "transform .25s ease-out"; pk2.style.transform = "translateX(" + ((dx < 0 ? 1 : -1) * W1) + "px)"; setTimeout(function () { pk2.removeAttribute("src"); }, 260); }
         return;
       }
+      if (VZ.s > 1) { if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 1.6) { vSlideTo(viewIdx + (dx < 0 ? 1 : -1), true); } return; }
       if (VZ.moved < 10 && Date.now() - VZ.st < 320) {
         var now = Date.now();
         if (now - VZ.lastTap < 300) { VZ.s = VZ.s > 1 ? 1 : 2.2; VZ.x = 0; VZ.y = 0; vzApply(); VZ.lastTap = 0; e.preventDefault(); }
@@ -884,6 +934,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vstage").addEventListener("click", function (e) {
     if (e.target.closest("button, #vpromptBox, #veditWrap")) return;
     $("#viewer").classList.toggle("clean");
+    if ($("#viewer").classList.contains("clean")) vAutoStart(); else vAutoStop();
   });
   $("#vshare").onclick = async function () {
     var it = view[viewIdx]; if (!it) return;
@@ -905,8 +956,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       toast("已下載圖片，可在相簿設為桌布");
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
   };
-  $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
-  $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
+  $("#vprev").onclick = function () { vSlideTo(viewIdx - 1, true); };
+  $("#vnext").onclick = function () { vSlideTo(viewIdx + 1, true); };
   ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
