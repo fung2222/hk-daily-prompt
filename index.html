@@ -1224,6 +1224,13 @@ button:focus-visible,a:focus-visible{
   };
   $("#vprev").onclick = function () { vSlideTo(viewIdx - 1, true); };
   $("#vnext").onclick = function () { vSlideTo(viewIdx + 1, true); };
+  document.addEventListener("keydown", function (e) {
+    if (!$("#viewer").open || e.altKey || e.ctrlKey || e.metaKey) return;
+    var a = document.activeElement;
+    if (a && a.closest && a.closest("input,textarea,select,[contenteditable=true]")) return;
+    if (e.key === "ArrowLeft") { e.preventDefault(); vSlideTo(viewIdx - 1, true); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); vSlideTo(viewIdx + 1, true); }
+  });
   ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg", "#cpDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
