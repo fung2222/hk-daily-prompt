@@ -845,22 +845,43 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#veditWrap").innerHTML = "";
   }
 
-  var WL_STEPS = [ "<span class=\"wnum\">1</span>MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "<span class=\"wnum\">2</span>Want to join? You need a GitHub account. Tap “Apply to join”, fill in your GitHub name and the name you want; the host approves and you are added in about a minute.", "<span class=\"wnum\">3</span>Once you are in, tap “Join MUSEA Gallery in one tap”, copy the instruction and paste it to your AI (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…); the AI creates and uploads for you.", "<span class=\"wnum\">4</span>Then you can: browse, copy prompts, edit your own works, turn on daily auto, and add the site to your home screen." ];
   var WL_I = 0;
+  function wlBtn(txt, fn, cls) {
+    var bt = $("#wlBtns"); var b = document.createElement("button"); b.type = "button";
+    if (cls) b.className = cls; b.textContent = txt; b.onclick = fn; bt.appendChild(b); return b;
+  }
   function wlShow() {
     var b = $("#wlBody"), bt = $("#wlBtns");
-    var st = WL_STEPS[WL_I];
-    b.innerHTML = '<div class="wprog">' + (WL_I + 1) + ' / ' + WL_STEPS.length + '</div>' + st;
     bt.innerHTML = "";
-    var next = document.createElement("button"); next.type = "button";
-    next.textContent = WL_I < WL_STEPS.length - 1 ? "Next" : "Done";
-    next.onclick = function () { if (WL_I < WL_STEPS.length - 1) { WL_I++; wlShow(); } else { wlClose(); } };
-    bt.appendChild(next);
-    if (WL_I === WL_STEPS.length - 1) {
-      var go = document.createElement("button"); go.type = "button"; go.className = "ghost";
-      go.textContent = "Open the Rules page";
-      go.onclick = function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); };
-      bt.appendChild(go);
+    var prog = '<div class="wprog">' + (WL_I + 1) + ' / 4</div>';
+    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, share the instruction below with your AI (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…); it creates and uploads for you.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
+    if (WL_I === 0) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
+      wlBtn("Next", function () { WL_I = 1; wlShow(); });
+      wlBtn("Returning player: pick your name", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
+    } else if (WL_I === 1) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">2</span>' + TX[1] + '</div>'
+        + '<div class="uplabel">GitHub username</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
+        + '<div class="uplabel">Name you want (owner key, 2–20 lowercase letters/digits/-_)</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
+        + '<div class="uplabel">Display name (optional)</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
+        + '<div class="ucopied" id="wlMsg"></div>';
+      wlBtn("Submit", function () {
+        var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
+        var msg = $("#wlMsg");
+        if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "Invalid GitHub username"; return; }
+        if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "Owner key must be 2–20 lowercase letters/digits/-_"; return; }
+        msg.textContent = "GitHub opened — press the green Create / Submit new issue.";
+        window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
+        WL_I = 2; wlShow();
+      });
+    } else if (WL_I === 2) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">3</span>' + TX[2] + '</div><pre class="tpl" style="max-height:180px;overflow:auto">' + joinText().replace(/</g, "&lt;") + '</pre>';
+      wlBtn("Share with my AI", function () { copyText(joinText(), "Copied — paste it to your AI"); });
+      wlBtn("Next", function () { WL_I = 3; wlShow(); }, "ghost");
+    } else {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">4</span>' + TX[3] + '</div>';
+      wlBtn("Done", function () { wlClose(); });
+      wlBtn("Open Rules", function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); }, "ghost");
     }
   }
   function wlClose() { try { localStorage.setItem("musea.welcomed", "1"); } catch (e) {} dlgClose($("#wlDlg")); }

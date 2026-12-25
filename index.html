@@ -843,22 +843,43 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#veditWrap").innerHTML = "";
   }
 
-  var WL_STEPS = [ "<span class=\"wnum\">1</span>MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "<span class=\"wnum\">2</span>想加入？需要一個 GitHub 帳戶。按「申請加入」，填你的 GitHub 名稱和想用的名字；主持批准後約 1 分鐘自動加入。", "<span class=\"wnum\">3</span>加入後，按「一鍵加入 MUSEA Gallery」複製指示，貼給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…），AI 會自己創作及上載。", "<span class=\"wnum\">4</span>之後可以：睇相、複製提示詞、修改自己作品、每日自動出圖、加到手機主畫面。" ];
   var WL_I = 0;
+  function wlBtn(txt, fn, cls) {
+    var bt = $("#wlBtns"); var b = document.createElement("button"); b.type = "button";
+    if (cls) b.className = cls; b.textContent = txt; b.onclick = fn; bt.appendChild(b); return b;
+  }
   function wlShow() {
     var b = $("#wlBody"), bt = $("#wlBtns");
-    var st = WL_STEPS[WL_I];
-    b.innerHTML = '<div class="wprog">' + (WL_I + 1) + ' / ' + WL_STEPS.length + '</div>' + st;
     bt.innerHTML = "";
-    var next = document.createElement("button"); next.type = "button";
-    next.textContent = WL_I < WL_STEPS.length - 1 ? "下一步" : "完成";
-    next.onclick = function () { if (WL_I < WL_STEPS.length - 1) { WL_I++; wlShow(); } else { wlClose(); } };
-    bt.appendChild(next);
-    if (WL_I === WL_STEPS.length - 1) {
-      var go = document.createElement("button"); go.type = "button"; go.className = "ghost";
-      go.textContent = "看規則頁";
-      go.onclick = function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); };
-      bt.appendChild(go);
+    var prog = '<div class="wprog">' + (WL_I + 1) + ' / 4</div>';
+    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，把下面指示分享給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…），它會自己創作及上載。", "完成！你可以在「我的畫廊」睇自己作品、「全部」睇大家作品、在「規則」睇三本手冊。"];
+    if (WL_I === 0) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
+      wlBtn("下一步", function () { WL_I = 1; wlShow(); });
+      wlBtn("我係舊玩家：揀返身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
+    } else if (WL_I === 1) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">2</span>' + TX[1] + '</div>'
+        + '<div class="uplabel">GitHub 登入名</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
+        + '<div class="uplabel">想用的名字（owner key，2–20 字小寫英數／-_）</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
+        + '<div class="uplabel">顯示名（可留空）</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
+        + '<div class="ucopied" id="wlMsg"></div>';
+      wlBtn("提交申請", function () {
+        var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
+        var msg = $("#wlMsg");
+        if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
+        if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
+        msg.textContent = "已開啟 GitHub — 記得按綠色「Create」／「Submit new issue」。";
+        window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
+        WL_I = 2; wlShow();
+      });
+    } else if (WL_I === 2) {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">3</span>' + TX[2] + '</div><pre class="tpl" style="max-height:180px;overflow:auto">' + joinText().replace(/</g, "&lt;") + '</pre>';
+      wlBtn("分享給我的 AI", function () { copyText(joinText(), "已複製——請貼給你的 AI"); });
+      wlBtn("下一步", function () { WL_I = 3; wlShow(); }, "ghost");
+    } else {
+      b.innerHTML = prog + '<div class="wstep"><span class="wnum">4</span>' + TX[3] + '</div>';
+      wlBtn("完成", function () { wlClose(); });
+      wlBtn("看規則頁", function () { wlClose(); switchView("rules"); window.scrollTo(0, 0); }, "ghost");
     }
   }
   function wlClose() { try { localStorage.setItem("musea.welcomed", "1"); } catch (e) {} dlgClose($("#wlDlg")); }
