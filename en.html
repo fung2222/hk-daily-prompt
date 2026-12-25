@@ -625,7 +625,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/hk-daily-prompt, Contents: Read and write.</p>
     <div class="uplabel">Paste key</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
-    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save key</button><button type="button" class="ghost" id="tokClear">Clear saved key</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
   </div>
   <button class="dlgclose" id="tokClose" type="button">Close</button>
 </dialog>
@@ -1800,7 +1800,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (v) localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("Key saved"); paintProfile(); };
+  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (!v) { toast("Enter a key first"); return; } localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("Key saved"); paintProfile(); };
+  $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Saved key cleared from this device"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
