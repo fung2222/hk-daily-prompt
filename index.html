@@ -873,7 +873,10 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else DRAG.grid.insertBefore(DRAG.cell, tgt.nextSibling);
   }, { passive: false });
   document.addEventListener("touchmove", function (e) { if (DRAG) e.preventDefault(); }, { passive: false });
+  document.addEventListener("pointerup", function () { if (DRAG) endDrag(); });
+  document.addEventListener("pointercancel", function () { if (DRAG) endDrag(); });
   async function endDrag() {
+    if (!DRAG) return;
     var d = DRAG; DRAG = null;
     window.__dragEnd = Date.now();
     if (d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
