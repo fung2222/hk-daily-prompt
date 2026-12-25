@@ -13,14 +13,14 @@ The following fixes are now on `main`:
 
 - **Guard ownership protection:** non-host edits are checked against both the original and resulting owner. A member cannot take over another member's existing item by rewriting its `owner`. Member records now permit only the current member's own `avatar` change; changing `model` or any other member field is rejected.
 - **Guard regression tests:** `tools/test_guard.py` contains 10 tests covering ownership takeover, own-item edits, owner transfer, unregistered additions, deletion of others' works, and member-field restrictions. CI runs these tests.
-- **AI instruction consistency:** Chinese and English `joinText()`, `aiPromptText()`, `cpFullText()` and `autoOnText()` now specify 9:16, JPG, ≤2 MB, required prompt, actual model name, full gallery item fields, ISO +08:00 timestamp, validation, commit/push or PR, and the manual-upload fallback. Daily auto instructions update `data/auto.json.last` only after a successful upload.
+- **AI instruction consistency:** Chinese and English `joinText()`, `aiPromptText()`, `cpFullText()` and `autoOnText()` specify the correct join/upload separation, 9:16 JPG, ≤2 MB, required prompt, actual model name, gallery fields, ISO +08:00 timestamp, validation, commit/push or PR, and manual-upload fallback. Daily auto instructions require a real persistent scheduler and update `data/auto.json.last` only after a successful upload. The website's `enabled` flag records a preference; it does not verify that an external AI scheduler is running.
 - **Instruction formatting:** copied/shared AI instructions use real line breaks.
 - **Mobile accessibility:** Viewer controls and prompt-builder chips have minimum 44×44 px touch targets.
 - **Viewer performance:** only the adjacent previous/next artwork is preloaded; the whole gallery is no longer downloaded on opening the viewer.
 - **PWA assets:** favicon URL is versioned; service worker cache is versioned in `sw.js`; inspect that file for the current value.
 - **CI checks:** `tools/check_inline_js.py` extracts the Chinese and English inline scripts and runs `node --check`. CI also runs the 10 Guard unit tests, `tools/validate.py` and `tools/guard.py`.
 
-**Latest verified CI:** Node syntax check passed for both pages; 10 Guard tests passed; gallery validation passed with 1 member and 11 works; Guard command passed. The Pages build and deployment workflow must also be checked after each push.
+**Previously verified CI (commit-specific):** the validation run recorded in the 2026-12-25 audit passed Node syntax checks for both pages, 10 Guard tests, gallery validation and the Guard command. At the later data snapshot there were 1 member and 13 works, with 6 legacy works lacking `model`. This does not validate later commits. Always check the Actions run for the exact current `main` head before claiming that the latest code passed or was deployed.
 
 **Guard CI caveat:** a push by repository owner `fung2222` runs `guard.py` in trusted-host mode, which intentionally skips non-host restrictions. The 10 unit tests directly exercise the non-host permission helpers. Do not interpret a host push's `guard OK` line alone as proof that an untrusted PR path was exercised.
 
@@ -134,7 +134,7 @@ The canonical gallery record is in `data/gallery.json`. A typical artwork item c
 - `media`: path under `media/`;
 - `prompt`: required text; prompt sharing is a core product feature;
 - `at`: ISO timestamp;
-- `model`: optional for manual uploads; required in AI-generated upload instructions and must name the actual model used (≤40 characters).
+- `model`: optional for manual uploads and legacy records; required for new AI uploads and must name the actual model used (≤40 characters).
 - `ord`: optional integer for manual ordering.
 
 Keep the validator as the source of truth for exact constraints. Current project rules include image files under `media/`, size limit of 2 MB and preferred 9:16 ratio. Do not bypass validation or fabricate records.
