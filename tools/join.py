@@ -47,6 +47,7 @@ def main():
     login = pick(sec, "GitHub 登入名", "GitHub login", "GitHub")
     key = pick(sec, "owner key", "key").lower()
     name = pick(sec, "顯示名", "display name", "Display name") or login
+    name = re.sub(r"[<>&\"'`\\]", "", name).strip()[:20] or login
 
     if not GH_RE.match(login):
         print(f"FAIL GitHub 登入名唔啱：{login!r}")
