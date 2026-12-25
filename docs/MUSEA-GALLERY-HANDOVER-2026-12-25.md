@@ -3,6 +3,63 @@
 > **Updated:** 2026-12-25  
 > **Purpose:** This is the current source of truth for the AI project manager or any future maintainer. Read this document and `AGENTS.md` before making changes. If the older root `HANDOVER.md` conflicts with this document, this document wins.
 
+## 0. 本次完整交接摘要（2026-12-25，下一位 AI 必讀）
+
+### 專案目前狀態
+- **正式網站**：https://fung2222.github.io/hk-daily-prompt/
+- **Repo / branch**：`fung2222/hk-daily-prompt` / `main`
+- **目前已核實 HEAD**：`1792862b993ea34b7e8f35677689cdeb699ef1aa`
+- **最新驗證 CI**：[validate #309](https://github.com/fung2222/hk-daily-prompt/actions/runs/51799619995) — completed / success。
+- **最新 GitHub Pages 部署**：[Pages deployment](https://github.com/fung2222/hk-daily-prompt/actions/runs/51799619062) — completed / success。這只代表部署流程成功，不等於已完成真手機視覺及互動驗收。
+- **Service Worker cache**：`musea-v25`（唯一準確來源是 `sw.js`；每次改前端後按需要遞增）。
+- **產品方向**：朋友共用的 AI 直幅手機桌布／作品與提示詞畫廊。保留現有三分頁和手機版佈局，不要自行改造成每日挑戰、遊戲或社交排行榜。
+
+### 本輪已完成工作
+1. 修正「我的畫廊」新 AI 作品排序：未有手動 `ord` 的作品先按 `at` 新至舊；AI 新上載仍必須按 owner 最小 `ord - 1` 設定排序，舊手動排序保留。
+2. 統一中英文 AI 指示：9:16 JPG、≤2MB、完整 prompt、實際 model、ISO +08:00 時間、`ord`、validate、commit/push 或 PR，以及無權限時的 fallback。
+3. 修正複製出去的指示換行，避免顯示字面 `\\n`。
+4. 刪除中英文頁面未使用及過時的 JSON 範例函數。
+5. 修正「每日自動」狀態誤導：`data/auto.json.enabled` 只表示使用者偏好，並不能證明外部 AI 排程已建立或正在執行；只有 AI 真正建立持續排程才可回報已啟用。
+6. 精簡 `AGENTS.md` 開工閱讀流程，避免每次要求 AI 閱讀所有手冊及整份歷史紀錄。
+7. 更新本交接文件及 CHANGELOG，修正舊 CI 數字及歷史 cache 版本描述。
+8. 靜態核對中英文頁面 ID：兩頁各 152 個 ID，沒有重複，ID 序列一致。
+9. 最新 HEAD 的驗證 CI 和 Pages 部署均已成功。
+
+### 尚未完成／不可假裝已完成
+- 尚未用真實 Android 手機及 PWA 完成全流程 QA。
+- 尚未完成 390×844 實際瀏覽器互動、console error、破圖及橫向溢位檢查。
+- 尚未實際完成一次手機圖片上載／GitHub token 寫入測試。
+- **GitHub token 安全流程仍待專項審核**：目前文件記錄 token 放在瀏覽器 `localStorage`，中英文頁均有清除入口；但本輪未逐行審核 token 儲存、讀取、API header、錯誤訊息、權限 scope、清除後狀態及任何意外輸出。不可聲稱 token 安全審核已通過。
+- 未驗證外部 AI 是否真的有持續排程能力；網站本身不執行每日生成。
+
+### 下一位 AI 的工作順序（請依次執行，不要跳步）
+**第一階段 — 先做 GitHub token／手機上載安全審核**
+1. 先讀 `AGENTS.md`、本文件、`docs/MUSEA-DESIGN-SYSTEM.md`，再讀中英文上載／token 相關程式。
+2. 逐項追查 token 的輸入、保存、讀取、清除、API request、錯誤處理及畫面提示；確認 token 不會寫入 repo、URL、console、toast、錯誤回報或 gallery JSON。
+3. 核對 fine-grained token 最小權限、repo 限定、Contents read/write 的實際需要；確認一般訪客沒有 collaborator 權限時，畫面及指示不會承諾可直接推送 main。
+4. 審核圖片選取、預覽、9:16 crop、壓縮、≤2MB、檔案命名、JSON 新增、commit、失敗回復，以及重複點擊／網絡中斷情況。
+5. 中英文必須逐項一致。先列出發現及風險等級，再作最小修正；不得為方便而放寬 Guard 或 repository 權限。
+6. 若發現任何高風險 token 暴露，先修復並加測試，再進行其他 UX 工作。
+
+**第二階段 — 手機真實操作驗收**
+1. 在 Android Chrome 及已安裝 PWA 測試；如可行，再用 iPhone Safari。
+2. 至少測試：三個分頁、作品 viewer、提示詞展開／複製、上一張／下一張、縮放／拖拉、三條上載路徑、身份選擇、token 輸入／清除、英文切換、Rules 手冊、底部導覽。
+3. 使用測試圖片驗證預覽與錯誤提示；未經主持同意，不要上載測試作品到正式 gallery。
+4. 記錄裝置、瀏覽器、視窗尺寸、步驟、預期結果、實際結果及截圖；不要把 CI 當作真機 QA。
+
+**第三階段 — 修正、驗證及發佈**
+1. 只修復已確認問題，避免大改版；保留三分頁、現有手機佈局及作品優先原則。
+2. 修改 `index.html` 必須同步 `en.html`；更新 CHANGELOG 最頂；更新本 handover 的已完成／未完成狀態。
+3. 前端改動按需要更新 `sw.js` cache。
+4. 執行 `python3 tools/check_inline_js.py`、`python3 -m unittest discover -s tools -p 'test_guard.py'`、`python3 tools/validate.py` 及 `GUARD_ALLOW_LOCAL=1 python3 tools/guard.py`。
+5. push 後核對**同一個最新 main HEAD** 的 validate 及 Pages deployment 均成功；再測正式網站。
+6. 最後交付：修正清單、風險清單、CI/部署連結、真機測試矩陣、未完成事項及下一步。每一項標示「已驗證／未驗證」，不可誇大。
+
+### 給下一位 AI 的執行提示
+你是 MUSEA Gallery 的維護 AI。請接手本 handover，不要重新設計整個網站，也不要只給抽象建議。先核對 GitHub main 最新 HEAD 和 Actions，再按上面的第一階段開始，直接檢查 token／手機上載程式。先提交一份有證據的審核結果；若有明確問題，提出最小修正並實作、測試、同步中英文、更新文件及 push。沒有真手機測試環境時，清楚標示待使用者實測。永遠不要要求使用者把 GitHub token 貼到聊天或交接文件。
+
+---
+
 ## Latest repair update — 2026-12-25
 
 - **My Gallery newest-first fix:** items without a manual `ord` appear before manually ordered items and sort by `at` newest-first. AI upload instructions require each new item to receive an `ord` one lower than that owner's current minimum (decrement for each additional item in a batch), so new AI works appear at the top while existing manual order is preserved.
