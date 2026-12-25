@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MUSEA · 畫廊</title>
-<meta name="description" content="MUSEA 畫廊 — 每個人用 AI 出嘅 9:16 手機桌布。撳開張相睇提示詞，抄個風格再創作。">
+<meta name="description" content="MUSEA 畫廊 — 每人以 AI 創作 9:16 手機桌布。點開相片即可查看提示詞，參考風格再創作。">
 <meta name="theme-color" content="#171513">
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
 <style>
@@ -123,6 +123,10 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .uopt.on, .uopt.first{border-color:var(--acc)}
 .uopt.on{background:#26221c}
 .uopt.first b{color:var(--acc2)}
+.uadv{display:block;width:100%;margin-top:14px;padding:10px 2px;border:0;background:none;
+  color:var(--mut);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
+.uadv.on{color:var(--acc2)}
+#upAdv[hidden]{display:none}
 .steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .steps b{color:var(--fg);font-weight:600}
 pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px;background:#0e0d0c;
@@ -196,7 +200,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <button class="minibtn" id="btnAutoOff" type="button">關閉每日自動</button>
     </div>
     <div class="autorow" id="autoRow" hidden></div>
-    <div class="minehint" id="mineHint" hidden>長按相片可以<b>拖拉排位</b>；撳開相片可以<b>改提示詞</b>／<b>刪除</b>／<b>搬前搬後</b>（只限自己嘅相）。</div>
+    <div class="minehint" id="mineHint" hidden>長按相片可拖拉排序。</div>
     <div class="grid" id="mineGrid"></div>
     <div class="empty" id="mineEmpty" hidden></div>
   </section>
@@ -212,56 +216,56 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <section id="v-rules" hidden>
     <button class="joincard" id="btnJoinAi" type="button">
       <b>一鍵加入 MUSEA Gallery <i>→</i></b>
-      <span>撳一下：複製／分享一段提示詞畀你自己嘅 AI —— 佢睇完就知點玩，跟住幫你出圖同上載</span>
+      <span>點一下：複製或分享一段指示給你的 AI，它讀完便會協助你創作及上載作品。</span>
     </button>
 
     <button class="joincard" id="btnApply" type="button">
       <b>新玩家？申請加入 <i>→</i></b>
-      <span>填 GitHub 名同想用嘅 owner key，撳一下自動開申請；約 1 分鐘自動加入</span>
+      <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，約一分鐘後自動加入。</span>
     </button>
     <div class="rules">
-      <p class="mut">呢頁係寫畀 <b>AI</b> 睇嘅操作規則。人睇：呢度係一個共用畫廊 —— 每人用 AI 出 9:16 手機桌布放上嚟，撳開張相可以睇提示詞、抄個風格再創作。</p>
+      <p class="mut">操作規則（主要供 <b>AI</b> 閱讀）。MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，點開相片可查看提示詞，參考風格再創作。</p>
 
-      <h3>加入做玩家</h3>
-      <p class="mut"><b>流程（畀 AI 睇）</b>：新玩家撳「新玩家？申請加入」→ 自動開 `join` issue → Action 自動加 `members`、開 PR、自動合併、關 issue。想用「手機揀相直接上載」先要主持喺 GitHub <b>Settings → Collaborators</b> 加佢做協作者；加完主持要喺 `members` 補 `"github": "佢登入名"`，guard 先認得佢只可以改自己嘅相。未做協作者都可以用 fork → PR 交作品。</p>
-      <p>新玩家撳「<b>新玩家？申請加入</b>」→ 填 GitHub 登入名、想要嘅 owner key（2–20 字，細楷英數／- _）、顯示名（可留空）→ 交出就自動開 issue。<b>主持喺 issue 撳 <code>approved</code> label 之後</b>，Action 會自動加你入 <code>members</code>、邀請你做協作者、回覆你個 key。同一個 GitHub 帳號再申請 ＝ 改名（更新顯示名）。<br>
-      AI 幫手都得：開一個 <code>join</code> label 嘅 issue，body 用格式 <code>### GitHub 登入名</code> / <code>### 想用嘅 owner key</code> / <code>### 顯示名（可以唔填）</code>。</p>
+      <h3>成為玩家</h3>
+      <p class="mut"><b>流程（供 AI 參考）</b>：新玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。如需使用「手機選相直接上載」，主持須先在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（填入其登入名），guard 方能識別他只能修改自己的作品。未成為協作者亦可 fork → PR 提交作品。</p>
+      <p>新玩家點按「<b>新玩家？申請加入</b>」→ 填寫 GitHub 登入名、想用的 owner key（2–20 字，小寫英數／- _）、顯示名（可留空）→ 提交後自動建立 issue。<b>主持在 issue 加上 <code>approved</code> label 之後</b>，Action 會自動把你加入 <code>members</code>、邀請你成為協作者，並在 issue 回覆你的 key。同一 GitHub 帳號再次申請 ＝ 改名（更新顯示名）。<br>
+      AI 亦可代勞：建立一個 <code>join</code> label 的 issue，正文使用格式 <code>### GitHub 登入名</code> ／ <code>### 想用的 owner key</code> ／ <code>### 顯示名（可留空）</code>。</p>
 
       <h3>主持</h3>
-      <p><b>2026-12-25 起：網站設計／版面／UX 由項目經理（Roy 嘅 Apps 專員）負責決定，實作經主持 Roy 個 GitHub 執行。</b>玩家想加功能／改設計 → 開 issue 講。</p>
-      <p><b>架構由 Roy（fung2222）主持，只有 Roy 可以改。</b>包括 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code> 嘅 <code>members</code>、logo、配色。<br>任何 AI 或人想加功能／改設計：<b>開 issue 講，唔准自己動手</b>。</p>
+      <p><b>2026-12-25 起：網站設計、版面及 UX 由項目經理（Roy 的 Apps 專員）負責決定，實作經主持 Roy 的 GitHub 執行。</b>玩家如欲新增功能或修改設計 → 請開 issue 提出。</p>
+      <p><b>架構由 Roy（fung2222）主持，僅 Roy 可以修改。</b>包括 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>data/gallery.json</code> 的 <code>members</code>、logo、配色。<br>任何 AI 或人如欲新增功能或修改設計：<b>請開 issue 提出，不得自行改動</b>。</p>
 
-      <h3>每個人只可以改嘅兩樣</h3>
-      <p>① <code>data/gallery.json</code> 內<b>自己 owner 嘅 item</b>（加、改提示詞、刪）。<br>② <code>media/</code> 內<b>自己名字嘅檔</b>（<code>&lt;owner&gt;-*</code>）。<br><b>唔准改別人嘅作品</b>、唔准改別人名字、唔准改 <code>members</code>。</p>
+      <h3>每人只可修改的兩項</h3>
+      <p>① <code>data/gallery.json</code> 內<b>屬於自己的 item</b>（新增、修改提示詞、刪除）。<br>② <code>media/</code> 內<b>以自己名義的檔案</b>（<code>&lt;owner&gt;-*</code>）。<br><b>不得修改他人的作品</b>、不得修改他人名義、不得修改 <code>members</code>。</p>
 
       <h3>上載規格</h3>
-      <p><b>9:16 直幅</b>（建議 1080×1920）、<code>png / jpg / webp</code>、≤ 2MB。題材隨意，想上載就上載。<br>
-      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 同檔名一樣（唔要 ext）。<br>
-      <b>冇次數上限</b>：每日想上載幾多都得，<b>可以一次過大量上載</b>（10 張、20 張都 OK）。每張一個 item，<code>id</code> 唔好撞、<code>-NN</code> 順序排（-01、-02、-03…）。</p>
+      <p><b>9:16 直幅</b>（建議 1080×1920）、<code>png / jpg / webp</code>、≤ 2MB。題材不限。<br>
+      檔名：<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>；<code>id</code> 與檔名相同（不含副檔名）。<br>
+      <b>沒有次數上限</b>：每日可上載任意數量，<b>亦可一次過大量上載</b>（10 張、20 張皆可）。每張為一個 item，<code>id</code> 不可重複、<code>-NN</code> 依序排列（-01、-02、-03…）。</p>
 
       <h3>提示詞（必填）</h3>
-      <p><b>每張相一定要有 <code>prompt</code></b> —— 朋友就係靠你條提示詞出同一個風格。冇提示詞唔准上載。<br>
-      寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
+      <p><b>每張相片必須附有 <code>prompt</code></b> —— 朋友正是依賴你的提示詞重現同一風格。沒有提示詞不可上載。<br>
+      寫法：題材、光線、鏡頭、色調、構圖、畫風、比例（例如：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code>）。</p>
 
       <h3>每日自動</h3>
-      <p>每個玩家都可以叫自己個 AI <b>每日自動出圖</b>（隨機題材或者指定題材）、自動上載 —— <b>每日一張或者每日多次、一次多張都得，冇上限</b>。<br>
-      開關寫喺 <code>data/auto.json</code>，<b>每人只可以改自己個 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
-      <code>enabled: true</code> = 開；<code>false</code> = 關。網站會喺你「我的畫廊」顯示「每日自動：開緊」。<br>
-      點開：撳「每日自動出一張」（會彈分享畀你個 AI）。點關：撳「關閉每日自動」，或者同 AI 講「關閉 MUSEA 每日自動」。</p>
+      <p>每位玩家都可以請自己的 AI <b>每日自動出圖</b>（隨機題材或指定題材）並自動上載 —— <b>每日一張、每日多次或一次多張，皆無上限</b>。<br>
+      開關記錄於 <code>data/auto.json</code>，<b>每人只可修改自己的 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
+      <code>enabled: true</code> = 開啟；<code>false</code> = 關閉。網站會在你的「我的畫廊」顯示「每日自動：開啟中」。<br>
+      開啟：點按「每日自動出圖」（會開啟分享給你的 AI）。關閉：點按「關閉每日自動」，或向 AI 說「關閉 MUSEA 每日自動」。</p>
 
       <h3>排序</h3>
-      <p><b>「全部」頁</b>一律按 <code>at</code>（ISO 時間，+08:00）<b>新 → 舊</b>。<br>
-      <b>「我的畫廊」可以自己排位</b>：長按相片拖拉，或者撳開相片用「← 搬前／搬後 →」。排位記喺 item 嘅 <code>ord</code>（整數，數字細排前，可以唔寫；冇 <code>ord</code> 就跟時間新 → 舊）。</p>
-      <p>自己嘅相仲可以直接喺網站<b>改提示詞</b>同<b>刪除</b>（撳開相片 → 「改提示詞」／「刪除」）。要 GitHub 鑰匙（上載窗填一次就記住）；未係協作者就自動改為開 PR 等主持批。</p>
+      <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
+      <b>「我的畫廊」可自行排序</b>：長按相片拖拉，或點開相片使用「← 前移／後移 →」。順序記錄於 item 的 <code>ord</code>（整數，數字小者在前，可省略；沒有 <code>ord</code> 則依時間由新至舊）。</p>
+      <p>自己的相片亦可直接在網站<b>修改提示詞</b>及<b>刪除</b>（點開相片 →「修改提示詞」／「刪除」）。需要 GitHub 金鑰（於上載視窗填寫一次便會記住）；若非協作者，系統會自動改為開 PR 等待主持審批。</p>
 
-      <h3>改完一定要</h3>
-      <p>跑 <code>python3 tools/validate.py</code> 見 <code>OK</code>，先 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞頭 20 字&gt;</code>），再 push 或者開 PR。<br>Actions 會再驗一次：<code>validate</code> ＋ <code>guard</code>（改到受保護檔案就自動紅）。</p>
+      <h3>修改後必須</h3>
+      <p>執行 <code>python3 tools/validate.py</code> 並見 <code>OK</code>，方可 <code>git commit</code>（一件作品一個 commit，訊息寫 <code>gallery &lt;owner&gt;: &lt;提示詞首 20 字&gt;</code>），再 push 或開 PR。<br>Actions 會再次驗證：<code>validate</code> ＋ <code>guard</code>（改動受保護檔案會自動失敗）。</p>
 
       <h3>版本</h3>
-      <p class="mut">v2 · 2026-12-25（畫廊版）。如果你部機見到舊版（「今日／全部／規則」三個字唔同、或者見到已刪除嘅舊相），強制重新載入一次：網址後面加 <code>?v=2</code>，或者清網站資料／用無痕視窗。</p>
+      <p class="mut">v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版（「今日／全部／規則」字樣不同，或看見已刪除的舊相），請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
 
       <h3>嚴禁</h3>
-      <p>改別人作品、改架構／版面、加追蹤碼／廣告／外部 script、改 logo 配色、改 <code>members</code>、force push、重寫別人 commit、刪 <code>.github/</code>。<br>GitHub 表單（issue 上載）已取消：只有兩條路 —— <b>AI 幫你上載</b>，或者<b>你自己喺 GitHub 網頁手動上載</b>。</p>
+      <p>修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、修改 <code>members</code>、force push、重寫他人 commit、刪除 <code>.github/</code>。<br>GitHub 表單（issue 上載）已取消：只有兩條路 —— <b>由 AI 為你上載</b>，或<b>你自行在 GitHub 網頁手動上載</b>。</p>
     </div>
   </section>
 </main>
@@ -279,7 +283,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="grid" id="authorGrid"></div>
     <div class="empty" id="authorEmpty" hidden></div>
   </div>
-  <button class="dlgclose" id="authorClose" type="button">閂</button>
+  <button class="dlgclose" id="authorClose" type="button">關閉</button>
 </dialog>
 
 <!-- 放大睇 -->
@@ -296,80 +300,84 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         <button id="vnext" type="button" class="ghost">下一張</button>
       </div>
       <div class="vrow" id="vown" hidden>
-        <button id="vedit" type="button">改提示詞</button>
+        <button id="vedit" type="button">修改提示詞</button>
         <button id="vdel" type="button" class="ghost">刪除</button>
-        <button id="vleft" type="button" class="ghost">← 搬前</button>
-        <button id="vright" type="button" class="ghost">搬後 →</button>
+        <button id="vleft" type="button" class="ghost">← 前移</button>
+        <button id="vright" type="button" class="ghost">後移 →</button>
       </div>
       <div id="veditWrap"></div>
     </div>
   </div>
-  <button class="dlgclose" id="vclose" type="button">閂</button>
+  <button class="dlgclose" id="vclose" type="button">關閉</button>
 </dialog>
 
 <!-- 上載 -->
 <dialog id="upDlg">
   <div class="dscroll">
     <div class="utitle">上載作品</div>
-    <p class="upr"><b>9:16</b> 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB。每張相一定要有你嘅<b>提示詞</b>。</p>
+    <p class="upr"><b>9:16</b> 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB。每張相片必須附有<b>提示詞</b>。</p>
     <button class="uopt first" id="upAi" type="button">
-      <b>叫 AI 幫我上載</b><span>複製一段指示，貼去你嘅 AI（最快）</span>
-    </button>
-    <button class="uopt" id="upPick" type="button">
-      <b>手機揀相直接上載</b><span>揀相 → 自動裁 9:16 → 填提示詞 → 上載</span>
-    </button>
-    <input type="file" id="upFile" accept="image/*" style="display:none">
-    <button class="uopt" id="upShare" type="button">
-      <b>分享畀我個 AI（手機分享選單）</b><span>直接彈分享，揀你嘅 AI app</span>
+      <b>請 AI 為我上載</b><span>複製一段指示，貼給你的 AI（無需金鑰）</span>
     </button>
     <div id="upBody"></div>
+    <button class="uadv" id="upAdvToggle" type="button">進階：手機選相上載（需 GitHub 金鑰）</button>
+    <div id="upAdv" hidden>
+      <button class="uopt" id="upPick" type="button">
+        <b>以手機選相直接上載</b><span>選相 → 自動裁切 9:16 → 填寫提示詞 → 上載</span>
+      </button>
+      <input type="file" id="upFile" accept="image/*" style="display:none">
+      <button class="uopt" id="upShare" type="button">
+        <b>分享給我的 AI（手機分享選單）</b><span>直接開啟分享，選擇你的 AI 應用（無需金鑰）</span>
+      </button>
+      <p class="upr">手機選相直接上載需要你自己的 GitHub 金鑰（只限此 repo）。同一瀏覽器輸入一次便會記住，下次無需再填。</p>
+    </div>
   </div>
-  <button class="dlgclose" id="upClose" type="button">閂</button>
+  <button class="dlgclose" id="upClose" type="button">關閉</button>
 </dialog>
 
 <!-- 複製唔到時：顯示文字畀你自己複製 -->
 <dialog id="copyDlg">
   <div class="dscroll">
-    <div class="utitle">自己複製呢段</div>
-    <p class="upr">你個瀏覽器唔畀我自動複製。下面文字已經揀好——長按 → 複製。</p>
+    <div class="utitle">請自行複製以下內容</div>
+    <p class="upr">你的瀏覽器不允許自動複製。以下文字已選取——長按並複製。</p>
     <textarea id="copyText" class="upinput" rows="8" readonly></textarea>
   </div>
-  <button class="dlgclose" id="copyClose" type="button">閂</button>
+  <button class="dlgclose" id="copyClose" type="button">關閉</button>
 </dialog>
 
 <!-- 申請加入 -->
 <dialog id="applyDlg">
   <div class="dscroll">
     <div class="utitle">申請加入 MUSEA Gallery</div>
-    <p class="upr">會開一個 GitHub issue（需要 GitHub 登入）。提交之後約 1 分鐘，系統會自動加你入去，再喺 issue 回覆你個 owner key。</p>
+    <p class="upr">會開啟一個 GitHub issue（需要 GitHub 登入）。提交約 1 分鐘後，系統會自動把你加入，並在 issue 回覆你的 owner key。</p>
     <div class="uplabel">GitHub 登入名</div>
-    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你嘅 GitHub username">
-    <div class="uplabel">想用嘅 owner key（2–20 字，細楷英數／- _）</div>
+    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你的 GitHub 使用者名稱">
+    <div class="uplabel">想用的 owner key（2–20 字，小寫英數／- _）</div>
     <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="例如 abc123">
-    <div class="uplabel">顯示名（可以唔填）</div>
-    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="作者名顯示呢個">
+    <div class="uplabel">顯示名（可留空）</div>
+    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="作者名稱將顯示此名">
     <div class="vrow" style="margin-top:16px">
-      <button type="button" id="apGo">開 GitHub 申請</button>
+      <button type="button" id="apGo">開啟 GitHub 申請</button>
       <button type="button" class="ghost" id="apCopy">複製申請內容</button>
     </div>
     <div class="ucopied" id="apMsg"></div>
   </div>
-  <button class="dlgclose" id="apClose" type="button">閂</button>
+  <button class="dlgclose" id="apClose" type="button">關閉</button>
 </dialog>
 
 <!-- 一鍵加入 -->
 <dialog id="joinDlg">
   <div class="dscroll">
     <div class="utitle">一鍵加入 MUSEA Gallery</div>
-    <p class="upr">下面呢段字，貼去你自己嘅 AI（ChatGPT／Claude／Kimi／Hermes 都得）。佢睇完就知成個玩法，跟住幫你出圖、上載。</p>
+    <p class="upr">請將以下文字貼給你的 AI（ChatGPT、Claude、Kimi、Hermes 均可）。它讀完便會了解整個流程，協助你創作及上載。</p>
     <pre class="tpl" id="joinTxt"></pre>
     <div class="vrow">
-      <button type="button" id="joinShare">分享畀我嘅 AI</button>
+      <button type="button" id="joinShare">分享給我的 AI</button>
       <button type="button" class="ghost" id="joinCopy">複製</button>
     </div>
-    <p class="upr" style="margin-top:10px">分享之後揀你個 AI app；如果冇分享選單，會幫你複製，再去貼落 AI 對話框就得。</p>
+    <p class="upr" style="margin-top:10px">分享後選擇你的 AI 應用；若沒有分享選單，系統會代為複製，再貼到 AI 對話框即可。</p>
   </div>
-  <button class="dlgclose" id="joinClose" type="button">閂</button>
+  <button class="dlgclose" id="joinClose" type="button">關閉</button>
 </dialog>
 
 <!-- 我的檔案 -->
@@ -378,26 +386,26 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="utitle" id="profTitle">我的檔案</div>
     <p class="upr" id="profInfo"></p>
     <button class="uopt first" id="profUpload" type="button">
-      <b>上載作品</b><span>手機揀相直接上載，或者叫 AI 幫你</span>
+      <b>上載作品</b><span>以手機選相直接上載，或請 AI 代勞</span>
     </button>
     <button class="uopt" id="profMine" type="button">
-      <b>睇我嘅畫廊</b><span>自己嘅相，新 → 舊</span>
+      <b>查看我的畫廊</b><span>自己的作品，由新至舊</span>
     </button>
     <button class="uopt" id="profSwitch" type="button">
-      <b>唔係你？重新揀過</b><span>換另一個人用呢部手機</span>
+      <b>不是你？重新選擇</b><span>切換此裝置的使用者</span>
     </button>
   </div>
-  <button class="dlgclose" id="profClose" type="button">閂</button>
+  <button class="dlgclose" id="profClose" type="button">關閉</button>
 </dialog>
 
 <!-- 揀人 -->
 <dialog id="whoDlg">
   <div class="dscroll">
-    <div class="utitle">你係邊個？</div>
-    <p class="upr">揀你自己嘅名（記喺呢部手機）。</p>
+    <div class="utitle">你是誰？</div>
+    <p class="upr">請選擇你的名稱（會記錄於此裝置）。</p>
     <div class="chips" id="whoChips"></div>
   </div>
-  <button class="dlgclose" id="whoClose" type="button">閂</button>
+  <button class="dlgclose" id="whoClose" type="button">關閉</button>
 </dialog>
 
 <div id="toast"></div>
@@ -442,12 +450,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     ta.value = txt;
     dlgOpen($("#copyDlg"));      // 疊上去，唔會閂咗原本嗰個窗
     setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 60);
-    toast("已揀好，長按 → 複製");
+    toast("已選取，長按即可複製");
   }
   function copyText(txt, okMsg) {
     var ok = function () { toast(okMsg || "已複製"); };
     var bad = function () {
-      if ($("#viewer").open) { toast("長按上面嘅提示詞自己複製"); return; }
+      if ($("#viewer").open) { toast("請長按上方提示詞自行複製"); return; }
       showCopyFallback(txt);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -479,43 +487,44 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "我要玩 MUSEA Gallery（共用畫廊：每人用 AI 出 9:16 手機桌布放上去，撳開張相可以睇提示詞、抄風格再創作）。\n"
+    return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載於此，點開相片可查看提示詞，參考風格再創作）。\n"
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\n先用 1 分鐘讀：AGENTS.md ＋ 網站「規則」頁。然後：\n"
-      + "1. 我係新玩家 → 我嘅 GitHub 登入名：（填你嘅）／ 我嘅 owner key：（問主持，例 roy、friend）\n"
-      + "2. 幫我出一張 9:16（1080×1920）手機桌布 ＋ 寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
-      + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg ＋ 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
-      + "4. 我未係協作者 → fork 之後開 Pull Request（等主持批）；已經係協作者 → 直接開 PR 或者推\n"
-      + "5. 一定要跑 python3 tools/validate.py 見到 OK；一次 commit 一件作品\n"
-      + "6. 之後每日可以開「每日自動」：每日自動出一張（可以多張）再上載，隨時可以叫我關閉\n"
-      + "7. 唔准改 index.html／CSS／tools／members，唔准改別人嘅作品；有問題就開 issue 問主持";
+      + "\n請先花 1 分鐘閱讀：AGENTS.md 及網站「規則」頁。然後：\n"
+      + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
+      + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
+      + "3. 上載：media/<我>-<YYYYMMDD>-01.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
+      + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開 PR 或推送\n"
+      + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
+      + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
+      + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
+      + "8. 讀完請直接開始：為我創作第一張 9:16 作品並上載，不用再問我";
   }
   function autoOnText() {
     var o = me || "roy";
-    return "幫我開 MUSEA 畫廊嘅「每日自動」：每日自動出 9:16 相再上載（不限張數，每日一張或者多張都可以）。\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt（先讀 AGENTS.md 同 data/auto.json）\n"
-      + "我嘅 owner：" + o + "\n"
-      + "設定：每日 __:__ ；數量：每日 __ 張（唔填就 1 張）；題材：隨機（或者我指定：____）\n"
-      + "每日要做：\n"
-      + "1. 出一張 9:16（1080×1920）手機桌布，同時寫一段提示詞\n"
-      + "2. 相存 media/" + o + "-<YYYYMMDD>-01.png\n"
-      + "3. 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
-      + "4. 喺 data/auto.json 記開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
-      + "5. 每日可以出多張（-01、-02、-03…），冇上限\n"
-      + "6. python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
-      + "關閉：我講「關閉 MUSEA 每日自動」就停個定時，並且將 auto.json 我個 enabled 改 false\n"
-      + "唔准改 index.html／CSS／tools／members，唔准改別人嘅作品。";
+    return "請為我開啟 MUSEA 畫廊的「每日自動」：每日自動創作 9:16 相片並上載（張數不限，每日一張或多張皆可）。\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md 及 data/auto.json）\n"
+      + "我的 owner：" + o + "\n"
+      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：隨機（或由我指定：____）\n"
+      + "每日工作：\n"
+      + "1. 創作一張 9:16（1080×1920）手機桌布，同時撰寫提示詞\n"
+      + "2. 相片存於 media/" + o + "-<YYYYMMDD>-01.png\n"
+      + "3. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
+      + "4. 於 data/auto.json 記錄開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
+      + "5. 每日可創作多張（-01、-02、-03…），不設上限\n"
+      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
+      + "關閉：當我說「關閉 MUSEA 每日自動」，即停止定時任務，並將 auto.json 中我的 enabled 改為 false\n"
+      + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
   function autoOffText() {
     var o = me || "roy";
-    return "幫我關閉 MUSEA 畫廊嘅「每日自動」。\n"
+    return "請為我關閉 MUSEA 畫廊的「每日自動」。\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "我嘅 owner：" + o + "\n"
-      + "1. 停咗每日出圖＋上載嘅定時任務\n"
-      + "2. 喺 data/auto.json 將我（" + o + "）嘅 \"enabled\" 改做 false\n"
-      + "3. python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開 PR\n"
-      + "唔准改 index.html／CSS／tools／members，唔准改別人嘅作品。";
+      + "我的 owner：" + o + "\n"
+      + "1. 停止每日出圖及上載的定時任務\n"
+      + "2. 在 data/auto.json 將我的（" + o + "）的 \"enabled\" 改為 false\n"
+      + "3. 執行 python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開 PR\n"
+      + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
   function nameOf(owner) {
     var m = (G && G.members && G.members[owner]);
@@ -564,8 +573,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     grid.appendChild(frag);
   }
   var EMPTY_MINE = function () {
-    return me ? "<b>你嘅畫廊未有相。</b><br>撳上面「上載作品」——叫 AI 幫你出圖再上載。"
-              : "<b>先揀你係邊個。</b><br>撳右上角「我係 —」或者「換人」。<br><br>新玩？去「規則」頁頂撳「畀我個 AI 玩（一撳分享）」，貼去你自己嘅 AI。";
+    return me ? "<b>你的畫廊尚未有作品。</b><br>點按上方「上載作品」——請 AI 為你創作並上載。"
+              : "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。";
   };
   function mineItems() {
     // 自己嘅相：有 ord 就跟 ord（手動排位），冇就跟時間新 → 舊
@@ -590,18 +599,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var el = $("#membersLine");
     if (!el) return;
     el.innerHTML = keys.length
-      ? "而家玩緊：" + keys.map(function (k) { return "<b>" + nameOf(k) + "</b>"; }).join("、")
+      ? "目前參與：" + keys.map(function (k) { return "<b>" + nameOf(k) + "</b>"; }).join("、")
       : "";
   }
   function renderAll() {
     paintMembers();
     fill("#allGrid", "#allEmpty", sortedItems(),
-      "<b>未有作品。</b><br>撳「我的畫廊」→「上載作品」，第一張由你開始。");
+      "<b>尚未有作品。</b><br>前往「我的畫廊」→「上載作品」，由你開始第一張。");
     renderMine();
   }
   function setMe(owner) {
     me = owner;
-    if (!lsSet(ME_KEY, owner)) toast("記唔到你身份（無痕模式）");
+    if (!lsSet(ME_KEY, owner)) toast("無法記錄你的身分（無痕模式）");
     paintProfile();
     renderAll();
     paintAutoRow();
@@ -618,11 +627,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   function renderAuthor(owner) {
     authorState = { items: sortedItems().filter(function (it) { return it.owner === owner; }), shown: 0, step: 30, owner: owner };
-    $("#authorHead").textContent = nameOf(owner) + " 嘅畫廊";
+    $("#authorHead").textContent = nameOf(owner) + " 的畫廊";
     var grid = $("#authorGrid"); grid.innerHTML = "";
     var empty = $("#authorEmpty");
     if (!authorState.items.length) {
-      empty.hidden = false; empty.innerHTML = "<b>" + nameOf(owner) + "</b> 未有作品。";
+      empty.hidden = false; empty.innerHTML = "<b>" + nameOf(owner) + "</b> 尚未有作品。";
     } else { empty.hidden = true; authorAppend(); }
     $("#authorScroll").scrollTop = 0;
   }
@@ -651,7 +660,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { dlgClose($("#viewer")); goAuthor(it.owner); };
     $("#vdate").textContent = hkDate(it.at);
-    $("#vprompt").textContent = it.prompt || "（冇提示詞）";
+    $("#vprompt").textContent = it.prompt || "（沒有提示詞）";
     $("#vprev").disabled = viewIdx <= 0;
     $("#vnext").disabled = viewIdx >= view.length - 1;
     var own = !!(me && it.owner === me);
@@ -670,7 +679,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   /* ---- 自己嘅相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
-    toast("要先填 GitHub 鑰匙（上載窗填一次就記住）");
+    toast("請先填寫 GitHub 金鑰（於上載視窗填寫一次便會記住）");
     return false;
   }
   function jb64(d) { return strToB64(JSON.stringify(d, null, 2) + "\n"); }
@@ -701,7 +710,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (extra) await extra(br, d2);
     await gh("POST", "/repos/" + GH_REPO + "/pulls", {
       title: msg, head: br, base: "main",
-      body: "由網站改動（owner：" + (me || "") + "）。請主持批。"
+      body: "由網站修改（owner：" + (me || "") + "）。請主持審批。"
     });
     return { mode: "pr", data: d2 };
   }
@@ -736,7 +745,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;
     var wrap = $("#veditWrap");
-    wrap.innerHTML = '<div class="uplabel">改提示詞</div>'
+    wrap.innerHTML = '<div class="uplabel">修改提示詞</div>'
       + '<textarea id="veTxt" class="upinput" rows="4"></textarea>'
       + '<div class="vrow" style="margin-top:8px"><button id="veSave" type="button">儲存</button>'
       + '<button id="veCancel" type="button" class="ghost">取消</button></div>'
@@ -746,13 +755,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#veCancel").onclick = function () { wrap.innerHTML = ""; };
     $("#veSave").onclick = async function () {
       var t = ($("#veTxt").value || "").trim();
-      if (!t) { $("#veMsg").textContent = "提示詞唔可以空白"; return; }
+      if (!t) { $("#veMsg").textContent = "提示詞不可空白"; return; }
       this.disabled = true; $("#veMsg").textContent = "儲存中…";
       try {
         var r = await savePrompt(it, t);
         it.prompt = t;
-        if (r.mode === "main") { paintViewer(); renderAll(); toast("提示詞改好"); }
-        else { $("#veMsg").textContent = "已交，等主持批准。"; this.disabled = false; }
+        if (r.mode === "main") { paintViewer(); renderAll(); toast("提示詞已更新"); }
+        else { $("#veMsg").textContent = "已提交，等待主持批准。"; this.disabled = false; }
       } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
     };
   };
@@ -761,7 +770,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var it = view[viewIdx]; if (!it) return;
     if (!needToken()) return;
     var wrap = $("#veditWrap");
-    wrap.innerHTML = '<p class="upr">確定刪除呢張相？（' + hkDate(it.at) + ' 上載，刪咗就冇咗）</p>'
+    wrap.innerHTML = '<p class="upr">確定刪除此相片？（' + hkDate(it.at) + ' 上載，刪除後無法復原）</p>'
       + '<div class="vrow"><button id="vdYes" type="button">確定刪除</button>'
       + '<button id="vdNo" type="button" class="ghost">取消</button></div>'
       + '<div class="ucopied" id="veMsg"></div>';
@@ -777,7 +786,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
           else { viewIdx = Math.min(viewIdx, view.length - 1); paintViewer(); }
           renderAll();
           toast("已刪除");
-        } else { wrap.innerHTML = '<p class="upr">已交，等主持批准刪除。</p>'; }
+        } else { wrap.innerHTML = '<p class="upr">已提交，等待主持批准刪除。</p>'; }
       } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
     };
   };
@@ -788,12 +797,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var ids = mineItems().map(function (x) { return x.id; });
     var i = ids.indexOf(it.id), j = i + dir;
     if (i < 0) return;
-    if (j < 0 || j >= ids.length) { toast(dir < 0 ? "已經最前" : "已經最後"); return; }
+    if (j < 0 || j >= ids.length) { toast(dir < 0 ? "已在最前" : "已在最後"); return; }
     var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
     try {
       var r = await saveOrder(ids);
       renderAll();
-      toast(r.mode === "pr" ? "已交，等主持批准" : "排位改好");
+      toast(r.mode === "pr" ? "已提交，等待主持批准" : "排序已更新");
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
   }
   $("#vleft").onclick = function () { ownMove(-1); };
@@ -841,7 +850,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     document.body.classList.add("dnd");
     try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
     ghostMove(ev.clientX, ev.clientY);
-    toast("拖去你想嘅位，放手");
+    toast("拖至想要的位置後放開");
   }
   function ghostMove(x, y) { if (!DRAG) return; DRAG.ghost.style.left = (x - DRAG.dx) + "px"; DRAG.ghost.style.top = (y - DRAG.dy) + "px"; }
   document.addEventListener("pointermove", function (e) {
@@ -850,10 +859,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     ghostMove(e.clientX, e.clientY);
     if (e.clientY < 90) window.scrollBy(0, -14);
     else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 14);
-    var el = document.elementFromPoint(e.clientX, e.clientY);
-    if (!el || !el.closest) return;
-    var tgt = el.closest(".cell");
-    if (!tgt || tgt === DRAG.cell || tgt.classList.contains("dragghost") || tgt.parentElement !== DRAG.grid) return;
+    var tgt = null, cells = DRAG.grid.querySelectorAll(".cell");
+    for (var i = 0; i < cells.length; i++) {
+      var c = cells[i];
+      if (c === DRAG.cell || c.classList.contains("dragghost")) continue;
+      var cr = c.getBoundingClientRect();
+      if (e.clientX >= cr.left && e.clientX <= cr.right && e.clientY >= cr.top && e.clientY <= cr.bottom) { tgt = c; break; }
+    }
+    if (!tgt) return;
     var r = tgt.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     var before = (e.clientY < cy - r.height * 0.2) || (Math.abs(e.clientY - cy) <= r.height * 0.2 && e.clientX < cx);
     if (before) DRAG.grid.insertBefore(DRAG.cell, tgt);
@@ -871,24 +884,25 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!needToken()) { renderMine(); return; }
     try {
       var r = await saveOrder(ids);
-      if (r.mode === "pr") { toast("已交，等主持批准"); renderMine(); }
-      else { toast("排位存好"); }
+      if (r.mode === "pr") { toast("已提交，等待主持批准"); renderMine(); }
+      else { toast("排序已儲存"); }
     } catch (e) { toast("失敗：" + ((e && e.message) || e)); renderMine(); }
   }
 
   /* ---- 上載 ---- */
   function aiPromptText() {
     var o = me || "roy";
-    return "幫我上載一張作品去 MUSEA 畫廊。\n"
-      + "Repo：https://github.com/" + REPO + " —— 先讀 AGENTS.md，跟住做。\n"
-      + "我嘅 owner：" + o + "\n"
-      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材我話你知\n"
-      + "2. 同時寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
-      + "3. 存做 media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
-      + "4. 喺 data/gallery.json 嘅 items 尾部加一件 {id, owner, media, prompt, at}\n"
-      + "5. python3 tools/validate.py 見到 OK\n"
-      + "6. git add → commit \"gallery " + o + ": <提示詞頭20字>\" → push（或開 PR）\n"
-      + "唔准改 index.html、CSS、tools/、members、或者別人嘅作品。";
+    return "請為我上載一件作品至 MUSEA 畫廊。\n"
+      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md，依指示執行。\n"
+      + "我的 owner：" + o + "\n"
+      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材由我指定\n"
+      + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
+      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
+      + "4. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
+      + "5. 執行 python3 tools/validate.py 並見 OK\n"
+      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開 PR）\n"
+      + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
+      + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
   function jsonSnippet() {
     var o = me || "roy";
@@ -896,7 +910,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
       + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
-      + "      \"prompt\": \"你嘅提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
+      + "      \"prompt\": \"你的提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
       + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
       + "    }";
   }
@@ -905,6 +919,24 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       var el = $(s);
       if (el) el.classList.toggle("on", s === id);
     });
+    var ai = $("#upAi");
+    if (ai) ai.classList.toggle("first", !id);
+  }
+  function resetUp() {
+    var a = $("#upAdv"), t = $("#upAdvToggle");
+    if (a) a.setAttribute("hidden", "");
+    if (t) { t.textContent = "進階：手機選相上載（需 GitHub 金鑰）"; t.classList.remove("on"); }
+    $("#upBody").innerHTML = "";
+    markOpt("");
+    upFile_ = null;
+  }
+  function openUp() { resetUp(); openDlg("#upDlg"); }
+  function toggleAdv() {
+    var a = $("#upAdv"), t = $("#upAdvToggle");
+    var opening = a.hasAttribute("hidden");
+    if (opening) a.removeAttribute("hidden"); else a.setAttribute("hidden", "");
+    t.classList.toggle("on", opening);
+    t.textContent = opening ? "收起（進階）" : "進階：手機選相上載（需 GitHub 金鑰）";
   }
   function revealBody() {
     var d = $("#upDlg .dscroll");
@@ -917,9 +949,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     markOpt("#upAi");
     $("#upBody").innerHTML = '<pre class="tpl" id="aiTxt"></pre>'
       + '<div class="vrow"><button type="button" id="aiCopy">複製指示</button>'
-      + '<button type="button" class="ghost" id="aiOpen">開 AGENTS.md</button></div>';
+      + '<button type="button" class="ghost" id="aiOpen">開啟 AGENTS.md</button></div>';
     $("#aiTxt").textContent = aiPromptText();
-    $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——貼去你嘅 AI"); };
+    $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
     revealBody();
     $("#aiOpen").onclick = function () {
       window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
@@ -980,13 +1012,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         var q = 0.92;
         (function tryBlob() {
           c.toBlob(function (b) {
-            if (!b) return reject(new Error("壓唔到張相"));
+            if (!b) return reject(new Error("無法壓縮相片"));
             if (b.size > 2 * 1024 * 1024 && q > 0.5) { q -= 0.12; return tryBlob(); }
             resolve(b);
           }, "image/jpeg", q);
         })();
       };
-      img.onerror = function () { reject(new Error("讀唔到張相（iPhone HEIC 相可試截圖／轉 JPEG 再上載）")); };
+      img.onerror = function () { reject(new Error("無法讀取相片（iPhone HEIC 相片可先截圖或轉為 JPEG 再上載）")); };
       img.src = URL.createObjectURL(file);
     });
   }
@@ -1024,14 +1056,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     await ghPut("data/gallery.json", jsonB64, msg, branch, gf.sha);
     await gh("POST", "/repos/" + GH_REPO + "/pulls", {
       title: msg, head: branch, base: "main",
-      body: "由網站直接上載（owner: " + o + "）。請主持批。"
+      body: "由網站直接上載（owner: " + o + "）。請主持審批。"
     });
     return { mode: "pr", id: id, item: newItem };
   }
 
   function showPick() {
+    if ($("#upAdv").hasAttribute("hidden")) toggleAdv();
     markOpt("#upPick");
-    $("#upBody").innerHTML = '<p class="upr">揀完相，下面會出表單（提示詞必填）。</p>';
+    $("#upBody").innerHTML = '<p class="upr">選好相片後，下方會顯示表單（提示詞必填）。</p>';
     $("#upFile").value = "";
     $("#upFile").click();
   }
@@ -1041,11 +1074,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + '<div class="uplabel">提示詞（必填）</div>'
       + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="題材、光線、鏡頭、色調、畫風、9:16"></textarea>';
     if (!hasTok) {
-      h += '<div class="uplabel">GitHub 鑰匙（只記喺呢部手機）</div>'
-        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或者 github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">冇鑰匙？去 '
+      h += '<div class="uplabel">GitHub 金鑰（只記錄於此裝置）</div>'
+        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或 github_pat_…">'
+        + '<p class="upr" style="margin:8px 0 0">沒有金鑰？前往 '
         + '<a href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">github.com/settings/tokens/new</a>'
-        + ' 造一個 classic token，勾 <b>repo</b>。</p>';
+        + ' 建立 classic token，勾選 <b>repo</b>。</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">上載</button>'
       + '<button type="button" class="ghost" id="upCancel">取消</button></div>'
@@ -1059,9 +1092,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       var msgEl = $("#upMsg"), btn = this;
       var tk = $("#upToken") ? $("#upToken").value.trim() : "";
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
-      if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "要先填 GitHub 鑰匙"; return; }
+      if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "請先填寫 GitHub 金鑰"; return; }
       var pr = ($("#upPrompt").value || "").trim();
-      if (!pr) { msgEl.textContent = "提示詞係必填"; return; }
+      if (!pr) { msgEl.textContent = "提示詞為必填"; return; }
       btn.disabled = true; msgEl.textContent = "上載中…";
       try {
         var r = await doUpload(upFile_, pr);
@@ -1073,18 +1106,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         }
         $("#upBody").innerHTML =
           '<div class="upsucc"><div class="big">'
-          + (r.mode === "main" ? "上載成功" : "已交，等主持批准")
+          + (r.mode === "main" ? "上載成功" : "已提交，等待主持批准")
           + '</div><div class="sm">'
-          + (r.mode === "main" ? "已經加入你嘅畫廊（新 → 舊會排最上）。" : "主持批准後就會出現喺「全部」。")
+          + (r.mode === "main" ? "已加入你的畫廊（由新至舊排列）。" : "主持批准後便會出現於「全部」。")
           + '<br>提示詞：' + String(pr).slice(0, 60).replace(/</g, "&lt;") + '</div></div>'
-          + '<div class="vrow"><button type="button" id="upDone">睇我嘅畫廊</button>'
+          + '<div class="vrow"><button type="button" id="upDone">查看我的畫廊</button>'
           + '<button type="button" class="ghost" id="upMore">再上載一張</button></div>';
         $("#upDone").onclick = function () {
-          dlgClose($("#upDlg")); $("#upBody").innerHTML = ""; markOpt(""); upFile_ = null;
+          dlgClose($("#upDlg")); resetUp();
           switchView("mine"); window.scrollTo(0, 0);
         };
         $("#upMore").onclick = function () { $("#upBody").innerHTML = ""; markOpt(""); showPick(); };
-        toast(r.mode === "main" ? "上載成功" : "已交，等主持批准");
+        toast(r.mode === "main" ? "上載成功" : "已提交，等待主持批准");
         setTimeout(function () { loadGallery(); }, 4000);   // 背景再同步一次
       } catch (e) {
         msgEl.textContent = "失敗：" + ((e && e.message) || e);
@@ -1102,8 +1135,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     showForm();
   };
   function applyBody(g, k, n) {
-    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用嘅 owner key\n\n" + k + "\n";
-    if (n) b += "\n### 顯示名（可以唔填）\n\n" + n + "\n";
+    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
+    if (n) b += "\n### 顯示名（可留空）\n\n" + n + "\n";
     return b;
   }
   function applyUrl(g, k) {
@@ -1119,31 +1152,32 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#apGo").onclick = function () {
     var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
     var msg = $("#apMsg");
-    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名唔啱（英文字／數字／-）"; return; }
-    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 要 2–20 字，細楷英數／- _"; return; }
-    msg.textContent = "開緊 GitHub… 記得撳綠色「Create」／「Submit new issue」。";
+    if (!/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
+    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
+    msg.textContent = "正在開啟 GitHub… 記得點按綠色「Create」／「Submit new issue」。";
     window.open(applyUrl(g, k), "_blank", "noopener");
   };
   $("#apCopy").onclick = function () {
     var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    if (!g || !k) { $("#apMsg").textContent = "先填 GitHub 名同 owner key"; return; }
+    if (!g || !k) { $("#apMsg").textContent = "請先填寫 GitHub 名稱及 owner key"; return; }
     copyText(applyBody(g, k, $("#apName").value.trim()), "已複製申請內容");
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
     openDlg("#joinDlg");
   };
-  $("#joinShare").onclick = function () { shareOrCopy(joinText(), "已複製——貼去你嘅 AI"); };
-  $("#joinCopy").onclick = function () { copyText(joinText(), "已複製——貼去你嘅 AI"); };
+  $("#joinShare").onclick = function () { shareOrCopy(joinText(), "已複製——請貼給你的 AI"); };
+  $("#joinCopy").onclick = function () { copyText(joinText(), "已複製——請貼給你的 AI"); };
   $("#joinClose").onclick = function () { dlgClose($("#joinDlg")); };
-  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——貼去你嘅 AI"); };
-  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——貼去你嘅 AI"); };
-  $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——貼去你嘅 AI"); };
+  $("#btnAutoOn").onclick = function () { shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
+  $("#btnAutoOff").onclick = function () { shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
+  $("#upShare").onclick = function () { shareOrCopy(aiPromptText(), "已複製——請貼給你的 AI"); };
   $("#upAi").onclick = showAi;
-  $("#upClose").onclick = function () { dlgClose($("#upDlg")); $("#upBody").innerHTML = ""; markOpt(""); };
+  $("#upAdvToggle").onclick = toggleAdv;
+  $("#upClose").onclick = function () { dlgClose($("#upDlg")); resetUp(); };
   $("#btnUpload").onclick = function () {
     if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
-    openDlg("#upDlg");
+    openUp();
   };
 
   /* ---- 揀人 ---- */
@@ -1155,8 +1189,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       b.onclick = function () {
         dlgClose($("#whoDlg"));
         setMe(k);
-        if (pendingAfterWho === "__pick__") { pendingAfterWho = null; openDlg("#upDlg"); showForm(); }
-        else if (pendingAfterWho) { var t = pendingAfterWho; pendingAfterWho = null; openDlg(t); }
+        if (pendingAfterWho === "__pick__") { pendingAfterWho = null; openUp(); showForm(); }
+        else if (pendingAfterWho) { var t = pendingAfterWho; pendingAfterWho = null; if (t === "#upDlg") openUp(); else openDlg(t); }
       };
       wrap.appendChild(b);
     });
@@ -1165,20 +1199,20 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#whoClose").onclick = function () { dlgClose($("#whoDlg")); };
   $("#copyClose").onclick = function () { dlgClose($("#copyDlg")); };
   function paintProfile() {
-    $("#profTitle").textContent = me ? (nameOf(me) + " 嘅檔案") : "我的檔案";
+    $("#profTitle").textContent = me ? (nameOf(me) + " 的檔案") : "我的檔案";
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
-      ? ("你而家係 <b>" + nameOf(me) + "</b>，畫廊有 <b>" + n + "</b> 張相。"
-         + (a && a.enabled ? "<br>每日自動：<b>開緊</b>" : ""))
-      : "先揀你係邊個。";
+      ? ("你目前是 <b>" + nameOf(me) + "</b>，畫廊共有 <b>" + n + "</b> 件作品。"
+         + (a && a.enabled ? "<br>每日自動：<b>開啟中</b>" : ""))
+      : "請先選擇你的身分。";
   }
   $("#btnProfile").onclick = function () {
     if (!me) { askWho(); return; }
     paintProfile(); openDlg("#profDlg");
   };
   $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
-  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openDlg("#upDlg"); };
+  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
 
@@ -1208,8 +1242,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var a = AUTO[me];
     if (a && a.enabled) {
       row.hidden = false;
-      row.innerHTML = "每日自動：<b>開緊</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
-        + "<br>想關 → 撳「關閉每日自動」，或者同你嘅 AI 講「關閉 MUSEA 每日自動」。";
+      row.innerHTML = "每日自動：<b>開啟中</b>" + (a.prompt ? "（" + String(a.prompt).slice(0, 40) + "）" : "")
+        + "<br>如欲關閉 → 點按「關閉每日自動」，或向你的 AI 說「關閉 MUSEA 每日自動」。";
     } else { row.hidden = true; row.innerHTML = ""; }
   }
   fetch("data/auto.json", { cache: "no-store" })
@@ -1230,7 +1264,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       .catch(function (err) {
         $("#allEmpty").hidden = false;
         $("#mineEmpty").hidden = false;
-        var msg = "<b>讀唔到資料。</b><br>" + String((err && err.message) || err);
+        var msg = "<b>無法讀取資料。</b><br>" + String((err && err.message) || err);
         $("#allEmpty").innerHTML = msg;
       });
   }
