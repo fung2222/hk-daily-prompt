@@ -765,7 +765,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
       + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
       + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
       + "8. 讀完請直接開始：為我創作第一張 9:16 作品並上載，不用再問我";
   }
   function autoOnText() {
@@ -1397,15 +1397,15 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
   /* ---- 上載 ---- */
   function aiPromptText() {
-    var o = me || "roy";
+    var o = me;
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
       + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我沒有說明便由你自選，但不要與最近 10 張重複）\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
       + "內容定義：題材由我指定；我沒有指定便由你自選，但不要與最近 10 張重複\n"
-      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
-      + "4. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
+      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB\n"
+      + "4. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model（如有）, at}\n"
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
       + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
@@ -1413,7 +1413,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
   function jsonSnippet() {
-    var o = me || "roy";
+    var o = me;
     return "    {\n"
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
@@ -1560,7 +1560,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var hasTok = !!lsGet(TOKEN_KEY);
     var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
       + '<div class="uplabel">提示詞（必填）</div>'
-      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="題材、光線、鏡頭、色調、畫風、9:16"></textarea>';
+      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="題材、光線、鏡頭、色調、畫風、9:16"></textarea>'
+      + '<div class="uplabel">使用的 AI 模型（選填）</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="例如 ChatGPT、Gemini、Grok"> ';
     if (!hasTok) {
       h += '<div class="uplabel">GitHub 金鑰（只記錄於此裝置）</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或 github_pat_…">'
@@ -1583,7 +1584,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (!pr) { msgEl.textContent = "提示詞為必填"; return; }
       btn.disabled = true; msgEl.textContent = "上載中…";
       try {
-        var r = await doUpload(upFile_, pr);
+        var r = await doUpload(upFile_, pr, modelName);
         // 即刻寫入本地資料，不用等 GitHub Pages 更新
         if (r.mode === "main" && G && Array.isArray(G.items)) {
           G.items.push(r.item);
@@ -1658,8 +1659,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#btnAutoOn").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOnText(), "已複製——請貼給你的 AI"); };
   $("#btnAutoOff").onclick = function () { if (!me) { askWho(); return; } shareOrCopy(autoOffText(), "已複製——請貼給你的 AI"); };
   // AI 指示只由「請 AI 幫我創作及上載」流程分享。
-  $("#aiCopy").onclick = function () { copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
+  $("#aiCopy").onclick = function () { if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; } copyText(aiPromptText(), "已複製——請貼給你的 AI"); };
   $("#aiShare").onclick = async function () {
+    if (!me) { pendingAfterWho = "#upDlg"; askWho(); return; }
     var t = aiPromptText();
     try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) {}
     copyText(t, "已複製——請貼給你的 AI");
