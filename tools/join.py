@@ -47,8 +47,8 @@ def main():
     author = os.environ.get("ISSUE_AUTHOR", "").strip()
     login = pick(sec, "GitHub 登入名", "GitHub login", "GitHub") or author
     key = pick(sec, "owner key", "key").lower()
-    name = pick(sec, "顯示名", "display name", "Display name") or login
-    name = re.sub(r"[<>&\"'`\\]", "", name).strip()[:20] or login
+    raw_name = pick(sec, "顯示名", "display name", "Display name")
+    name = re.sub(r"[<>&\"'`\\]", "", raw_name).strip()[:20] if raw_name else ""
 
     if not GH_RE.match(login):
         print(f"FAIL GitHub 登入名唔啱：{login!r}")
@@ -75,8 +75,8 @@ def main():
             existing = k
             break
     if existing:
-        if name and name[:20] != members[existing].get("name"):
-            members[existing]["name"] = name[:20]
+        if name and name != members[existing].get("name"):
+            members[existing]["name"] = name
         with open(path, "w", encoding="utf-8") as f:
             json.dump(gal, f, ensure_ascii=False, indent=2)
             f.write("\n")
@@ -89,7 +89,7 @@ def main():
         print(f"FAIL owner key {key!r} 已經有人用")
         return 1
 
-    members[key] = {"name": name[:20], "github": login}
+    members[key] = {"name": (name or login)[:20], "github": login}
     gal["members"] = members
     with open(path, "w", encoding="utf-8") as f:
         json.dump(gal, f, ensure_ascii=False, indent=2)

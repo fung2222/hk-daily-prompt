@@ -1691,7 +1691,7 @@ button:focus-visible,a:focus-visible{
     var msg = $("#apMsg");
     if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub login is invalid (letters, digits, - only)"; return; }
     if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key must be 2–20 chars, lowercase letters/digits/- _"; return; }
-    msg.textContent = "Opening GitHub… remember to tap the green “Create” / “Submit new issue”.";
+    msg.textContent = "Opening GitHub… tap the green “Create”. If your phone switches to the GitHub app, press Back to return to the browser.";
     window.open(applyUrl(g, k), "_blank", "noopener");
   };
   $("#apCopy").onclick = function () {

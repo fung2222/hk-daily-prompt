@@ -2,6 +2,8 @@
 
 - 新增 Roy 作品 `roy-20261225-15`：K11 氣質藝術風格博物館中庭，白色螺旋雕塑配懸浮發光金環，暖金光柱對冷藍灰陰影，大膽對比，震撼視覺，9:16 直幅手機桌布，無文字；model: Muse；ord: -2（排第一）。
 
+- 2026-12-26 修 join 顯示名 bug：舊成員申請時顯示名留空會蓋走原名（roy name 被改 fung2222）→ 已還原 Roy；`join.py` 改成「留空＝不改名」、新成員留空才用 GitHub 名；申請提示加「手機彈去 GitHub app 按返回」；sw musea-v35。
+
 ## 2026-12-25 — Repo rename 後續安全修正
 - 英文版 GitHub API 錯誤提示與中文版同步，對 401／403／404／409／422 顯示可操作訊息，保留狀態碼供程式判斷。
 - Service Worker 啟用時只清理名稱以 `musea-` 開頭的舊快取，避免刪除同一個 `github.io` origin 下其他 GitHub Pages 專案的 Cache Storage。

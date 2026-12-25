@@ -997,7 +997,7 @@ button:focus-visible,a:focus-visible{
         var msg = $("#wlMsg");
         if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
         if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
-        msg.textContent = "已開啟 GitHub — 記得按綠色「Create」／「Submit new issue」。";
+        msg.textContent = "已開啟 GitHub — 記得按綠色「Create」。若手機彈去 GitHub app，完成後按返回瀏覽器。";
         window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
         WL_I = 2; wlShow();
       });
@@ -1689,7 +1689,7 @@ button:focus-visible,a:focus-visible{
     var msg = $("#apMsg");
     if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
     if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
-    msg.textContent = "正在開啟 GitHub… 記得點按綠色「Create」／「Submit new issue」。";
+    msg.textContent = "正在開啟 GitHub… 記得點按綠色「Create」；手機若彈去 GitHub app，完成後按返回瀏覽器即可。";
     window.open(applyUrl(g, k), "_blank", "noopener");
   };
   $("#apCopy").onclick = function () {

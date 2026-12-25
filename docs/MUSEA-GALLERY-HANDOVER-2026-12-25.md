@@ -547,3 +547,9 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 原因：申請人唔記得自己 GitHub username。
 - 改動：`tools/join.py` `login = pick(...) or ISSUE_AUTHOR`；`.github/ISSUE_TEMPLATE/join.yml` 該欄 `required: false`；`index.html`／`en.html` 引導頁同規則頁 label 加「唔記得可留空」＋驗證改 `if (g && ...)`；`apCopy` 只需 owner key；使用者手冊文字更新；`sw musea-v34`。
 - 測試：temp 複本 `ISSUE_AUTHOR=abcuser`、`GitHub 登入名` 空白 → `JOINED newbie ↔ abcuser（阿明）`。
+
+### 18.10 join 顯示名 bug（2026-12-26）
+- 現象：Roy 用自己 GitHub 帳號申請（owner key roypig），因登入名留空＋顯示名留空，`join.py` 視為舊成員 `roy` 改名 → `Roy` 被改成 `fung2222`（gallery.json commit 7c34351、PR #14）。
+- 修正：`join.py` 分開 `raw_name`；舊成員只會在有填顯示名才改名；新成員留空才 fallback GitHub login。已還原 `roy.name = "Roy"`。
+- 申請提示加「手機彈去 GitHub app → 完成後按返回瀏覽器」。
+- 未解：`roypig` 未建立（同一 GitHub 帳號只能對應一個 key；要試新 key 要用另一個 GitHub 帳號）。
