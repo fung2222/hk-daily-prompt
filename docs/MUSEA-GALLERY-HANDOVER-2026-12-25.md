@@ -5,17 +5,17 @@
 
 ## Latest UI audit update — 2026-12-25
 
-The getting-started dialog's Skip/略過 control overlapped the heading because it was absolutely positioned without a stable reserved header area, and multiple duplicated #wlDlg CSS rules overrode one another. The four-step onboarding layout has now been consolidated and made responsive in both languages; Skip is in a separate normal-flow top bar outside the scrolling content; the malformed selector and dead step-number cleanup code were removed. Design-system rules, CHANGELOG and Service Worker cache (musea-v29) were updated. Full details and manual Android QA steps: [MUSEA UI Audit Handover](MUSEA-UI-AUDIT-HANDOVER-2026-12-25.md). CI and real-device verification must be checked against the new commit; do not treat static review as Android visual QA.
+The getting-started dialog's Skip/略過 control overlapped the heading because it was absolutely positioned without a stable reserved header area, and multiple duplicated #wlDlg CSS rules overrode one another. The four-step onboarding layout has now been consolidated and made responsive in both languages; Skip is in a separate normal-flow top bar outside the scrolling content; the malformed selector and dead step-number cleanup code were removed. Design-system rules and CHANGELOG were updated; the current Service Worker cache is `musea-v31` (verified in `sw.js`). Full details and manual Android QA steps: [MUSEA UI Audit Handover](MUSEA-UI-AUDIT-HANDOVER-2026-12-25.md). CI and real-device verification must be checked against the new commit; do not treat static review as Android visual QA.
 
 ## 0. 本次完整交接摘要（2026-12-25，下一位 AI 必讀）
 
 ### 專案目前狀態
 - **正式網站**：https://fung2222.github.io/musea-gallery/
 - **Repo / branch**：`fung2222/musea-gallery` / `main`
-- **目前已核實 HEAD**：`1792862b993ea34b7e8f35677689cdeb699ef1aa`
-- **最新驗證 CI**：[validate #309](https://github.com/fung2222/musea-gallery/actions/runs/51799619995) — completed / success。
-- **最新 GitHub Pages 部署**：[Pages deployment](https://github.com/fung2222/musea-gallery/actions/runs/51799619062) — completed / success。這只代表部署流程成功，不等於已完成真手機視覺及互動驗收。
-- **Service Worker cache**：`musea-v25`（唯一準確來源是 `sw.js`；每次改前端後按需要遞增）。
+- **目前已核實 HEAD**：`c87635f384419b7fc7f19181965fb109272765fe`
+- **最新驗證 CI**：[validate run 51804803166](https://github.com/fung2222/musea-gallery/actions/runs/51804803166) — completed / success（對應 HEAD `c87635f`）。
+- **最新 GitHub Pages 部署**：[Pages deployment run 51804801356](https://github.com/fung2222/musea-gallery/actions/runs/51804801356) — completed / success（對應 HEAD `c87635f`）。這只代表部署流程成功，不等於已完成真手機視覺及互動驗收。
+- **Service Worker cache**：`musea-v31`（已核對 `sw.js`；每次改前端後按需要遞增）。
 - **產品方向**：朋友共用的 AI 直幅手機桌布／作品與提示詞畫廊。保留現有三分頁和手機版佈局，不要自行改造成每日挑戰、遊戲或社交排行榜。
 
 ### 本輪已完成工作
@@ -404,3 +404,41 @@ The current implementation keeps option 1. No other layout or visual redesign wa
 ### Follow-up hardening
 - If adjacent-image decoding fails, the current image now returns to the origin instead of remaining displaced; if the user reverses swipe direction mid-drag, the adjacent preview is switched to the newly selected direction.
 - This follow-up is included in the same bilingual viewer implementation. Automated checks for the latest final commit are still to be polled; physical-device and 390×844 performance QA remain outstanding.
+
+
+## 16. Repo rename / PWA migration follow-up — 2026-12-25
+
+### Current verified repository state
+- Repository: `fung2222/musea-gallery`
+- Live URL: https://fung2222.github.io/musea-gallery/
+- Verified HEAD at this handover update: `c87635f384419b7fc7f19181965fb109272765fe`
+- Validate workflow: [run 51804803166](https://github.com/fung2222/musea-gallery/actions/runs/51804803166) — completed / success.
+- Pages deployment: [run 51804801356](https://github.com/fung2222/musea-gallery/actions/runs/51804801356) — completed / success.
+- Service Worker cache: `musea-v31` in `sw.js`.
+- Manifest uses `id: "/musea-gallery/"`, `start_url: "./"`, and `scope: "./"`.
+
+### PWA identity migration — required user-side verification
+The new manifest ID `/musea-gallery/` is different from the old app identity `/hk-daily-prompt/`. Treat the renamed project as a new PWA installation rather than assuming the old installed app automatically updates.
+
+Recommended order:
+1. Open https://fung2222.github.io/musea-gallery/ in Android Chrome and verify the new site first.
+2. Use Chrome's install flow to install the new MUSEA Gallery PWA.
+3. Open the newly installed app and verify navigation, artwork viewer, prompt copy, upload dialog and Rules.
+4. Only after the new app works, remove the old home-screen PWA shortcut/app.
+5. Do not clear all site data as a routine migration step: same-origin storage may contain the user's preferences or GitHub token. Do not ask the user to paste any token into chat or handover documents.
+
+The old service-worker registration was scoped to the old path and is not automatically the same registration as the new `/musea-gallery/` scope. Verify old/new behavior on-device; do not claim the old registration was removed without checking browser site settings/runtime state.
+
+### Remaining work outside repository access
+- NAS script `/opt/data/scripts/musea_daily.py` has **not yet been inspected**. It is outside this GitHub repository and was not available in the audit environment.
+- Before declaring the rename fully complete, inspect the uploaded script for old repository/path/API/Pages references:
+  - `hk-daily-prompt`
+  - `/hk-daily-prompt/`
+  - `fung2222/hk-daily-prompt`
+  - `api.github.com/repos/fung2222/hk-daily-prompt`
+  - old Git remote / clone / raw-content / Pages URLs
+- Check any scheduled NAS task or wrapper that invokes the script for hard-coded old paths.
+- The user must provide the script file (or its relevant contents) before this check can be completed. Never infer its contents.
+
+### Verification boundary
+The successful GitHub Actions runs above confirm CI and Pages deployment for the recorded commit only. They do **not** establish successful 390×844 browser interaction, Android PWA installation, console cleanliness, Service Worker activation/cache contents, or NAS scheduled-task behavior. Those remain explicitly unverified until tested.
