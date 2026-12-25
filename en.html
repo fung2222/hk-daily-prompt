@@ -1343,10 +1343,10 @@ button:focus-visible,a:focus-visible{
     wrap.innerHTML = '<p class="upr">Delete this photo? (' + hkDate(it.at) + ' uploaded; this cannot be undone)</p>'
       + '<div class="vrow"><button id="vdYes" type="button">Delete</button>'
       + '<button id="vdNo" type="button" class="ghost">Cancel</button></div>'
-      + '<div class="ucopied" id="veMsg"></div>';
+      + '<div class="ucopied" id="vdMsg"></div>';
     $("#vdNo").onclick = function () { wrap.innerHTML = ""; };
     $("#vdYes").onclick = async function () {
-      this.disabled = true; $("#veMsg").textContent = "Deleting…";
+      this.disabled = true; $("#vdMsg").textContent = "Deleting…";
       try {
         var r = await delOwn(it);
         if (r.mode === "main") {
@@ -1357,7 +1357,7 @@ button:focus-visible,a:focus-visible{
           renderAll();
           toast("Deleted");
         } else { wrap.innerHTML = '<p class="upr">Submitted — waiting for host approval to delete.</p>'; }
-      } catch (e) { $("#veMsg").textContent = "Failed: " + ((e && e.message) || e); this.disabled = false; }
+      } catch (e) { $("#vdMsg").textContent = "Failed: " + ((e && e.message) || e); this.disabled = false; }
     };
   };
 

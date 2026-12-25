@@ -1343,10 +1343,10 @@ button:focus-visible,a:focus-visible{
     wrap.innerHTML = '<p class="upr">確定刪除此相片？（' + hkDate(it.at) + ' 上載，刪除後無法復原）</p>'
       + '<div class="vrow"><button id="vdYes" type="button">確定刪除</button>'
       + '<button id="vdNo" type="button" class="ghost">取消</button></div>'
-      + '<div class="ucopied" id="veMsg"></div>';
+      + '<div class="ucopied" id="vdMsg"></div>';
     $("#vdNo").onclick = function () { wrap.innerHTML = ""; };
     $("#vdYes").onclick = async function () {
-      this.disabled = true; $("#veMsg").textContent = "刪除中…";
+      this.disabled = true; $("#vdMsg").textContent = "刪除中…";
       try {
         var r = await delOwn(it);
         if (r.mode === "main") {
@@ -1357,7 +1357,7 @@ button:focus-visible,a:focus-visible{
           renderAll();
           toast("已刪除");
         } else { wrap.innerHTML = '<p class="upr">已提交，等待主持批准刪除。</p>'; }
-      } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
+      } catch (e) { $("#vdMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
     };
   };
 
