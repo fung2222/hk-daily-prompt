@@ -45,6 +45,7 @@ a{color:var(--acc);text-decoration:none}
 .hbi{flex:0 0 auto;display:inline-flex;margin-right:8px;vertical-align:-3px;opacity:.9}
 #v-rules .uopt b{display:flex;align-items:center}
 .pfmodel{margin-top:2px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:11px;cursor:pointer}
+.vmodel{font-size:11px;color:var(--acc2);margin-left:6px;letter-spacing:.03em}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -308,7 +309,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <img id="vimg" alt="">
     <div id="vtop">
       <div class="vwho">
-        <button id="vauthor" type="button"></button><span id="vdate"></span>
+        <button id="vauthor" type="button"></button><span id="vdate"></span><span id="vmodel" class="vmodel" hidden></span>
       </div>
       <button id="vclose" class="vclose" type="button" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg></button>
     </div>
@@ -412,7 +413,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <input type="file" id="profAvaFile" accept="image/*" style="display:none">
       <div class="pfname" id="profTitle">My profile</div>
       <div class="pfgh" id="profGh"></div>
-      <button class="pfmodel" id="profModel" type="button"></button>
       <div class="ucopied" id="profAvaMsg"></div>
     </div>
 <p class="upr" id="profInfo"></p>
@@ -484,7 +484,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>).<br>
+      • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
       • <b>Daily auto</b>: once the player explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the player again or waiting for confirmation</b>; 1 or more images per run as the player sets; stop when the player says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
       • <b>Joining</b>: the player taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
@@ -500,7 +500,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <div class="pfava" id="aProfAvaWrap"><img id="aProfAva" alt=""><div class="pfinit" id="aProfInit"></div></div>
       <div class="pfname" id="aProfName"></div>
       <div class="pfgh" id="aProfGh"></div>
-      <div class="pfgh" id="aProfModel"></div>
     </div>
     <p class="upr" id="aProfCount"></p>
     <button class="uopt first" id="aProfGalleryBtn" type="button"><b>View gallery</b><span>All works by this author</span></button>
@@ -790,6 +789,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
     $("#vdate").textContent = hkDate(it.at);
+    var vm = $("#vmodel"); if (vm) { if (it.model) { vm.textContent = "model: " + it.model; vm.hidden = false; } else { vm.hidden = true; vm.textContent = ""; } }
     $("#vprompt").textContent = it.prompt || "(no prompt)";
     $("#vprev").disabled = viewIdx <= 0;
     $("#vnext").disabled = viewIdx >= view.length - 1;
@@ -917,10 +917,12 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var wrap = $("#veditWrap");
     wrap.innerHTML = '<div class="uplabel">Edit prompt</div>'
       + '<textarea id="veTxt" class="upinput" rows="4"></textarea>'
+      + '<div class="uplabel">Model (optional)</div><input id="veModel" class="upinput" type="text" maxlength="40" autocomplete="off" placeholder="e.g. Claude">'
       + '<div class="vrow" style="margin-top:8px"><button id="veSave" type="button">Save</button>'
       + '<button id="veCancel" type="button" class="ghost">Cancel</button></div>'
       + '<div class="ucopied" id="veMsg"></div>';
     $("#veTxt").value = it.prompt || "";
+    if ($("#veModel")) $("#veModel").value = it.model || "";
     try { $("#veTxt").focus(); } catch (e) {}
     $("#veCancel").onclick = function () { wrap.innerHTML = ""; };
     $("#veSave").onclick = async function () {
@@ -928,8 +930,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       if (!t) { $("#veMsg").textContent = "Prompt cannot be empty"; return; }
       this.disabled = true; $("#veMsg").textContent = "Saving…";
       try {
-        var r = await savePrompt(it, t);
+        var r = await savePrompt(it, t, ($("#veModel") ? ($("#veModel").value || "").trim().slice(0, 40) : ""));
         it.prompt = t;
+        var mv = ($("#veModel") ? ($("#veModel").value || "").trim().slice(0,40) : ""); if (mv) it.model = mv; else delete it.model;
         if (r.mode === "main") { paintViewer(); renderAll(); toast("Prompt updated"); }
         else { $("#veMsg").textContent = "Submitted — waiting for host approval."; this.disabled = false; }
       } catch (e) { $("#veMsg").textContent = "Failed: " + ((e && e.message) || e); this.disabled = false; }
@@ -1363,8 +1366,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (wrap) wrap.classList.toggle("hasimg", !!src);
     var ini = $("#profAvaInit"); if (ini) ini.textContent = (nameOf(me) || "?").slice(0,1).toUpperCase();
     var gh = $("#profGh");
-    var pm = $("#profModel");
-    if (pm) { var mm = (G && G.members && G.members[me]) || {}; pm.textContent = "Model: " + (mm.model || "not set · tap to edit"); }
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
       gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
@@ -1453,20 +1454,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
-  $("#profModel").onclick = function () { if (!me) { askWho(); return; } var mm = (G.members[me] && G.members[me].model) || ""; $("#mdIn").value = mm; dlgClose($("#profDlg")); openDlg("#modelDlg"); };
-  $("#mdClose").onclick = function () { dlgClose($("#modelDlg")); };
-  $("#mdCancel").onclick = function () { dlgClose($("#modelDlg")); };
-  $("#mdGo").onclick = async function () {
-    if (!needToken()) return;
-    var val = ($("#mdIn").value || "").trim().slice(0, 40);
-    var btn = this; btn.disabled = true;
-    try {
-      var r = await saveGalleryEdit(function (d) { if (!d.members) d.members = {}; if (!d.members[me]) d.members[me] = {}; if (val) d.members[me].model = val; else delete d.members[me].model; }, "gallery " + me + ": model");
-      if (G.members && G.members[me]) { if (val) G.members[me].model = val; else delete G.members[me].model; }
-      dlgClose($("#modelDlg")); toast("Updated");
-    } catch (e) { toast("Failed: " + ((e && e.message) || e)); }
-    btn.disabled = false;
-  };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };

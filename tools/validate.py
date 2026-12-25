@@ -164,6 +164,10 @@ def main():
         elif "T" not in at:
             errs.append(f"{tag}: at {at!r} 唔似 ISO 時間")
 
+        md = it.get("model")
+        if md is not None and (not isinstance(md, str) or len(md) > 40):
+            errs.append(f"{tag}: model 要係 ≤40 字字串（用邊個大模型）")
+
         # ord：手動排位（可唔寫；有就一定要係整數，數字細排前）
         if "ord" in it and (isinstance(it["ord"], bool) or not isinstance(it["ord"], int)):
             errs.append(f"{tag}: ord 要係整數（手動排位用，可以唔寫）")
