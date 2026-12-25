@@ -5,6 +5,8 @@
 
 - 2026-12-25 標頭「EN」語言框同「我的檔案」按鈕統一高度 44px（同 top 22）：加 `.langsw a{min-height:44px;display:inline-flex;gap padding 0 12px}`；sw musea-v32。
 
+- 2026-12-25 最終驗收（Android 模擬器 Chrome 109）：中英首頁／三分頁／14 圖全載入／viewer 開關上下張／swipe 換相／複製提示詞／身份選擇／上載 3 路／提示詞 7 組／規則 3 手冊／token 格式擋＋儲存＋清除 → 全部 OK；API 403 rate-limit fallback OK；無 pageerror；唯一 UI 修正是 EN 語言框同「我的檔案」同高 44（f6230e1）。NAS cron dry-run OK；PWA 加主畫面與 pinch/長按拖拉待人手。詳見 Handover 第 18 節。
+
 ## 2026-12-25 — 新手指引及全站介面排版審查
 - 修正「略過／Skip」與右上方標題重疊：改用獨立頂部操作區，內容由固定安全間距開始，按鈕不再覆蓋標題。
 - 統一四個新手指引步驟的進度列、分段指示、標題、正文、表單欄位及底部操作按鈕；窄屏、短屏、英文長字串及安全區加入響應式處理。

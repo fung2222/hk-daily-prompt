@@ -488,3 +488,52 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 
 ### 下一位 AI 必須完成
 先核對最新 `main` HEAD、Validate 及 Pages deployment；再完成 token 安全審核及 Android 真機測試矩陣；按上面步驟完成 PWA 新版安裝／舊版移除；最後測試下一次 NAS cron。只修復有證據的問題，保留三分頁及現有版面，不要清除整個 origin storage，不要索取或輸出使用者 token。
+
+## 18. 最終驗收：Android 真機（模擬器）、PWA 遷移、Token 審核、NAS cron（2026-12-25，apps）
+
+### 18.1 測試環境（已驗證）
+- 裝置：NAS Android 模擬器 `android-roy`（sdk_gphone64_x86_64，Android 13，1080×1920，CSS viewport 360×536，DPR 3）
+- 瀏覽器：Chrome 109.0.5414.123（Chrome DevTools 經 `adb forward 132… → localabstract:chrome_devtools_remote` 連 CDP）
+- 站點：https://fung2222.github.io/musea-gallery/
+
+### 18.2 已通過（實測）
+- 首頁（中／英）：標題 `MUSEA · 畫廊` / `MUSEA · Gallery`，三分頁名稱正確；`scrollWidth == clientWidth`（360）無橫向溢出。
+- 畫廊：14 件全部載入（`img.complete && naturalWidth>0` = 14）；5 個 `naturalWidth=0` 係 `rect 0×0` 隱藏佔位圖（作者頭像／dialog 預載），唔係用戶見到破圖。
+- GitHub API 未登入 403（rate limit）→ `fromApi().catch(fromPages)` fallback 正常，畫廊照載入。
+- Viewer：開／關 ✅；下一張（#vnext）✅；上一張（#vprev）✅；底部 5 個自有按鈕 44×44（非持有人／未設 token 時隱藏 3 個按鈕如設計）。
+- 手指滑動：`adb shell input swipe 980 1000 120 1000 260` → 圖片由 `roy-20261225-14` 轉去 `roy-20261225-13` ✅。
+- 提示詞：複製 → toast「已複製提示詞」✅（clipboard 寫入成功）。
+- 身份：未選身份時開上載／檔案會先開 `whoDlg`（選 Roy 後 owner=roy）；之後 `upDlg` / `profDlg` 正常。
+- 上載對話框：3 個 `.upload-choice`（01 推薦方式 / 02 已有圖片 / 03 先寫提示詞），無溢出；提示詞建構器 `#cpDlg` 7 組，預設全部收合。
+- 規則頁：3 本手冊按鈕（使用者／提示詞／AI）；`#hbAI` 打開後 1 個 section、預設收合。
+- Token：彈窗打開時 `#tokIn` value 空白、placeholder「github_pat_...」；輸入 `bad123` → toast「金鑰格式不正確」被擋、彈窗保持開；輸入 `github_pat_AAAA…` → localStorage 長度 35；按「清除」→ `localStorage['musea.token'] === null`；URL 無 token 字串。
+- Console：無 `pageerror`；只有一條 api.github.com 403（預期，未登入 GitHub API 限額）。
+- 我的畫廊狀態行：「每日自動 已啟用 · 今日 14 張 · 最後 22:34」。
+
+### 18.3 PWA 遷移狀態
+- Manifest：`https://fung2222.github.io/musea-gallery/manifest.json`，`id` = `/musea-gallery/`，`start_url` = `./`，`scope` = `./`（已核對源碼）。
+- Service Worker（Android Chrome 實測）：兩個 scope 並存 — `…/hk-daily-prompt/`（舊，activated，404 路徑）＋ `…/musea-gallery/`（新，activated）；Cache Storage 只有 `musea-v31`（當時）。
+- 新 SW（`musea-v32`，已改 activate 只清 `musea-` 前綴舊 cache）會在下次開啟時更新；**未在裝置確認 v32 activated**（要重新載入多一次）。
+- 「加到主畫面 → 由新圖示 standalone 開啟 → 移除舊捷徑」：**未自動化、未驗證**（Chrome 手機 UI 需要人手操作，或主持自己做）。舊 SW 註冊仍在（同 origin），可之後在 Chrome 網站設定 clear data? **唔好清成個 origin**；只需刪舊主畫面圖示。
+
+### 18.4 Token 安全審核（靜態 + 模擬器實測）
+- 中英一致：兩邊都有 `cleanToken`／`tokenLooksOk`、401/403/404/409/422 可讀錯誤（`en.html` 由另一 AI 對齊，已核對）。
+- 儲存：只 `localStorage['musea.token']`；兩處寫入（金鑰彈窗／上載表單）皆經 `tokenLooksOk` 前綴＋≥20 字檢查；輸入欄唔再 prefill。
+- 讀取（7 處）只用於 `Authorization: Bearer` header（`gh()`）；無放入 URL、`console.*` 0 次、無寫入 commit／PR 內容。
+- 清除：`#tokClear` → `removeItem`（模擬器實測 null）。
+- XSS：成員顯示名等動態字串用 `escHtml()`（7 處）；`join.py` 清走 `< > & " ' \``；`validate.py` 擋含 `< > & 引號` 嘅名。
+- 權限邊界：非 collaborator 直接 PUT main 會 403 → `saveGalleryEdit` 轉去開 branch + PR（ruleset 亦要求 PR）；guard.py 檢查改動者。
+- 仍存在風險（設計使然、需文件提示）：`localStorage` 同 origin JS 可讀 → token 一定要 fine-grained、只授 `fung2222/musea-gallery`、只需 Contents Read/write、設到期日。
+
+### 18.5 NAS 每日任務
+- Hermes cron job `730bc80fccdc`（script `musea_daily.sh`，每日 09:00）prompt preview 已見 `fung2222/musea-gallery`；gateway `gateway_running: true`，ticker 在 jobs.json 修改（23:16）之後有跳動 → 已載入新設定。
+- 安全 dry-run（未觸發 CDP／未出圖／未 push）：import `musea_daily.py` → `REPO=/opt/data/repos/musea-gallery` ✅、`git remote` = `https://github.com/fung2222/musea-gallery.git` ✅、`next_ids("roy")` → 今日 `20261225` 下一個 n=15（14 件，無重複）✅、合成圖 resize 1080 寬路徑 OK ≤2MB ✅、repo `git status` 保持乾淨 ✅。
+- **未做**：真正 09:00 cron run（會真出圖＋push）留待下一次自動執行後再睇。
+
+### 18.6 本次 UI 修正
+- 標頭 EN 語言框同「我的檔案」按鈕同高 44px（`f6230e1`，`sw musea-v32`）。
+
+### 18.7 未完成／需主持手動
+- Chrome Android「加到主畫面」+ 從新圖示 standalone 開啟 + 移除舊 PWA 捷徑（需人手按，我冇代按）。
+- 雙指縮放（pinch）同長按拖拉排序未在模擬器測（模擬器多點觸控未能可靠自動化）。
+- 真 iPhone Safari 未測。
