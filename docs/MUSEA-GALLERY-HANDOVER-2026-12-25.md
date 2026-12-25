@@ -232,7 +232,7 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 - Viewer now preloads adjacent artworks only; it does not preload the full gallery.
 - Viewer controls and prompt-builder chips have minimum 44×44px touch targets.
 - Fixed duplicate static status ID in the viewer: edit uses `veMsg`; delete now uses `vdMsg`, in both languages.
-- Service worker cache key was updated to `musea-v23` after the 2026-12-25 instruction audit; always read `sw.js` for the current value rather than relying on this historical note.
+- Service worker cache key was updated to `musea-v24` after the 2026-12-25 instruction audit; always read `sw.js` for the current value rather than relying on this historical note.
 - Static parity check: Chinese and English pages each contain 152 IDs, with no duplicate IDs; their ID sequences match.
 - The gallery contained 13 artwork records at the 2026-12-25 instruction audit. This is a dated snapshot, not a permanent count. Run `python3 tools/validate.py` against the current checkout before claiming media integrity or data validation; legacy records may omit `model`, while new AI uploads must include it.
 - CI results are commit-specific. Check the Actions result for the current `main` head before claiming validation or Pages deployment; a previous successful run does not validate later commits.
