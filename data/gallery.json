@@ -14,7 +14,7 @@
       "media": "media/roy-20261225-01.jpg",
       "prompt": "擬人貓狗圍坐英式老酒館木桌打撲克，叼着煙斗、煙霧繚繞，桌上有黑啤與烈酒；暖黃鎢絲燈側逆光，琥珀棕調；中景平視、淺景深、背景磚牆吧檯虛化；超寫實電影感插畫，9:16，無文字。",
       "at": "2026-12-25T00:28:00+08:00",
-      "ord": 5
+      "ord": 6
     },
     {
       "id": "roy-20261225-02",
@@ -22,7 +22,7 @@
       "media": "media/roy-20261225-02.jpg",
       "prompt": "漆黑鏡面立方矩陣，中央懸浮巨型全息能量球，絲狀光紋流轉，周圍小球縱向對稱排列；霓虹青藍與紫紅自發光，高反差暗調；未來科幻 3D 數碼畫風，細緻玻璃反射，9:16，無文字。",
       "at": "2026-12-25T00:35:00+08:00",
-      "ord": 10
+      "ord": 11
     },
     {
       "id": "roy-20261225-03",
@@ -38,7 +38,7 @@
       "media": "media/roy-20261225-04.jpg",
       "prompt": "深空超新星遺跡星雲，細密絲狀氣體圍成環狀空腔；自發微光、高反差，黑底配冰藍白與猩紅、微綠；居中構圖、四周繁星留白；寫實天文攝影窄帶風格，9:16，無文字。",
       "at": "2026-12-25T09:33:00+08:00",
-      "ord": 11
+      "ord": 12
     },
     {
       "id": "roy-20261225-05",
@@ -46,7 +46,7 @@
       "media": "media/roy-20261225-05.jpg",
       "prompt": "深黑虛空中三隻半透明水母垂直錯落漂浮，傘蓋透出冰青藍光，邊緣粉紫霓虹輪廓，觸手拖曳如絲；淺景深、前景虛化；三維超寫實生物發光奇幻風，9:16，無文字。",
       "at": "2026-12-25T09:41:00+08:00",
-      "ord": 9
+      "ord": 10
     },
     {
       "id": "roy-20261225-06",
@@ -54,7 +54,7 @@
       "media": "media/roy-20261225-06.jpg",
       "prompt": "超高清月球正面",
       "at": "2026-12-25T13:50:00+08:00",
-      "ord": 8
+      "ord": 9
     },
     {
       "id": "roy-20261225-07",
@@ -63,7 +63,7 @@
       "prompt": "Photorealistic architectural interior photograph, luxury art-mall atrium in the style of K11 Musea Hong Kong: sweeping curved champagne-gold metal fins, honed travertine and warm oak, a sculptural floating staircase, museum-grade gallery lighting, soft daylight from a glazed skylight, minimalist elegant composition, editorial architectural photography, vertical 9:16 framing, ultra detailed, no people, no text, no watermark.",
       "model": "Gemini",
       "at": "2026-12-25T15:30:00+08:00",
-      "ord": 7
+      "ord": 8
     },
     {
       "id": "roy-20261225-08",
@@ -90,7 +90,7 @@
       "prompt": "K11 art-mall atrium in Hong Kong, monumental curved champagne-gold fins, polished travertine, sculptural staircase, dramatic chiaroscuro light, bold colour contrast, editorial architectural photography, vertical 9:16, no text, no watermark",
       "model": "Gemini",
       "at": "2026-12-25T16:02:56+08:00",
-      "ord": 6
+      "ord": 7
     },
     {
       "id": "roy-20261225-11",
@@ -107,7 +107,8 @@
       "media": "media/roy-20261225-12.jpg",
       "prompt": "風格：電影感，主體：自然風景，動作／狀態：融化，場景：沙漠，光線：硬光，色調：暖金，構圖：廣角，9:16 直幅手機桌布，無文字",
       "model": "Muse",
-      "at": "2026-12-25T21:58:00+08:00"
+      "at": "2026-12-25T21:58:00+08:00",
+      "ord": 5
     }
   ]
 }
