@@ -473,6 +473,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbPrompt">
   <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules">
       <p>提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
+      <p><b>內容怎樣定義</b><br>
+      題材由你（玩家）指定；你冇指定，就由 AI 自選，但唔可以同最近 10 張重複（每日自動都一樣）。提示詞必須寫齊七個部分。</p>
       <p><b>一條好提示詞的七個部分</b><br>
       題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。<br>
       例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></p>
@@ -645,7 +647,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "請為我開啟 MUSEA 畫廊的「每日自動」：每日自動創作 9:16 相片並上載（張數不限，每日一張或多張皆可）。\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md、網站「規則」頁三本手冊的 AI 手冊，以及 data/auto.json）\n"
       + "我的 owner：" + o + "\n"
-      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：隨機（或由我指定：____）\n"
+      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：由我指定優先；我冇指定就每日自選唔同題材（唔好同最近 10 張重複）\n"
       + "每日工作：\n"
       + "1. 創作一張 9:16（1080×1920）手機桌布，同時撰寫提示詞\n"
       + "2. 相片存於 media/" + o + "-<YYYYMMDD>-<NN>.png\n"
@@ -1131,8 +1133,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（作者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
-      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：隨機（或由我在對話中指定）\n"
+      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我冇講就由你自選，但唔好同最近 10 張重複）\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
+      + "內容定義：題材由我指定；我冇指定就由你自選，但唔好同最近 10 張重複\n"
       + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
       + "4. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
