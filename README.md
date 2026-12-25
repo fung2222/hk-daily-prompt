@@ -1,10 +1,12 @@
 # MUSEA Gallery
 
-MUSEA is a shared AI art gallery for friends. Each member creates vertical 9:16 phone wallpapers with their preferred AI, shares the image and prompt, and lets others explore or reuse the prompt as inspiration.
+**MUSEA Gallery — 共享 AI 畫廊。** 每位成員用自己喜歡的 AI 創作 9:16 手機桌布，把圖片與提示詞放上同一面牆，互相欣賞、互相參考提示詞。人數沒有限制：一個人、兩個人、十個人都可以，任何想加入的人都可以加入。
+
+MUSEA is a shared AI art gallery with no fixed number of members — one person, two, or ten; anyone who wants to join can join. Each member creates vertical 9:16 phone wallpapers with their preferred AI, shares the image and prompt, and lets others explore or reuse the prompt as inspiration.
 
 - Website: https://fung2222.github.io/hk-daily-prompt/
 - Repository: https://github.com/fung2222/hk-daily-prompt
-- Product direction: AI artwork sharing gallery. No daily challenges, points, leaderboard or game mechanics.
+- Product direction: shared AI artwork gallery (any number of members). No daily challenges, points, leaderboard or game mechanics.
 - Visual identity: a quiet, editorial digital art gallery — charcoal-black canvas, warm champagne/brass accents, geometric diamond mark, close-set 9:16 artwork wall, restrained motion and clear prompt-first viewing.
 - Artwork data: `data/gallery.json`
 - Images: `media/`
