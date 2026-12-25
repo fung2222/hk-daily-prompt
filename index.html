@@ -454,32 +454,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="upClose" type="button">關閉</button>
 </dialog>
-  <div class="dscroll">
-    <div class="utitle">上載作品</div>
-    <details class="sec upsec" name="upacc">
-      <summary>請 AI 為我上載</summary>
-      <div class="vrow" style="margin-top:6px">
-        <button type="button" id="aiShare">分享給我的 AI</button>
-        <button type="button" class="ghost" id="aiCopy">複製指示</button>
-      </div>
-      <p class="ucopied" id="aiMsg"></p>
-    </details>
-    <details class="sec upsec" name="upacc">
-      <summary>自訂提示詞</summary>
-      <p class="upr" style="margin:6px 0 0">逐步揀選風格、主體、動作、場景、光線、色調、構圖，再交給你的 AI 生成。</p>
-      <button type="button" class="uopt first" id="upCustom"><b>開啟自訂提示詞</b><span>7 組選項＋隨機配搭</span></button>
-    </details>
-    <details class="sec upsec" name="upacc">
-      <summary>手機上載</summary>
-      <button class="uopt" id="upPick" type="button"><b>以手機選相直接上載</b><span>選相 → 自動裁切 9:16 → 填寫提示詞 → 上載</span></button>
-      <input type="file" id="upFile" accept="image/*" style="display:none">
-      <button class="uopt" id="upShare" type="button"><b>分享給我的 AI（手機分享選單）</b><span>直接開啟分享，選擇你的 AI 應用（無需金鑰）</span></button>
-      <p class="upr">需要你自己的 GitHub 金鑰（只限此 repo）；同一瀏覽器輸入一次便會記住。</p>
-    </details>
-    <div id="upBody"></div>
-  </div>
-  <button class="dlgclose" id="upClose" type="button">關閉</button>
-</dialog>
+
+
 
 <!-- 複製不到時：顯示文字給你自己複製 -->
 <dialog id="copyDlg">
