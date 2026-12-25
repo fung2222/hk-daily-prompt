@@ -4,6 +4,8 @@
 
 ## 2026-12-25
 
+- 作者個人檔案彈窗：撳相片內作者名 → 頭像／名字／GitHub／作品數 → 按「查看畫廊」睇其作品（中／英）。
+
 - 作者檔案：圓形頭像（右下「+」更換，存 `media/avatar-<owner>.jpg`）＋名稱＋GitHub 連結；作者畫廊顯示頭像。guard／validate 支援頭像欄位。
 - 三項顧問建議：fine-grained 金鑰指引；AGENTS 加「中英同步」規則；CODEOWNERS 補 en.html／manifest.json／sw.js／CHANGELOG.md；README 更新。
 
