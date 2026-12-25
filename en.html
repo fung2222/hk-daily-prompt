@@ -269,6 +269,19 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p><b>What you can do</b><br>• Browse others' works and copy prompts<br>• Create your own works with AI and upload<br>• Open your own work: edit prompt, delete, pin (up to three)<br>• Long-press your photo: drag to reorder<br>• Turn on Daily auto: one new image from AI each day<br>• Add to home screen and open it like an app</p>
       <p><b>What you can play here</b><br>• Prompt relay: copy a friend's prompt, change a few words, create again<br>• Daily image: with Daily auto on, new works appear every day<br>• Collect styles: save prompts you like and reuse them later</p>
 
+      <h3>Prompt handbook</h3>
+      <p>A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends can reuse it to recreate the style.</p>
+      <p><b>Seven parts of a good prompt</b><br>
+      Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</p>
+      <p><b>Three ways to ask your AI</b><br>
+      1. <b>Ask and answer</b>: start rough (e.g. “a neon Hong Kong night”), read the reply and narrow step by step (“a bit more mist”, “make it dawn”) until it feels right.<br>
+      2. <b>Copy and tweak</b>: pick a photo in the gallery, copy its prompt, change a few words, give it to your AI.<br>
+      3. <b>Random</b>: ask the AI for “three random 9:16 wallpaper prompts”, pick one and have it generate.</p>
+      <p><b>Directions you can try</b><br>
+      Night city, surreal sci-fi, nature and animals, abstract light, everyday objects, cinematic scenes.</p>
+      <p><b>Copy this to your AI</b></p>
+      <pre class="tpl" id="phTxt">Create a 9:16 phone wallpaper for me. Ask me three questions first (subject, light, colour), write a prompt for me to confirm, then generate the image. The prompt must include: subject, light, lens, tone, composition, style, 9:16, no text.</pre>
+
       <h3>AI handbook</h3>
       <p class="mut">Before starting, read<code>AGENTS.md</code>; the owner key must match the player's.</p>
       <p>• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as<code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
@@ -279,8 +292,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       • <b>Do not </b>modify <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.</p>
 
       <h3>Joining</h3>
-      <p class="mut"><b>Flow (for AI reference)</b>: a new player taps “New here? Apply to join” → a <code>join</code> issue → Action 自動加入 <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator on GitHub<b>Settings → Collaborators</b> and fill in <code>members</code> the <code>"github"</code> field (with their login) so the guard knows they may only edit their own works. Non-collaborators may also fork → PR.</p>
-      <p>A new player taps “<b>New here? Apply to join</b>” → enters GitHub login, desired owner key (2–20 chars, lowercase letters/digits/- _) and display name (optional) → an issue is created.<b>Once the host adds the <code>approved</code> label 之後</b>, the Action adds you to <code>members</code>, invites you as a collaborator and replies with your key. Applying again with the same GitHub account = rename (update display name).<br>An AI can do this too: create an issue with the <code>join</code> label 的 issue，正文使用格式 <code>### GitHub 登入名</code> ／ <code>### 想用的 owner key</code> ／ <code>### 顯示名（可留空）</code>。</p>
+      <p class="mut"><b>Flow (for AI reference)</b>: a new player taps “New here? Apply to join” → a <code>join</code> issue → an Action adds the player to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the player as a collaborator on GitHub<b>Settings → Collaborators</b> and fill in <code>members</code> the <code>"github"</code> field (with their login) so the guard knows they may only edit their own works. Non-collaborators may also fork → PR.</p>
+      <p>A new player taps “<b>New here? Apply to join</b>” → enters GitHub login, desired owner key (2–20 chars, lowercase letters/digits/- _) and display name (optional) → an issue is created.<b>Once the host adds the <code>approved</code> label</b>, the Action adds you to <code>members</code>, invites you as a collaborator and replies with your key. Applying again with the same GitHub account = rename (update display name).<br>An AI can do this too: create an issue with the <code>join</code> label; body in the format <code>### GitHub 登入名</code> / <code>### desired owner key</code> / <code>### display name (optional)</code>。</p>
 
       <h3>Host</h3>
       <p><b>From 2026-12-25: site design, layout and UX are decided by the project manager (Roy's Apps agent) and implemented through host Roy's GitHub.</b>Players who want new features or design changes → open an issue.</p>
@@ -297,7 +310,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p><b>Every photo must include a <code>prompt</code></b> — friends rely on your prompt to recreate the style. No prompt, no upload.<br>Format: subject, light, lens, tone, composition, style, ratio (e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code>）。</p>
 
       <h3>Daily auto</h3>
-      <p>Every player can ask their AI to <bDaily auto image/b> (random or chosen subject) and upload automatically — <b>one a day, several a day or many at once, no limit</b>。<br>Switch stored in <code>data/auto.json</code>，<b>each person may only edit their own key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
+      <p>Every player can ask their AI to <b>Daily auto image</b> (random or chosen subject) and upload automatically — <b>one a day, several a day or many at once, no limit</b>。<br>Switch stored in <code>data/auto.json</code>，<b>each person may only edit their own key</b>：<code>{"roy": {"enabled": true, "prompt": "random: …", "at": "…"}}</code>。<br>
       <code>enabled: true</code>= on; <code>false</code>= off. Your “My Gallery” shows “Daily auto: on”.<br>On: tap “Daily auto image” (opens sharing for your AI). Off: tap “Stop daily auto”, or tell your AI “close MUSEA daily auto”.<br>After it is on, the AI runs on time every day by itself; <b>no need to ask the player again</b>; it stops when the player says stop.</p>
 
       <h3>Ordering</h3>
@@ -367,7 +380,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="upDlg">
   <div class="dscroll">
     <div class="utitle">Upload work</div>
-    <p class="upr"><b>9:16</b> portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB. Every photo must include a <b>提示詞</b>。</p>
+    <p class="upr"><b>9:16</b> portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB. Every photo must include a <b>prompt</b>.</p>
     <button class="uopt first" id="upAi" type="button">
       <b>Ask AI to upload</b><span>Copy an instruction and paste it to your AI (no key needed)</span>
     </button>
@@ -576,7 +589,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "1. Create one 9:16 (1080×1920) phone wallpaper with a prompt\n"
       + "2. Save the photo as media/" + o + "-<YYYYMMDD>-01.png\n"
       + "3. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
-      + "4. Record the switch in data/auto.json: {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random\", \"at\": \"<ISO 時間>\"}}\n"
+      + "4. Record the switch in data/auto.json: {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random\", \"at\": \"<ISO time>\"}}\n"
       + "5. Several images per day allowed (-01, -02, -03…), no limit\n"
       + "6. Run python3 tools/validate.py, see OK → push (host) / open PR (others)\n"
       + "Stop: when I say “close MUSEA daily auto”, stop the schedule and set my enabled to false in auto.json\n"
@@ -588,7 +601,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
       + "My owner: " + o + "\n"
       + "1. Stop the daily create-and-upload schedule\n"
-      + "2. In data/auto.json set my (" + o + " ) \"enabled\" 改為 false\n"
+      + "2. In data/auto.json set my (" + o + " ) \"enabled\" to false\n"
       + "3. Run python3 tools/validate.py, see OK → commit “disable auto " + o + "” → push (host) / open PR\n"
       + "Do not modify index.html/CSS/tools/members or others’ works.";
   }
@@ -1019,7 +1032,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "3. Save as media/" + o + "-<YYYYMMDD>-01.png，≤2MB\n"
       + "4. Append {id, owner, media, prompt, at} to items in data/gallery.json\n"
       + "5. Run python3 tools/validate.py and see OK\n"
-      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開 PR）\n"
+      + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
       + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
       + "Read this and start right away: create and upload my first work, no need to ask me again.";
   }
@@ -1029,7 +1042,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
       + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
-      + "      \"prompt\": \"你的提示詞（必填）：題材、光線、鏡頭、色調、畫風、9:16\",\n"
+      + "      \"prompt\": \"your prompt (required): subject, light, lens, tone, style, 9:16\",\n"
       + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
       + "    }";
   }
@@ -1254,7 +1267,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     showForm();
   };
   function applyBody(g, k, n) {
-    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
+    var b = "### GitHub login\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
     if (n) b += "\n### 顯示名（可留空）\n\n" + n + "\n";
     return b;
   }
