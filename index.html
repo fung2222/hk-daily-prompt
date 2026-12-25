@@ -623,7 +623,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <p class="upr">用作修改提示詞、更換頭像、推至最前、拖拉排序及手機直接上載。只儲存於你的手機。Fine-grained token：只選 fung2222/hk-daily-prompt，權限 Contents: Read and write。</p>
     <div class="uplabel">貼上金鑰</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
-    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存金鑰</button><button type="button" class="ghost" id="tokClear">清除已保存金鑰</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
   </div>
   <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
@@ -1799,7 +1799,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (v) localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile(); };
+  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (!v) { toast("請輸入金鑰"); return; } localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile(); };
+  $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("已清除此裝置保存的金鑰"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
