@@ -642,7 +642,7 @@ button:focus-visible,a:focus-visible{
 <dialog id="tokDlg">
   <div class="dscroll">
     <div class="utitle">GitHub key</div>
-    <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/hk-daily-prompt, Contents: Read and write.</p>
+    <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/musea-gallery, Contents: Read and write.</p>
     <div class="uplabel">Paste key</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
     <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save key</button><button type="button" class="ghost" id="tokClear">Clear saved key</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
@@ -703,7 +703,7 @@ button:focus-visible,a:focus-visible{
 (function () {
   var G = null;
   var ME_KEY = "musea.owner";
-  var REPO = "fung2222/hk-daily-prompt";
+  var REPO = "fung2222/musea-gallery";
   var $ = function (s) { return document.querySelector(s); };
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -777,7 +777,7 @@ button:focus-visible,a:focus-visible{
   }
   function joinText() {
     return "I want to join MUSEA Gallery, a shared gallery for AI-created phone wallpapers.\n"
-      + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
+      + "Site: https://fung2222.github.io/musea-gallery/\n"
       + "Repo: https://github.com/" + REPO + "\n"
       + "First confirm my GitHub login and owner key. If I am not listed in data/gallery.json members, follow the site's New user → Apply to join process and create a join issue; then wait for host approval.\n"
       + "Do not impersonate an identity, add artwork or modify members before the host approves the request and confirms that I am registered.\n"
@@ -787,7 +787,7 @@ button:focus-visible,a:focus-visible{
     var o = me || "roy";
     return "Set up MUSEA Gallery Daily auto using your own scheduling tool; MUSEA itself does not run scheduled jobs.\n"
       + "First confirm that you truly support persistent recurring jobs and GitHub uploads. If not, say so; do not claim it is enabled or promise future runs. Report it as enabled only after the recurring job is successfully created.\n"
-      + "Repo: https://github.com/fung2222/hk-daily-prompt; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\n"
+      + "Repo: https://github.com/fung2222/musea-gallery; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\n"
       + "My owner: " + o + "\n"
       + "Schedule: daily at __:__; count: __ images per day (default 1); use my requested subject, otherwise choose one yourself.\n"
       + "For each run: \n"
@@ -805,7 +805,7 @@ button:focus-visible,a:focus-visible{
   function autoOffText() {
     var o = me || "roy";
     return "Turn off MUSEA Gallery “Daily auto” for me.\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
+      + "Repo：https://github.com/fung2222/musea-gallery\n"
       + "My owner: " + o + "\n"
       + "1. Stop the daily create-and-upload schedule\n"
       + "2. In data/auto.json set my (" + o + " ) \"enabled\" to false\n"
@@ -1475,7 +1475,7 @@ button:focus-visible,a:focus-visible{
     });
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
-  var GH_REPO = "fung2222/hk-daily-prompt";
+  var GH_REPO = "fung2222/musea-gallery";
   var TOKEN_KEY = "musea.token";
   var upFile_ = null;
 
@@ -1609,7 +1609,7 @@ button:focus-visible,a:focus-visible{
     if (!hasTok) {
       h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">No key? Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>, choose <b>Only select repositories → fung2222/hk-daily-prompt</b>, permission <b>Contents: Read and write</b>. The key stays on your phone.</p>';
+        + '<p class="upr" style="margin:8px 0 0">No key? Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>, choose <b>Only select repositories → fung2222/musea-gallery</b>, permission <b>Contents: Read and write</b>. The key stays on your phone.</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
       + '<button type="button" class="ghost" id="upCancel">Cancel</button></div>'
@@ -1918,7 +1918,7 @@ button:focus-visible,a:focus-visible{
       return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
     }
     function fromApi() {
-      return fetch("https://api.github.com/repos/fung2222/hk-daily-prompt/contents/data/gallery.json?ref=main&t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
+      return fetch("https://api.github.com/repos/fung2222/musea-gallery/contents/data/gallery.json?ref=main&t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
         .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
         .then(function (j) { return JSON.parse(fromB64(j.content)); });
     }

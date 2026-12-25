@@ -8,6 +8,8 @@
 
 - 2026-12-25 全面介面驗收（390／320）：修「我的檔案」按鈕高度 36→44px；修 320px 窄屏 viewer 底部工具列右邊超出 7px（≤340px 收窄 padding／gap）；sw musea-v30。
 
+- 2026-12-25 Repo 改名 `hk-daily-prompt` → `musea-gallery`：新網址 https://fung2222.github.io/musea-gallery/ ；所有站內外連結、AI 指示、API path、manifest id、文件、workflow 同步；sw musea-v31。（舊 repo URL 由 GitHub redirect）
+
 ## 2026-12-25 — MUSEA Viewer 跟手滑動優化
 - 中英文 Viewer 改用 Pointer Events + pointer capture；拖動期間相片以 translate3d 直接跟隨手指，鄰圖同步滑入。
 - 第一／最後一張加入 0.28 橡皮筋阻力；放手按 23% 寬度，或速度 ≥0.48 px/ms 且距離 ≥36 px 決定切換，否則 220ms 回彈。

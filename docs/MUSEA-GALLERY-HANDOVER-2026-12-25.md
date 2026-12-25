@@ -10,11 +10,11 @@ The getting-started dialog's Skip/略過 control overlapped the heading because 
 ## 0. 本次完整交接摘要（2026-12-25，下一位 AI 必讀）
 
 ### 專案目前狀態
-- **正式網站**：https://fung2222.github.io/hk-daily-prompt/
-- **Repo / branch**：`fung2222/hk-daily-prompt` / `main`
+- **正式網站**：https://fung2222.github.io/musea-gallery/
+- **Repo / branch**：`fung2222/musea-gallery` / `main`
 - **目前已核實 HEAD**：`1792862b993ea34b7e8f35677689cdeb699ef1aa`
-- **最新驗證 CI**：[validate #309](https://github.com/fung2222/hk-daily-prompt/actions/runs/51799619995) — completed / success。
-- **最新 GitHub Pages 部署**：[Pages deployment](https://github.com/fung2222/hk-daily-prompt/actions/runs/51799619062) — completed / success。這只代表部署流程成功，不等於已完成真手機視覺及互動驗收。
+- **最新驗證 CI**：[validate #309](https://github.com/fung2222/musea-gallery/actions/runs/51799619995) — completed / success。
+- **最新 GitHub Pages 部署**：[Pages deployment](https://github.com/fung2222/musea-gallery/actions/runs/51799619062) — completed / success。這只代表部署流程成功，不等於已完成真手機視覺及互動驗收。
 - **Service Worker cache**：`musea-v25`（唯一準確來源是 `sw.js`；每次改前端後按需要遞增）。
 - **產品方向**：朋友共用的 AI 直幅手機桌布／作品與提示詞畫廊。保留現有三分頁和手機版佈局，不要自行改造成每日挑戰、遊戲或社交排行榜。
 
@@ -105,8 +105,8 @@ The product should remain calm, visual, easy to understand and mobile-first. The
 
 ## 2. Live project
 
-- Website: https://fung2222.github.io/hk-daily-prompt/
-- Repository: https://github.com/fung2222/hk-daily-prompt
+- Website: https://fung2222.github.io/musea-gallery/
+- Repository: https://github.com/fung2222/musea-gallery
 - Main branch: `main`
 - Chinese page: `index.html`
 - English page: `en.html`

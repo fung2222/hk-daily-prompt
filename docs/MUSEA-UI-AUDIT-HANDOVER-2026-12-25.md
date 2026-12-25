@@ -1,6 +1,6 @@
 # MUSEA Gallery — UI Audit Handover (2026-12-25)
 
-> Repo: fung2222/hk-daily-prompt · branch: main · Live: https://fung2222.github.io/hk-daily-prompt/
+> Repo: fung2222/musea-gallery · branch: main · Live: https://fung2222.github.io/musea-gallery/
 > Read AGENTS.md and the latest MUSEA gallery handover before further work.
 
 ## 1. Issue reported

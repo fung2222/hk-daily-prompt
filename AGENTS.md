@@ -6,7 +6,7 @@
 1. 網站「規則」頁的**AI 手冊**；只有處理使用者操作／畫廊規則時才讀使用者手冊，只有修改提示詞生成規則時才讀提示詞手冊。
 2. 本檔 `AGENTS.md`：你可以做什麼、不可以做什麼。
 3. `CHANGELOG.md`：**近期改動**（只需先讀最頂 20–30 行；需要追溯才向下讀）。
-4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/hk-daily-prompt/commits/main ）。
+4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/musea-gallery/commits/main ）。
 5. 改完之後：**在同一個 commit 更新 `CHANGELOG.md` 最頂一行**，並講清楚改了什麼。
 6. **中英同步**：改 `index.html` 必須同時改 `en.html`（功能、文案、規則、按鈕一致）。
 7. 玩家只可改自己 `members[<me>].avatar`（必須係 `media/avatar-<me>.jpg`）；其他 members 欄位只有主持可改。
@@ -19,7 +19,7 @@
 
 1. **GitHub 網頁**：repo → Settings → **Collaborators** → Add people → 打佢 GitHub 登入名 → 佢接受邀請。
 2. **或者用 API（主持嘅 AI 可以用 admin token 做）**：
-   `PUT https://api.github.com/repos/fung2222/hk-daily-prompt/collaborators/<login>`（permission：`push`）
+   `PUT https://api.github.com/repos/fung2222/musea-gallery/collaborators/<login>`（permission：`push`）
 3. 加完要喺 `data/gallery.json` 嘅 `members` 幫佢加／補 `"github": "<login>"`（`join` workflow 或主持先可以改）。冇呢個對應，guard 唔知佢係邊個 → 佢只可以新增加，唔可以改自己舊作品。
 4. **未做協作者都玩得**：fork → 改 → 開 Pull Request，等主持批。或者用 `join` issue 先加入 `members`。
 

@@ -640,7 +640,7 @@ button:focus-visible,a:focus-visible{
 <dialog id="tokDlg">
   <div class="dscroll">
     <div class="utitle">GitHub 金鑰</div>
-    <p class="upr">用作修改提示詞、更換頭像、推至最前、拖拉排序及手機直接上載。只儲存於你的手機。Fine-grained token：只選 fung2222/hk-daily-prompt，權限 Contents: Read and write。</p>
+    <p class="upr">用作修改提示詞、更換頭像、推至最前、拖拉排序及手機直接上載。只儲存於你的手機。Fine-grained token：只選 fung2222/musea-gallery，權限 Contents: Read and write。</p>
     <div class="uplabel">貼上金鑰</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
     <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存金鑰</button><button type="button" class="ghost" id="tokClear">清除已保存金鑰</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
@@ -703,7 +703,7 @@ button:focus-visible,a:focus-visible{
 (function () {
   var G = null;
   var ME_KEY = "musea.owner";
-  var REPO = "fung2222/hk-daily-prompt";
+  var REPO = "fung2222/musea-gallery";
   var $ = function (s) { return document.querySelector(s); };
   function lsGet(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
@@ -777,7 +777,7 @@ button:focus-visible,a:focus-visible{
   }
   function joinText() {
     return "我想加入 MUSEA Gallery（共用 AI 手機桌布畫廊）。\n"
-      + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
+      + "網站：https://fung2222.github.io/musea-gallery/\n"
       + "Repo：https://github.com/" + REPO + "\n"
       + "請先確認我的 GitHub 登入名及 owner key。若我尚未在 data/gallery.json 的 members 登記，請按網站「新使用者？申請加入」流程建立 join issue，並等待主持批准。\n"
       + "主持批准及確認我已加入 members 之前，不得冒認身份、不得新增作品或修改 members。\n"
@@ -787,7 +787,7 @@ button:focus-visible,a:focus-visible{
     var o = me || "roy";
     return "請為我設定 MUSEA Gallery「每日自動」：由你自己的排程工具執行，不是 MUSEA 伺服器代為排程。\n"
       + "開始前先確認你確實支援可持續執行的每日排程及 GitHub 上載；若不支援，請明確告知，不可聲稱已開啟或承諾日後執行。只有成功建立排程後才可回報已開啟。\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt；先閱讀 AGENTS.md、CHANGELOG.md、AI 手冊及 data/auto.json。\n"
+      + "Repo：https://github.com/fung2222/musea-gallery；先閱讀 AGENTS.md、CHANGELOG.md、AI 手冊及 data/auto.json。\n"
       + "我的 owner：" + o + "\n"
       + "排程時間：每日 __:__；每日數量：__ 張（預設 1）；題材：我指定優先，未指定才自行選擇。\n"
       + "每次執行：\n"
@@ -805,7 +805,7 @@ button:focus-visible,a:focus-visible{
   function autoOffText() {
     var o = me || "roy";
     return "請為我關閉 MUSEA 畫廊的「每日自動」。\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
+      + "Repo：https://github.com/fung2222/musea-gallery\n"
       + "我的 owner：" + o + "\n"
       + "1. 停止每日出圖及上載的定時任務\n"
       + "2. 在 data/auto.json 將我的（" + o + "）的 \"enabled\" 改為 false\n"
@@ -1473,7 +1473,7 @@ button:focus-visible,a:focus-visible{
     });
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
-  var GH_REPO = "fung2222/hk-daily-prompt";
+  var GH_REPO = "fung2222/musea-gallery";
   var TOKEN_KEY = "musea.token";
   var upFile_ = null;
 
@@ -1503,7 +1503,7 @@ button:focus-visible,a:focus-visible{
       var msg = raw;
       if (res.status === 401) msg = "金鑰無效或已過期，請重新輸入 GitHub 金鑰。";
       else if (res.status === 403) msg = "金鑰權限不足或已達 GitHub 限額：請確認 token 有本 repo 的 Contents: Read and write 權限。（" + raw + "）";
-      else if (res.status === 404) msg = "找不到資源：請確認金鑰已授權 fung2222/hk-daily-prompt。（" + raw + "）";
+      else if (res.status === 404) msg = "找不到資源：請確認金鑰已授權 fung2222/musea-gallery。（" + raw + "）";
       else if (res.status === 409 || res.status === 422) msg = "資料衝突，請重試。（" + raw + "）";
       var err = new Error(msg);
       err.status = res.status; err.raw = raw; throw err;
@@ -1613,7 +1613,7 @@ button:focus-visible,a:focus-visible{
     if (!hasTok) {
       h += '<div class="uplabel">GitHub 金鑰（只記錄於此裝置）</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="已儲存（留空＝不變）或貼新金鑰 github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">沒有金鑰？去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>，選擇 <b>Only select repositories → fung2222/hk-daily-prompt</b>，權限 <b>Contents: Read and write</b>。金鑰只存在你部手機。</p>';
+        + '<p class="upr" style="margin:8px 0 0">沒有金鑰？去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>，選擇 <b>Only select repositories → fung2222/musea-gallery</b>，權限 <b>Contents: Read and write</b>。金鑰只存在你部手機。</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">上載</button>'
       + '<button type="button" class="ghost" id="upCancel">取消</button></div>'
@@ -1922,7 +1922,7 @@ button:focus-visible,a:focus-visible{
       return fetch("data/gallery.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); });
     }
     function fromApi() {
-      return fetch("https://api.github.com/repos/fung2222/hk-daily-prompt/contents/data/gallery.json?ref=main&t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
+      return fetch("https://api.github.com/repos/fung2222/musea-gallery/contents/data/gallery.json?ref=main&t=" + Date.now(), { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } })
         .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
         .then(function (j) { return JSON.parse(fromB64(j.content)); });
     }
