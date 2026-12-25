@@ -96,6 +96,15 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wnum{width:26px;height:26px;font-size:13px;margin-right:10px;flex:0 0 auto}
 #wlDlg .wrow{margin-top:22px}
 #wlDlg .wrow button{padding:13px 12px;border-radius:10px}
+#cpGroups details.sec{border-top:1px solid var(--hair);padding-top:10px;margin-bottom:2px}
+#cpGroups details.sec:first-child{border-top:0}
+#cpGroups summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;font-size:11.5px;letter-spacing:.12em;color:#d8c08a;padding:8px 0}
+#cpGroups summary::-webkit-details-marker{display:none}
+#cpGroups summary::after{content:"＋";color:var(--mut);font-size:13px}
+#cpGroups details[open] summary::after{content:"－"}
+#cpGroups .cpchips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
+#cpGroups .cpchip{padding:8px 12px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+#cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -301,6 +310,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <section id="v-mine">
     <div class="bar">
       <button class="upbtn" id="btnUpload" type="button">上載作品</button>
+      <button class="upbtn ghost" id="btnCustom" type="button">自訂提示詞</button>
     </div>
     <div class="bar2">
       <button class="minibtn" id="btnAutoOn" type="button">每日自動出圖</button>
@@ -562,6 +572,24 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </div>
   <button class="dlgclose" id="wlSkip" type="button">略過</button>
 </dialog>
+<dialog id="cpDlg">
+  <div class="dscroll">
+    <div class="utitle">自訂提示詞</div>
+    <p class="upr">逐步揀選：風格 → 主體 → 動作 → 場景 → 光線 → 色調 → 構圖，再補充描述；完成後複製提示詞，貼給你的 AI 生成。</p>
+    <div id="cpGroups"></div>
+    <div class="uplabel">補充描述（可留空）</div>
+    <textarea id="cpDesc" class="upinput" rows="2" placeholder="例：金色雨、薄霧、電影感"></textarea>
+    <div class="ucopied" id="cpOut"></div>
+    <div class="vrow" style="margin-top:14px">
+      <button type="button" id="cpShare">分享給我的 AI</button>
+      <button type="button" class="ghost" id="cpCopy">複製提示詞</button>
+    </div>
+    <div class="vrow" style="margin-top:8px">
+      <button type="button" class="ghost" id="cpRand">隨機配搭</button>
+    </div>
+  </div>
+  <button class="dlgclose" id="cpClose" type="button">關閉</button>
+</dialog>
 <dialog id="installDlg">
   <div class="dscroll">
     <div class="utitle">加到手機主畫面</div>
@@ -606,7 +634,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg", "#cpDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -908,6 +936,47 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     }
   })();
 
+
+  var CP_GROUPS = [["風格", ["寫實攝影", "電影感", "插畫", "水彩", "超現實", "3D 渲染", "底片", "黑白"]], ["主體", ["人物", "動物", "建築", "室內", "自然風景", "抽象", "物件", "食物"]], ["動作／狀態", ["特寫", "行走", "飛翔", "漂浮", "靜止", "燃燒", "融化", "倒影"]], ["場景", ["城市夜景", "沙漠", "森林", "海邊", "太空", "廢墟", "教堂", "美術館"]], ["光線", ["晨曦", "黃昏", "霓虹", "逆光", "柔光", "硬光", "燭光"]], ["色調", ["暖金", "冷藍", "粉紫", "黑白", "高對比", "低飽和"]], ["構圖", ["廣角", "特寫", "對稱", "留白", "低角度", "俯視"]]];
+  var CP_SEL = [];
+  function cpPrompt() {
+    var parts = CP_GROUPS.map(function (g, gi) { return CP_SEL[gi] ? (g[0] + "：" + CP_SEL[gi]) : ""; }).filter(Boolean);
+    var d = ($("#cpDesc") && $("#cpDesc").value || "").trim();
+    if (d) parts.push(d);
+    parts.push("9:16 直幅手機桌布，無文字");
+    return parts.join("，");
+  }
+  function cpRender() {
+    var w = $("#cpGroups"); if (!w) return;
+    w.innerHTML = "";
+    CP_GROUPS.forEach(function (g, gi) {
+      var d = document.createElement("details"); d.className = "sec"; if (gi === 0) d.open = true;
+      var sum = document.createElement("summary"); sum.textContent = g[0]; d.appendChild(sum);
+      var box = document.createElement("div"); box.className = "cpchips";
+      g[1].forEach(function (o) {
+        var b = document.createElement("button"); b.type = "button"; b.className = "cpchip" + (CP_SEL[gi] === o ? " on" : "");
+        b.textContent = o;
+        b.onclick = function () { CP_SEL[gi] = (CP_SEL[gi] === o) ? "" : o; cpRender(); };
+        box.appendChild(b);
+      });
+      d.appendChild(box); w.appendChild(d);
+    });
+    var out = $("#cpOut"); if (out) out.textContent = cpPrompt();
+  }
+  $("#btnCustom").onclick = function () { dlgClose($("#profDlg")); cpRender(); openDlg("#cpDlg"); };
+  $("#cpClose").onclick = function () { dlgClose($("#cpDlg")); };
+  $("#cpDesc").oninput = function () { cpRender(); };
+  $("#cpCopy").onclick = function () { copyText(cpPrompt(), "已複製提示詞"); };
+  $("#cpShare").onclick = async function () {
+    var txt = "請用以下提示詞創作一張 9:16 手機桌布，並上載到 MUSEA Gallery：\n" + cpPrompt();
+    try { if (navigator.share) { await navigator.share({ text: txt }); return; } } catch (e) {}
+    copyText(txt, "已複製——請貼給你的 AI");
+  };
+  $("#cpRand").onclick = function () {
+    CP_SEL = CP_GROUPS.map(function (g) { return g[1][Math.floor(Math.random() * g[1].length)]; });
+    cpRender();
+  };
+
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
@@ -1028,7 +1097,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
   $("#vprev").onclick = function () { vSlideTo(viewIdx - 1, true); };
   $("#vnext").onclick = function () { vSlideTo(viewIdx + 1, true); };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg", "#hbAuthor", "#hbPrompt", "#hbAI", "#aProfDlg", "#tokDlg", "#wlDlg", "#cpDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
