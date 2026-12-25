@@ -3,9 +3,9 @@
 
 ## 開工前必讀（AI）
 
-1. 網站「規則」頁的**三本手冊**：使用者手冊、提示詞手冊、AI 手冊（你是 AI，先讀 AI 手冊）。
+1. 網站「規則」頁的**AI 手冊**；只有處理使用者操作／畫廊規則時才讀使用者手冊，只有修改提示詞生成規則時才讀提示詞手冊。
 2. 本檔 `AGENTS.md`：你可以做什麼、不可以做什麼。
-3. `CHANGELOG.md`：**近期改動**（最頂最新）。
+3. `CHANGELOG.md`：**近期改動**（只需先讀最頂 20–30 行；需要追溯才向下讀）。
 4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/hk-daily-prompt/commits/main ）。
 5. 改完之後：**在同一個 commit 更新 `CHANGELOG.md` 最頂一行**，並講清楚改了什麼。
 6. **中英同步**：改 `index.html` 必須同時改 `en.html`（功能、文案、規則、按鈕一致）。
