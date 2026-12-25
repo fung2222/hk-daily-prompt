@@ -5,7 +5,8 @@
 
 ## Latest repair update — 2026-12-25
 
-- **My Gallery newest-first fix:** items without a manual `ord` now appear before manually ordered items and sort by `at` newest-first. Chinese/English AI upload instructions now require each new item to receive an `ord` one lower than that owner's current minimum (decrement for each additional item in a batch), so AI uploads appear at the top while existing manual order is preserved.
+- **My Gallery newest-first fix:** items without a manual `ord` appear before manually ordered items and sort by `at` newest-first. AI upload instructions require each new item to receive an `ord` one lower than that owner's current minimum (decrement for each additional item in a batch), so new AI works appear at the top while existing manual order is preserved.
+- **Instruction audit:** corrected stale AI upload steps in `AGENTS.md`, aligned the AI handbook with the current JPG / `model` / `ord` record requirements, clarified that Daily auto can only be promised when the AI has a persistent scheduler, and separated the join request from the artwork-upload workflow.
 
 
 The following fixes are now on `main`:
@@ -222,7 +223,7 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 
 ## 13. Current release status
 
-- Latest repair commit at handover update: `b60ba6f51752c770bf44dc703fdbd92f68559ed1`.
+- For the current branch head and latest repair commit, use the GitHub `main` branch history; this handover intentionally avoids a hard-coded commit SHA.
 - Fixed non-host ownership takeover: the guard checks both the previous owner and the proposed owner for existing artwork.
 - Fixed member-field permissions: non-host members may change only their own avatar; the model field and other member data are protected.
 - Added 10 Guard regression tests covering ownership takeover, own-item edit, owner transfer, own-item add, unregistered actor, deletion of another member's item, avatar-only changes, and protected member fields.
@@ -231,10 +232,10 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 - Viewer now preloads adjacent artworks only; it does not preload the full gallery.
 - Viewer controls and prompt-builder chips have minimum 44×44px touch targets.
 - Fixed duplicate static status ID in the viewer: edit uses `veMsg`; delete now uses `vdMsg`, in both languages.
-- Service worker cache key currently reads `musea-v20`; favicon and manifest icon URLs include version query parameters.
+- Service worker cache key was verified as `musea-v22` during the 2026-12-25 instruction audit; always read `sw.js` for the current value rather than relying on this historical note.
 - Static parity check: Chinese and English pages each contain 152 IDs, with no duplicate IDs; their ID sequences match.
-- Gallery data check at the latest inspection: 11 items, all referenced media files exist and are below 2 MB, and all prompts are non-empty. Six older records do not contain a model value; the validator currently permits this legacy state. New AI upload instructions require model.
-- Automated CI for the immediately preceding release passed: Node `--check` on both pages, 10 Guard tests, `validate.py`, and `guard.py`. The new duplicate-ID hotfix has its own validation and Pages deployment workflows; check their latest status before declaring the current commit deployed.
+- The gallery contained 13 artwork records at the 2026-12-25 instruction audit. This is a dated snapshot, not a permanent count. Run `python3 tools/validate.py` against the current checkout before claiming media integrity or data validation; legacy records may omit `model`, while new AI uploads must include it.
+- CI results are commit-specific. Check the Actions result for the current `main` head before claiming validation or Pages deployment; a previous successful run does not validate later commits.
 - Accessibility source checks confirm visible `:focus-visible` styling, `prefers-reduced-motion`, and lazy-loaded / async-decoded gallery images.
 - Token is stored in browser `localStorage`; both Chinese and English pages have a clear-token action.
 - Real-browser interaction at 390×844, browser console inspection, image loading on device, Android / iPhone PWA testing, and the full manual interaction matrix have not been completed in this environment. Do not mark them passed.
