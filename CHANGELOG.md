@@ -4,6 +4,8 @@
 
 ## 2026-12-25
 
+- 主畫面安裝：Android Chrome 支援 `beforeinstallprompt` 時頁頂出現「一按加到手機主畫面」金框按鈕，一按即彈系統安裝對話框；iOS 沿用分享→加入主畫面指示。
+
 - 八項修正：我的檔案加「GitHub 金鑰」入口；頭像檔名加時間戳（cache-buster）；未登記 GitHub 顯示提示；每日自動可記 `last`；guard fail-closed（要 GUARD_ACTOR，本機 GUARD_ALLOW_LOCAL=1）＋非 dict gallery 即 FAIL；sw.js cache musea-v2／activate 清舊 cache／唔快取 `?t=`；「你是誰」改為頭像圓形選擇（logo picker）。
 
 - 顧問終審修正：en 版 nav 按鈕／savePrompt model／作者頭像；新上載自動 `ord` 排最前；guard 支援含「-」owner key 同無 github 欄位嘅 member；AGENTS／README 清走 pin；加 model 規則；刪死 modelDlg；.cell .au 唔再阻觸控。

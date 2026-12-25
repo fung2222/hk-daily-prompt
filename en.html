@@ -50,6 +50,9 @@ a{color:var(--acc);text-decoration:none}
 .avachips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:6px}
 .avachip{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0;cursor:pointer;color:var(--mut);font:inherit;font-size:11px}
 .avachip img,.avachip .avainit{width:64px;height:64px;border-radius:50%;object-fit:cover;border:1px solid var(--line);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--acc2);font-size:24px}
+.installbar{display:block;width:calc(100% - 32px);margin:0 auto 14px;padding:12px 14px;border:1px solid var(--acc2);
+  border-radius:12px;background:var(--card);color:var(--acc2);font:inherit;font-size:14px;font-weight:600;cursor:pointer;text-align:center}
+.installbar[hidden]{display:none}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -250,6 +253,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <span class="langsw"><a href="index.html">中文</a></span><button class="who" id="btnProfile" type="button">My profile</button>
 </header>
 
+<button id="installBar" class="installbar" type="button" hidden>Add to home screen</button>
 <main>
   <!-- 我的畫廊 -->
   <section id="v-mine">
@@ -1459,7 +1463,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
   var INSTALL_EVT = null;
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; var ib = $("#installBar"); if (ib) ib.hidden = false; });
+  window.addEventListener("appinstalled", function () { var ib = $("#installBar"); if (ib) ib.hidden = true; });
+  var ibEl = $("#installBar");
+  if (ibEl) ibEl.onclick = function () {
+    if (!INSTALL_EVT) { openDlg("#installDlg"); return; }
+    try { INSTALL_EVT.prompt(); } catch (e) {}
+    if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function (c) { if (c && c.outcome === "accepted") ibEl.hidden = true; INSTALL_EVT = null; });
+  };
   $("#profInstall").onclick = function () {
     dlgClose($("#profDlg"));
     if (INSTALL_EVT) {
