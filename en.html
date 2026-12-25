@@ -854,7 +854,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var b = $("#wlBody"), bt = $("#wlBtns");
     bt.innerHTML = "";
     var prog = '<div class="wprog">' + (WL_I + 1) + ' / 4</div>';
-    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, share the instruction below with your AI (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…); it creates and uploads for you.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
+    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
       wlBtn("Next", function () { WL_I = 1; wlShow(); });

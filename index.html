@@ -414,7 +414,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="joinDlg">
   <div class="dscroll">
     <div class="utitle">一鍵加入 MUSEA Gallery</div>
-    <p class="upr">請將以下文字貼給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯）。它讀完便會了解整個流程，協助你創作及上載。</p>
+    <p class="upr">以下文字係<b>畀你嘅 AI 用</b>嘅（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯）。你只需要複製／分享再貼畀 AI；AI 讀完就會自己創作及上載，你只需要睇圖、享受。</p>
     <pre class="tpl" id="joinTxt"></pre>
     <div class="vrow">
       <button type="button" id="joinShare">分享給我的 AI</button>
@@ -852,7 +852,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     var b = $("#wlBody"), bt = $("#wlBtns");
     bt.innerHTML = "";
     var prog = '<div class="wprog">' + (WL_I + 1) + ' / 4</div>';
-    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，把下面指示分享給你的 AI（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…），它會自己創作及上載。", "完成！你可以在「我的畫廊」睇自己作品、「全部」睇大家作品、在「規則」睇三本手冊。"];
+    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，下面呢段係<b>畀你嘅 AI 用</b>嘅（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…）。你只需要按「分享給我的 AI」或「複製」再貼畀 AI，AI 就會自己創作及上載；你只需要睇圖、享受。", "完成！你可以在「我的畫廊」睇自己作品、「全部」睇大家作品、在「規則」睇三本手冊。"];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
       wlBtn("下一步", function () { WL_I = 1; wlShow(); });
