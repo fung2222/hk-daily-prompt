@@ -55,6 +55,33 @@
       "prompt": "超高清月球正面",
       "at": "2026-12-25T13:50:00+08:00",
       "ord": 2
+    },
+    {
+      "id": "roy-20261225-07",
+      "owner": "roy",
+      "media": "media/roy-20261225-07.jpg",
+      "prompt": "Photorealistic architectural interior photograph, luxury art-mall atrium in the style of K11 Musea Hong Kong: sweeping curved champagne-gold metal fins, honed travertine and warm oak, a sculptural floating staircase, museum-grade gallery lighting, soft daylight from a glazed skylight, minimalist elegant composition, editorial architectural photography, vertical 9:16 framing, ultra detailed, no people, no text, no watermark.",
+      "model": "Gemini",
+      "at": "2026-12-25T15:30:00+08:00",
+      "ord": 0
+    },
+    {
+      "id": "roy-20261225-08",
+      "owner": "roy",
+      "media": "media/roy-20261225-08.jpg",
+      "prompt": "Contemporary abstract painting in a museum collection: layered champagne gold leaf, ink-black gestural brushwork, warm ivory and muted bronze, subtle impasto texture, refined balanced composition with generous negative space, fine art canvas, vertical 9:16, no text, no watermark.",
+      "model": "Gemini",
+      "at": "2026-12-25T15:30:00+08:00",
+      "ord": -1
+    },
+    {
+      "id": "roy-20261225-09",
+      "owner": "roy",
+      "media": "media/roy-20261225-09.jpg",
+      "prompt": "Photorealistic architectural photograph of a contemporary minimalist church interior: sculptural board-formed concrete walls, a tall cross-shaped opening casting a warm golden shaft of light across a stone altar, curved timber pews, serene contemplative atmosphere, vertical 9:16 framing, editorial architectural photography, ultra detailed, no people, no text, no watermark.",
+      "model": "Gemini",
+      "at": "2026-12-25T15:30:00+08:00",
+      "ord": -2
     }
   ]
 }
