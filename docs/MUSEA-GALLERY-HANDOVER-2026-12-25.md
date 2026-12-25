@@ -219,12 +219,22 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 
 ## 13. Current release status
 
-- The orphaned legacy upload fragment was removed from both language pages.
-- Service worker cache key was bumped to `musea-v4` for that fix.
-- The latest visual polish then bumped the cache key to `musea-v5`.
-- Latest recorded workflow status from the preceding hotfix release: validation passed and GitHub Pages deployment passed.
-- The current visual-refinement commit requires its own Actions validation and Pages deployment confirmation.
-- Owner has manually confirmed the prior mobile layout and positioning looked correct. The new subtle visual finish still needs a quick real-device look after deployment.
+- Latest repair commit at handover update: `b60ba6f51752c770bf44dc703fdbd92f68559ed1`.
+- Fixed non-host ownership takeover: the guard checks both the previous owner and the proposed owner for existing artwork.
+- Fixed member-field permissions: non-host members may change only their own avatar; the model field and other member data are protected.
+- Added 10 Guard regression tests covering ownership takeover, own-item edit, owner transfer, own-item add, unregistered actor, deletion of another member's item, avatar-only changes, and protected member fields.
+- Synchronized Chinese and English AI instructions for 9:16 / JPG / ≤2MB, required actual model name, gallery record fields, validate / commit / push or PR, scheduled `auto.json.last` update only after successful upload, and fallback when image generation or repository write access is unavailable.
+- Fixed AI instruction line breaks so copied/shared instructions render as separate lines.
+- Viewer now preloads adjacent artworks only; it does not preload the full gallery.
+- Viewer controls and prompt-builder chips have minimum 44×44px touch targets.
+- Fixed duplicate static status ID in the viewer: edit uses `veMsg`; delete now uses `vdMsg`, in both languages.
+- Service worker cache key currently reads `musea-v20`; favicon and manifest icon URLs include version query parameters.
+- Static parity check: Chinese and English pages each contain 152 IDs, with no duplicate IDs; their ID sequences match.
+- Gallery data check at the latest inspection: 11 items, all referenced media files exist and are below 2 MB, and all prompts are non-empty. Six older records do not contain a model value; the validator currently permits this legacy state. New AI upload instructions require model.
+- Automated CI for the immediately preceding release passed: Node `--check` on both pages, 10 Guard tests, `validate.py`, and `guard.py`. The new duplicate-ID hotfix has its own validation and Pages deployment workflows; check their latest status before declaring the current commit deployed.
+- Accessibility source checks confirm visible `:focus-visible` styling, `prefers-reduced-motion`, and lazy-loaded / async-decoded gallery images.
+- Token is stored in browser `localStorage`; both Chinese and English pages have a clear-token action.
+- Real-browser interaction at 390×844, browser console inspection, image loading on device, Android / iPhone PWA testing, and the full manual interaction matrix have not been completed in this environment. Do not mark them passed.
 
 ## 14. Instruction to the next AI maintainer
 
