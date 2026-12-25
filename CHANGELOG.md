@@ -10,6 +10,10 @@
 - Updated README and handover notes to explain the product scope, upload methods, token requirements, and the fact that MUSEA does not itself run an AI scheduler.
 - Updated service-worker cache version to force clients to refresh the updated UI.
 - Automated validation and live mobile/browser testing remain to be confirmed after deployment; do not treat unrun tests as passed.
+- Made All Works the default landing view for first-time visitors; existing saved tab preferences are preserved.
+- Updated the user handbook wording to describe the gallery workflow (browse → inspect prompt → reuse → share), and clarified that optional AI scheduling runs through the user's own AI tool rather than MUSEA's server.
+- Corrected AI upload examples to use JPG and include the optional model field; added a registered-identity check before generating an upload instruction.
+- Reduced the prominence of optional AI scheduling by relabelling it as an advanced/optional AI schedule.
 
 
 > 給 AI：每次改完，**在同一 commit 更新本檔最頂**；開工前先讀本檔最頂幾項，再看 `git log --oneline -20`。
