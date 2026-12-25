@@ -175,9 +175,12 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .uopt.on, .uopt.first{border-color:var(--acc)}
 .uopt.on{background:#26221c}
 .uopt.first b{color:var(--acc2)}
-.uadv{display:block;width:100%;margin-top:14px;padding:10px 2px;border:0;background:none;
-  color:var(--mut);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
-.uadv.on{color:var(--acc2)}
+.uadv{display:flex;width:100%;margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:12px;
+  background:var(--card);color:var(--fg);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;
+  align-items:center;justify-content:space-between;gap:10px}
+.uadv::after{content:"＋";color:var(--mut);font-size:15px;flex:0 0 auto}
+.uadv.on{border-color:var(--acc2);color:var(--acc2)}
+.uadv.on::after{content:"－";color:var(--acc2)}
 #upAdv[hidden]{display:none}
 .steps{margin:12px 0 0;padding-left:20px;font-size:13.5px;line-height:1.85;color:var(--mut)}
 .steps b{color:var(--fg);font-weight:600}
