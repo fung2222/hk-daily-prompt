@@ -127,7 +127,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 /* viewer：全螢幕相片，文字喺角落，按鈕喺最底 */
 #viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000}
 #viewer::backdrop{background:#000}
-#vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+#vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000;touch-action:none}
 #vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 #vimg:not([src]){display:none}
 #vstage::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;z-index:1;pointer-events:none;
@@ -798,6 +798,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
+    if (typeof vzReset === "function") vzReset();
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
@@ -816,6 +817,68 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
   $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
+
+  /* ---- viewer pinch zoom + swipe ---- */
+  var VZ = { s: 1, x: 0, y: 0, pts: {}, sx: 0, sy: 0, st: 0, pd: 0, ss: 1, moved: 0, lastTap: 0 };
+  function vzReset() { VZ.s = 1; VZ.x = 0; VZ.y = 0; VZ.moved = 0; var im = $("#vimg"); if (im) { im.style.transition = ""; im.style.transform = ""; } }
+  function vzApply() { var im = $("#vimg"); if (im) im.style.transform = "translate(" + VZ.x + "px," + VZ.y + "px) scale(" + VZ.s + ")"; }
+  function vzClamp() {
+    var st = $("#vstage"), im = $("#vimg"); if (!st || !im) return;
+    var w = st.clientWidth, h = st.clientHeight;
+    var mx = Math.max(0, (w * VZ.s - w) / 2), my = Math.max(0, (h * VZ.s - h) / 2);
+    VZ.x = Math.max(-mx, Math.min(mx, VZ.x)); VZ.y = Math.max(-my, Math.min(my, VZ.y));
+  }
+  (function () {
+    var st = $("#vstage"); if (!st) return;
+    st.style.touchAction = "none";
+    st.addEventListener("pointerdown", function (e) {
+      VZ.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(VZ.pts);
+      if (ids.length === 2) {
+        var a = VZ.pts[ids[0]], b = VZ.pts[ids[1]];
+        VZ.pd = Math.hypot(a.x - b.x, a.y - b.y); VZ.ss = VZ.s; VZ.moved = 99;
+      } else if (ids.length === 1) {
+        VZ.sx = e.clientX; VZ.sy = e.clientY; VZ.st = Date.now(); VZ.moved = 0;
+      }
+    });
+    st.addEventListener("pointermove", function (e) {
+      if (!VZ.pts[e.pointerId]) return;
+      VZ.pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      var ids = Object.keys(VZ.pts);
+      if (ids.length === 2) {
+        var a = VZ.pts[ids[0]], b = VZ.pts[ids[1]];
+        var d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (VZ.pd > 0) { VZ.s = Math.max(1, Math.min(4, VZ.ss * d / VZ.pd)); vzClamp(); vzApply(); }
+      } else if (ids.length === 1) {
+        var dx = e.clientX - VZ.sx, dy = e.clientY - VZ.sy;
+        VZ.moved = Math.max(VZ.moved, Math.abs(dx) + Math.abs(dy));
+        if (VZ.s > 1) { VZ.x += (e.movementX || 0); VZ.y += (e.movementY || 0); vzClamp(); vzApply(); }
+      }
+    });
+    function up(e) {
+      var had = !!VZ.pts[e.pointerId];
+      delete VZ.pts[e.pointerId];
+      var ids = Object.keys(VZ.pts);
+      if (ids.length === 1) { var p = VZ.pts[ids[0]]; VZ.sx = p.x; VZ.sy = p.y; VZ.moved = 0; }
+      if (!had || ids.length) return;
+      if (VZ.s > 1 && VZ.s <= 1.08) { vzReset(); }
+      var dx = e.clientX - VZ.sx, dy = e.clientY - VZ.sy;
+      if (VZ.s > 1) { if (Math.abs(dx) > 110 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) { if (viewIdx < view.length - 1) { viewIdx++; vzReset(); paintViewer(); } } else { if (viewIdx > 0) { viewIdx--; vzReset(); paintViewer(); } } } return; }
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (dx < 0) { if (viewIdx < view.length - 1) { viewIdx++; vzReset(); paintViewer(); } }
+        else { if (viewIdx > 0) { viewIdx--; vzReset(); paintViewer(); } }
+        return;
+      }
+      if (VZ.moved < 10 && Date.now() - VZ.st < 320) {
+        var now = Date.now();
+        if (now - VZ.lastTap < 300) { VZ.s = VZ.s > 1 ? 1 : 2.2; VZ.x = 0; VZ.y = 0; vzApply(); VZ.lastTap = 0; e.preventDefault(); }
+        else VZ.lastTap = now;
+      }
+    }
+    st.addEventListener("pointerup", up);
+    st.addEventListener("pointercancel", up);
+  })();
+
   $("#vstage").addEventListener("click", function (e) {
     if (e.target.closest("button, #vpromptBox, #veditWrap")) return;
     $("#viewer").classList.toggle("clean");
