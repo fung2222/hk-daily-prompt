@@ -638,7 +638,7 @@ button:focus-visible,a:focus-visible{
       <details class="sec"><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
       • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>: <code>ord</code> (integer, ordering; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
+      • <b>Optional fields</b>: <code>ord</code> (integer; required for AI uploads, lower values appear first; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
       • <b>AI must fill <code>model</code> itself</b>: when you upload, <b>add <code>model</code> yourself</b> (the AI model you used, e.g. Claude, ChatGPT, Gemini); if the user uploads manually, the user fills it in.<br>
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
       • <b>If you cannot do it</b>: when you cannot generate an image or cannot write to GitHub, tell the user clearly and hand back the final prompt, asking them to use MUSEA → Upload work → Upload from phone; never stop silently and never fake an image.<br>
@@ -804,7 +804,7 @@ button:focus-visible,a:focus-visible{
       + "1. Confirm my GitHub login and owner key. Apply to join members first; never impersonate an identity that is not registered.\n"
       + "2. Create a 9:16 (1080×1920) wallpaper. The prompt is required. Fill model with the actual AI model used (≤40 characters).\n"
       + "3. Save as media/<owner>-<YYYYMMDD>-<NN>.jpg (≤2MB); id is the filename without its extension.\n"
-      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone.\n"
+      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "5. Run python3 tools/validate.py and confirm OK; then git add, commit and push. Without write access, fork and open a Pull Request. Never claim an upload that did not happen.\n"
       + "6. If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Do not modify index.html, CSS, tools, members or other people's works. Report actual results and the commit/PR link.";
@@ -893,7 +893,7 @@ button:focus-visible,a:focus-visible{
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
       var ah = typeof a.ord === "number", bh = typeof b.ord === "number";
-      // 未設定手動排位的新作品先按時間置頂；已有 ord 的作品保留手動次序
+      // Unranked new works appear first by timestamp; existing manual order is preserved
       if (ah !== bh) return ah ? 1 : -1;
       if (ah && a.ord !== b.ord) return a.ord - b.ord;
       return Date.parse(b.at || 0) - Date.parse(a.at || 0);
