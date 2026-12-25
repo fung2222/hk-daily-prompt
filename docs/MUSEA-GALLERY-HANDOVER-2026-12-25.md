@@ -395,3 +395,8 @@ At the time of inspection, the checked-in main versions of both pages contained 
 3. Hybrid swipe + edge tap zones: keeps gestures while allowing quick one-handed navigation; adds invisible hit regions and can conflict with clean-mode tapping.
 
 The current implementation keeps option 1. No other layout or visual redesign was made.
+
+
+### Follow-up hardening
+- If adjacent-image decoding fails, the current image now returns to the origin instead of remaining displaced; if the user reverses swipe direction mid-drag, the adjacent preview is switched to the newly selected direction.
+- This follow-up is included in the same bilingual viewer implementation. Automated checks for the latest final commit are still to be polled; physical-device and 390×844 performance QA remain outstanding.
