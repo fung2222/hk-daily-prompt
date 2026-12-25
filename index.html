@@ -146,7 +146,7 @@ nav button.on{color:var(--acc2)}
 dialog:not([open]){display:none}
 dialog[open]{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);
   max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
-/* 舊 iOS（冇 showModal）時用嘅簡單彈窗模式 */
+/* 舊 iOS（沒有 showModal）時用的簡單彈窗模式 */
 body.modal-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50}
 body.modal-fallback dialog[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60}
 body.modal-fallback dialog::backdrop{display:none}
@@ -159,7 +159,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
   border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
 
-/* viewer：全螢幕相片，文字喺角落，按鈕喺最底 */
+/* viewer：全螢幕相片，文字在角落，按鈕在最底 */
 #viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000}
 #viewer::backdrop{background:#000}
 #vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000;touch-action:none}
@@ -206,7 +206,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .vrow button.ghost{border-color:var(--line);color:var(--mut);font-weight:400}
 .vrow button:disabled{opacity:.35;cursor:default}
 
-/* 上載／揀人 */
+/* 上載／選擇人 */
 .utitle{font-size:20px;font-weight:700}
 .upr{margin:10px 0 0;font-size:13.5px;line-height:1.68;color:var(--mut)}
 .upr b{color:var(--fg)}
@@ -346,7 +346,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="authorClose" type="button">關閉</button>
 </dialog>
 
-<!-- 放大睇 -->
+<!-- 放大看 -->
 <dialog id="viewer">
   <div id="vstage">
     <img id="vimg" alt=""><img id="vpeek" alt="">
@@ -400,7 +400,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="upClose" type="button">關閉</button>
 </dialog>
 
-<!-- 複製唔到時：顯示文字畀你自己複製 -->
+<!-- 複製不到時：顯示文字給你自己複製 -->
 <dialog id="copyDlg">
   <div class="dscroll">
     <div class="utitle">請自行複製以下內容</div>
@@ -434,7 +434,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="joinDlg">
   <div class="dscroll">
     <div class="utitle">一鍵加入 MUSEA Gallery</div>
-    <p class="upr">以下文字係<b>畀你嘅 AI 用</b>嘅（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯）。你只需要複製／分享再貼畀 AI；AI 讀完就會自己創作及上載，你只需要睇圖、享受。</p>
+    <p class="upr">以下文字是<b>給你的 AI 使用</b>的（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯）。你只需要複製或分享並貼給 AI；AI 讀完後便會自行創作及上載，你只需欣賞作品。</p>
     <pre class="tpl" id="joinTxt"></pre>
     <div class="vrow">
       <button type="button" id="joinShare">分享給我的 AI</button>
@@ -467,7 +467,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <b>查看我的畫廊</b><span>自己的作品，由新至舊</span>
     </button>
     <button class="uopt" id="profGuide" type="button">
-      <b>重新引導</b><span>再睇一次 4 步新手指引</span>
+      <b>重新引導</b><span>再看一次 4 步新手指引</span>
     </button>
     <button class="uopt" id="profInstall" type="button">
       <b>加到手機主畫面</b><span>Android、iPhone 都可以，開啟時似一個 app</span>
@@ -483,8 +483,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules">
-      <section class="sec"><h4>可以做甚麼</h4><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 就得</li><li>加入：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即開；「關閉每日自動」即停。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></section>
-      <section class="sec"><h4>可以在這裡玩甚麼</h4><ul><li>提示詞接龍：複製朋友的提示詞，改幾個字再創作</li><li>每日一圖：開啟「每日自動」，畫廊日日有新相</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></section>
+      <section class="sec"><h4>可以做甚麼</h4><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新玩家？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></section>
+      <section class="sec"><h4>可以在這裡玩甚麼</h4><ul><li>提示詞接龍：複製朋友的提示詞，略作修改再創作</li><li>每日一圖：開啟「每日自動」，畫廊每日都有新作品</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></section>
       <section class="sec"><h4>上載規格</h4><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></section>
       <section class="sec"><h4>排序</h4><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p></section>
       <section class="sec"><h4>權限</h4><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p></section>
@@ -496,9 +496,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="hbPrompt">
   <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules">
       <p class="lead">提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
-      <section class="sec"><h4>內容怎樣定義</h4><p>題材由你（玩家）指定；你冇指定，就由 AI 自選，但唔可以同最近 10 張重複（每日自動都一樣）。提示詞必須寫齊七個部分。</p></section>
+      <section class="sec"><h4>內容怎樣定義</h4><p>題材由你（玩家）指定；你沒有指定，就由 AI 自選，但不可以與最近 10 張重複（每日自動也一樣）。提示詞必須寫齊七個部分。</p></section>
       <section class="sec"><h4>一條好提示詞的七個部分</h4><ul><li>題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。</li><li>例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></li></ul></section>
-      <section class="sec"><h4>問 AI 的三種方法</h4><ul><li>1. <b>一問一答</b>：先講大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），一路對話直到滿意。</li><li>2. <b>直接抄</b>：看中畫廊哪一張相，複製它的提示詞，改幾個字再交給自己的 AI。</li><li>3. <b>隨機生成</b>：叫 AI「隨機寫三段 9:16 手機桌布提示詞」，揀一段再叫它出圖。</li></ul></section>
+      <section class="sec"><h4>問 AI 的三種方法</h4><ul><li>1. <b>一問一答</b>：先說大概（例：「想要一張香港霓虹夜景」），看 AI 回覆再逐項收窄（「加一點霧」、「改成清晨」），持續對話直至滿意。</li><li>2. <b>直接抄</b>：看中畫廊哪一件作品，複製它的提示詞，改幾個字再交給自己的 AI。</li><li>3. <b>隨機生成</b>：叫 AI「隨機寫三段 9:16 手機桌布提示詞」，選擇一段再叫它出圖。</li></ul></section>
       <section class="sec"><h4>可以參考的方向</h4><p>夜色城市、超現實科幻、大自然與動物、抽象光影、日常物件、電影場景。</p></section>
       <section class="sec"><h4>可以直接複製給 AI 的一段話</h4><p></p></section>
       <pre class="tpl" id="phTxt">幫我創作一張 9:16 手機桌布。先問我三個問題（題材、光線、色調），再寫一段提示詞給我確認，然後出圖。提示詞要包括：題材、光線、鏡頭、色調、構圖、畫風、9:16、無文字。</pre>
@@ -512,11 +512,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <section class="sec"><h4>自由度</h4><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></section>
       <p class="lead">• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（用邊個大模型，例 Claude；會喺相片資訊顯示）。<br>
-      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（用邊個大模型，例 Claude、ChatGPT、Gemini）；如果是玩家手動上載，就由玩家自己填。<br>
-      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
-      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
+      • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是玩家手動上載，就由玩家自己填。<br>
+      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開啟 PR 等主持批准。<br>
+      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，不需要再詢問玩家，也不必等待確認</b>；每次完成後將 <code>last</code> 寫入 <code>data/auto.json</code>（ISO 時間）；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      • <b>申請加入流程</b>：玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
       • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
@@ -539,7 +539,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <dialog id="tokDlg">
   <div class="dscroll">
     <div class="utitle">GitHub 金鑰</div>
-    <p class="upr">用嚟改提示詞、換頭像、推到最前、拖拉排序、手機直接上載。只存喺你部手機。Fine-grained token：只選 fung2222/hk-daily-prompt，權限 Contents: Read and write。</p>
+    <p class="upr">用作修改提示詞、更換頭像、推至最前、拖拉排序及手機直接上載。只儲存於你的手機。Fine-grained token：只選 fung2222/hk-daily-prompt，權限 Contents: Read and write。</p>
     <div class="uplabel">貼上金鑰</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
     <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
@@ -566,7 +566,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="installClose" type="button">關閉</button>
 </dialog>
 
-<!-- 揀人 -->
+<!-- 選擇人 -->
 <dialog id="whoDlg">
   <div class="dscroll">
     <div class="utitle">你是誰？</div>
@@ -616,7 +616,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function showCopyFallback(txt) {
     var ta = $("#copyText");
     ta.value = txt;
-    dlgOpen($("#copyDlg"));      // 疊上去，唔會閂咗原本嗰個窗
+    dlgOpen($("#copyDlg"));      // 疊上去，不會關閉了原本那個窗
     setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 60);
     toast("已選取，長按即可複製");
   }
@@ -633,7 +633,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function fallbackCopy(t) {
     var ta = document.createElement("textarea");
     ta.value = t; ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
-    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 唔會放大
+    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 不會放大
     document.body.appendChild(ta);
     ta.focus(); ta.select();
     try { ta.setSelectionRange(0, t.length); } catch (e) {}
@@ -662,7 +662,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "1. 我是新玩家 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
       + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
       + "3. 上載：media/<我>-<YYYYMMDD>-<NN>.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
-      + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開 PR 或推送\n"
+      + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開啟 PR 或推送\n"
       + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
       + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
       + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
@@ -673,14 +673,14 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "請為我開啟 MUSEA 畫廊的「每日自動」：每日自動創作 9:16 相片並上載（張數不限，每日一張或多張皆可）。\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md、網站「規則」頁三本手冊的 AI 手冊，以及 data/auto.json）\n"
       + "我的 owner：" + o + "\n"
-      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：由我指定優先；我冇指定就每日自選唔同題材（唔好同最近 10 張重複）\n"
+      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：由我指定優先；我沒有指定便每日自選不同題材（不要與最近 10 張重複）\n"
       + "每日工作：\n"
       + "1. 創作一張 9:16（1080×1920）手機桌布，同時撰寫提示詞\n"
       + "2. 相片存於 media/" + o + "-<YYYYMMDD>-<NN>.png\n"
       + "3. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "4. 於 data/auto.json 記錄開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
       + "5. 每日可創作多張（-01、-02、-03…），不設上限\n"
-      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開 PR（其他玩家）\n"
+      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開啟 PR（其他玩家）\n"
       + "關閉：當我說「關閉 MUSEA 每日自動」，即停止定時任務，並將 auto.json 中我的 enabled 改為 false\n"
       + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
@@ -691,7 +691,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "我的 owner：" + o + "\n"
       + "1. 停止每日出圖及上載的定時任務\n"
       + "2. 在 data/auto.json 將我的（" + o + "）的 \"enabled\" 改為 false\n"
-      + "3. 執行 python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開 PR\n"
+      + "3. 執行 python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開啟 PR\n"
       + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
   function nameOf(owner) {
@@ -723,11 +723,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
     shot.appendChild(img);
     shot.onclick = function () {
-      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手唔開相
+      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手不開相
       openViewer(item, list);
     };
     var au = document.createElement("span");
-    au.className = "au"; au.textContent = nameOf(item.owner);   // 只係標籤，撳佢都會開相
+    au.className = "au"; au.textContent = nameOf(item.owner);   // 只是標籤，點按它都會開相
     cell.appendChild(shot); cell.appendChild(au);
     return cell;
   }
@@ -746,7 +746,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
               : (ART + "<b>請先選擇你的身分。</b><br>點按右上角「我的檔案」選擇名稱。<br><br>初次使用？前往「規則」頁頂點按「一鍵加入 MUSEA Gallery」，將指示貼給你的 AI。");
   };
   function mineItems() {
-    // 自己嘅相：有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
+    // 自己的相：有 ord 跟 ord（手動排位），沒有就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
@@ -823,7 +823,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     view = list; viewIdx = list.indexOf(item);
     view.forEach(function (x) { var pim = new Image(); pim.src = x.media; });
     paintViewer();
-    dlgOpen($("#viewer"));      // 疊上層，唔會閂咗作者畫廊
+    dlgOpen($("#viewer"));      // 疊上層，不會關閉了作者畫廊
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
@@ -857,11 +857,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
     segs += '</div><span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div>';
     var prog = segs + '<div class="utitle" id="wlTitle">' + ["歡迎來到 MUSEA","填寫資料","一鍵加入","完成"][WL_I] + '</div>';
-    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，下面呢段係<b>畀你嘅 AI 用</b>嘅（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…）。你只需要按「分享給我的 AI」或「複製」再貼畀 AI，AI 就會自己創作及上載；你只需要睇圖、享受。", "完成！你可以在「我的畫廊」睇自己作品、「全部」睇大家作品、在「規則」睇三本手冊。"];
+    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，下面這段是<b>給你的 AI 使用</b>的（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…）。你只需要按「分享給我的 AI」或「複製」再貼給 AI，AI 就會自己創作及上載；你只需要欣賞作品、享受。", "完成！你可以在「我的畫廊」看自己作品、「全部」看大家作品、在「規則」看三本手冊。"];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">1</span>' + TX[0] + '</div>';
       wlBtn("下一步", function () { WL_I = 1; wlShow(); });
-      wlBtn("我係舊玩家：揀返身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
+      wlBtn("我是舊玩家：選回身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep"><span class="wnum">2</span>' + TX[1] + '</div>'
         + '<div class="uplabel">GitHub 登入名</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
@@ -1023,7 +1023,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
-  /* ---- 自己嘅相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     toast("請先填寫 GitHub 金鑰（於上載視窗填寫一次便會記住）");
@@ -1036,7 +1036,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
     return b;
   }
-  // 改 data/gallery.json：直接 commit main；推唔到就自己開 branch ＋ PR
+  // 改 data/gallery.json：直接 commit main；推不到就自己開 branch ＋ PR
   async function saveGalleryEdit(mutate, msg, extra) {
     try {
       var g = await ghFile("data/gallery.json", "main");
@@ -1084,7 +1084,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       try {
         var mf = await ghFile(it.media, branch);
         await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
-      } catch (e) { /* 相檔刪唔到都唔緊要，item 已經冇咗 */ }
+      } catch (e) { /* 相檔刪不到都不緊要，item 已經沒有了 */ }
     });
   }
 
@@ -1155,7 +1155,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
 
 
-  /* ---- 長按拖拉排位（只喺「我的畫廊」） ---- */
+  /* ---- 長按拖拉排位（只在「我的畫廊」） ---- */
   var DRAG = null, LP = null;
   function bindMineDrag() {
     var grid = $("#mineGrid"); if (!grid) return;
@@ -1245,13 +1245,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "請為我上載一件作品至 MUSEA 畫廊。\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
       + "我的 owner：" + o + "\n"
-      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我冇講就由你自選，但唔好同最近 10 張重複）\n"
+      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我沒有說明便由你自選，但不要與最近 10 張重複）\n"
       + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
-      + "內容定義：題材由我指定；我冇指定就由你自選，但唔好同最近 10 張重複\n"
+      + "內容定義：題材由我指定；我沒有指定便由你自選，但不要與最近 10 張重複\n"
       + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.png，≤2MB\n"
       + "4. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
       + "5. 執行 python3 tools/validate.py 並見 OK\n"
-      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開 PR）\n"
+      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
       + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
   }
@@ -1308,7 +1308,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
     };
   }
-  /* ---- 手機揀相直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
+  /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
   var GH_REPO = "fung2222/hk-daily-prompt";
   var TOKEN_KEY = "musea.token";
   var upFile_ = null;
@@ -1428,7 +1428,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     if (!hasTok) {
       h += '<div class="uplabel">GitHub 金鑰（只記錄於此裝置）</div>'
         + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或 github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">沒有金鑰？去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>，揀 <b>Only select repositories → fung2222/hk-daily-prompt</b>，權限 <b>Contents: Read and write</b>。金鑰只存喺你部手機。</p>';
+        + '<p class="upr" style="margin:8px 0 0">沒有金鑰？去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>，選擇 <b>Only select repositories → fung2222/hk-daily-prompt</b>，權限 <b>Contents: Read and write</b>。金鑰只存在你部手機。</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">上載</button>'
       + '<button type="button" class="ghost" id="upCancel">取消</button></div>'
@@ -1448,7 +1448,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       btn.disabled = true; msgEl.textContent = "上載中…";
       try {
         var r = await doUpload(upFile_, pr);
-        // 即刻寫入本地資料，唔使等 GitHub Pages 更新
+        // 即刻寫入本地資料，不用等 GitHub Pages 更新
         if (r.mode === "main" && G && Array.isArray(G.items)) {
           G.items.push(r.item);
           renderAll();
@@ -1530,7 +1530,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openUp();
   };
 
-  /* ---- 揀人 ---- */
+  /* ---- 選擇人 ---- */
   function askWho() {
     var wrap = $("#whoChips"); wrap.innerHTML = "";
     Object.keys((G && G.members) || {}).forEach(function (k) {
@@ -1737,7 +1737,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   window.scrollTo(0, 0);
   window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
-  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗唔影響網站
+  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗不影響網站
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});

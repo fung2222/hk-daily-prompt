@@ -148,7 +148,7 @@ nav button.on{color:var(--acc2)}
 dialog:not([open]){display:none}
 dialog[open]{border:0;padding:0;background:var(--bg);color:var(--fg);border-radius:14px;width:min(94vw,520px);
   max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;overflow:hidden}
-/* 舊 iOS（冇 showModal）時用嘅簡單彈窗模式 */
+/* 舊 iOS（沒有 showModal）時用的簡單彈窗模式 */
 body.modal-open::after{content:"";position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:50}
 body.modal-fallback dialog[open]{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60}
 body.modal-fallback dialog::backdrop{display:none}
@@ -161,7 +161,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
   border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
 
-/* viewer：全螢幕相片，文字喺角落，按鈕喺最底 */
+/* viewer：全螢幕相片，文字在角落，按鈕在最底 */
 #viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000}
 #viewer::backdrop{background:#000}
 #vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000;touch-action:none}
@@ -208,7 +208,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .vrow button.ghost{border-color:var(--line);color:var(--mut);font-weight:400}
 .vrow button:disabled{opacity:.35;cursor:default}
 
-/* 上載／揀人 */
+/* 上載／選擇人 */
 .utitle{font-size:20px;font-weight:700}
 .upr{margin:10px 0 0;font-size:13.5px;line-height:1.68;color:var(--mut)}
 .upr b{color:var(--fg)}
@@ -402,7 +402,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="upClose" type="button">Close</button>
 </dialog>
 
-<!-- 複製唔到時：顯示文字畀你自己複製 -->
+<!-- 複製不到時：顯示文字給你自己複製 -->
 <dialog id="copyDlg">
   <div class="dscroll">
     <div class="utitle">Copy the text below</div>
@@ -568,7 +568,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="installClose" type="button">Close</button>
 </dialog>
 
-<!-- 揀人 -->
+<!-- 選擇人 -->
 <dialog id="whoDlg">
   <div class="dscroll">
     <div class="utitle">Who are you?</div>
@@ -618,7 +618,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function showCopyFallback(txt) {
     var ta = $("#copyText");
     ta.value = txt;
-    dlgOpen($("#copyDlg"));      // 疊上去，唔會閂咗原本嗰個窗
+    dlgOpen($("#copyDlg"));      // 疊上去，不會關閉了原本那個窗
     setTimeout(function () { try { ta.focus(); ta.select(); } catch (e) {} }, 60);
     toast("Selected — long-press to copy");
   }
@@ -635,7 +635,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function fallbackCopy(t) {
     var ta = document.createElement("textarea");
     ta.value = t; ta.style.position = "fixed"; ta.style.top = "0"; ta.style.left = "0";
-    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 唔會放大
+    ta.style.opacity = "0"; ta.style.fontSize = "16px";   // iOS 不會放大
     document.body.appendChild(ta);
     ta.focus(); ta.select();
     try { ta.setSelectionRange(0, t.length); } catch (e) {}
@@ -725,11 +725,11 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     img.loading = "lazy"; img.decoding = "async"; img.alt = item.prompt || ""; img.src = item.media;
     shot.appendChild(img);
     shot.onclick = function () {
-      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手唔開相
+      if (Date.now() - (window.__dragEnd || 0) < 400) return;   // 拖完放手不開相
       openViewer(item, list);
     };
     var au = document.createElement("span");
-    au.className = "au"; au.textContent = nameOf(item.owner);   // 只係標籤，撳佢都會開相
+    au.className = "au"; au.textContent = nameOf(item.owner);   // 只是標籤，點按它都會開相
     cell.appendChild(shot); cell.appendChild(au);
     return cell;
   }
@@ -748,7 +748,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
               : (ART + "<b>Choose who you are first.</b><br>Tap “My profile” at top right to pick a name.<br><br>New here? Go to the Rules tab and tap “Join MUSEA Gallery in one tap”, then paste the instruction to your AI.");
   };
   function mineItems() {
-    // 自己嘅相：有 ord 跟 ord（手動排位），冇就跟時間新 → 舊
+    // 自己的相：有 ord 跟 ord（手動排位），沒有就跟時間新 → 舊
     var arr = ((G && G.items) || []).filter(function (it) { return it.owner === me; });
     arr.sort(function (a, b) {
       var ao = (typeof a.ord === "number") ? a.ord : 1e9;
@@ -825,7 +825,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     view = list; viewIdx = list.indexOf(item);
     view.forEach(function (x) { var pim = new Image(); pim.src = x.media; });
     paintViewer();
-    dlgOpen($("#viewer"));      // 疊上層，唔會閂咗作者畫廊
+    dlgOpen($("#viewer"));      // 疊上層，不會關閉了作者畫廊
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
@@ -1025,7 +1025,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
-  /* ---- 自己嘅相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     toast("Enter your GitHub key first (once in the upload window; it is remembered)");
@@ -1038,7 +1038,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
     return b;
   }
-  // 改 data/gallery.json：直接 commit main；推唔到就自己開 branch ＋ PR
+  // 改 data/gallery.json：直接 commit main；推不到就自己開 branch ＋ PR
   async function saveGalleryEdit(mutate, msg, extra) {
     try {
       var g = await ghFile("data/gallery.json", "main");
@@ -1086,7 +1086,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       try {
         var mf = await ghFile(it.media, branch);
         await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
-      } catch (e) { /* 相檔刪唔到都唔緊要，item 已經冇咗 */ }
+      } catch (e) { /* 相檔刪不到都不緊要，item 已經沒有了 */ }
     });
   }
 
@@ -1157,7 +1157,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   };
 
 
-  /* ---- 長按拖拉排位（只喺「我的畫廊」） ---- */
+  /* ---- 長按拖拉排位（只在「我的畫廊」） ---- */
   var DRAG = null, LP = null;
   function bindMineDrag() {
     var grid = $("#mineGrid"); if (!grid) return;
@@ -1309,7 +1309,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       window.open("https://github.com/" + REPO + "/blob/main/AGENTS.md", "_blank", "noopener");
     };
   }
-  /* ---- 手機揀相直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
+  /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
   var GH_REPO = "fung2222/hk-daily-prompt";
   var TOKEN_KEY = "musea.token";
   var upFile_ = null;
@@ -1449,7 +1449,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       btn.disabled = true; msgEl.textContent = "Uploading…";
       try {
         var r = await doUpload(upFile_, pr);
-        // 即刻寫入本地資料，唔使等 GitHub Pages 更新
+        // 即刻寫入本地資料，不用等 GitHub Pages 更新
         if (r.mode === "main" && G && Array.isArray(G.items)) {
           G.items.push(r.item);
           renderAll();
@@ -1531,7 +1531,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openUp();
   };
 
-  /* ---- 揀人 ---- */
+  /* ---- 選擇人 ---- */
   function askWho() {
     var wrap = $("#whoChips"); wrap.innerHTML = "";
     Object.keys((G && G.members) || {}).forEach(function (k) {
@@ -1738,7 +1738,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   window.scrollTo(0, 0);
   window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
-  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗唔影響網站
+  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗不影響網站
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").catch(function () {});
