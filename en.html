@@ -59,6 +59,14 @@ a{color:var(--acc);text-decoration:none}
 #wlDlg .wnum{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--acc2);color:var(--acc2);font-size:12px;align-items:center;justify-content:center;margin-right:8px}
 #wlDlg .wrow{display:flex;gap:10px;margin-top:16px}
 #wlDlg .wrow button{flex:1}
+#wlDlg[open]{width:min(94vw,520px);min-height:0}
+#wlDlg .dscroll{display:flex;flex-direction:column;justify-content:center;padding:34px 24px 18px}
+#wlDlg .wprog{font-size:12px;letter-spacing:.08em;color:var(--mut);margin-bottom:10px}
+#wlDlg .wstep{font-size:15px;line-height:2;letter-spacing:.01em;color:var(--fg)}
+#wlDlg .utitle{font-size:20px;color:var(--acc2);margin-bottom:18px}
+#wlDlg .wnum{width:26px;height:26px;font-size:13px;margin-right:10px;flex:0 0 auto}
+#wlDlg .wrow{margin-top:22px}
+#wlDlg .wrow button{padding:13px 12px;border-radius:10px}
 header{padding:22px 16px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
 .logo{display:flex;align-items:center;gap:12px;color:var(--acc)}
 .mark{width:30px;height:30px;flex:0 0 auto}
@@ -439,6 +447,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     </button>
     <button class="uopt" id="profMine" type="button">
       <b>View my gallery</b><span>Your own works, newest first</span>
+    </button>
+    <button class="uopt" id="profGuide" type="button">
+      <b>Show the guide again</b><span>Replay the 4-step guide</span>
     </button>
     <button class="uopt" id="profInstall" type="button">
       <b>Add to home screen</b><span>Works on Android and iPhone; opens like an app</span>
@@ -839,7 +850,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   function wlShow() {
     var b = $("#wlBody"), bt = $("#wlBtns");
     var st = WL_STEPS[WL_I];
-    b.innerHTML = st;
+    b.innerHTML = '<div class="wprog">' + (WL_I + 1) + ' / ' + WL_STEPS.length + '</div>' + st;
     bt.innerHTML = "";
     var next = document.createElement("button"); next.type = "button";
     next.textContent = WL_I < WL_STEPS.length - 1 ? "Next" : "Done";
@@ -1623,6 +1634,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     openDlg("#installDlg");
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
+  $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
   $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
