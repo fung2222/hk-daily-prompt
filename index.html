@@ -833,6 +833,7 @@ button:focus-visible,a:focus-visible{
       + "3. 執行 python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開啟 PR\n"
       + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
   }
+  function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function nameOf(owner) {
     var m = (G && G.members && G.members[owner]);
     return (m && m.name) || owner;
@@ -941,7 +942,7 @@ button:focus-visible,a:focus-visible{
     var grid = $("#authorGrid"); grid.innerHTML = "";
     var empty = $("#authorEmpty");
     if (!authorState.items.length) {
-      empty.hidden = false; empty.innerHTML = ART + "<b>" + nameOf(owner) + "</b> 尚未有作品。";
+      empty.hidden = false; empty.innerHTML = ART + "<b>" + escHtml(nameOf(owner)) + "</b> 尚未有作品。";
     } else { empty.hidden = true; authorAppend(); }
     $("#authorScroll").scrollTop = 0;
   }
@@ -1227,6 +1228,8 @@ button:focus-visible,a:focus-visible{
   });
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
+  function tokenLooksOk(t) { return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(t) && t.length >= 20; }
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
@@ -1509,8 +1512,14 @@ button:focus-visible,a:focus-visible{
     var j = {};
     try { j = await res.json(); } catch (e) {}
     if (!res.ok) {
-      var err = new Error((j && j.message) || ("HTTP " + res.status));
-      err.status = res.status; throw err;
+      var raw = (j && j.message) || ("HTTP " + res.status);
+      var msg = raw;
+      if (res.status === 401) msg = "金鑰無效或已過期，請重新輸入 GitHub 金鑰。";
+      else if (res.status === 403) msg = "金鑰權限不足或已達 GitHub 限額：請確認 token 有本 repo 的 Contents: Read and write 權限。（" + raw + "）";
+      else if (res.status === 404) msg = "找不到資源：請確認金鑰已授權 fung2222/hk-daily-prompt。（" + raw + "）";
+      else if (res.status === 409 || res.status === 422) msg = "資料衝突，請重試。（" + raw + "）";
+      var err = new Error(msg);
+      err.status = res.status; err.raw = raw; throw err;
     }
     return j;
   }
@@ -1538,7 +1547,19 @@ button:focus-visible,a:focus-visible{
         (function tryBlob() {
           c.toBlob(function (b) {
             if (!b) return reject(new Error("無法壓縮相片"));
-            if (b.size > 2 * 1024 * 1024 && q > 0.5) { q -= 0.12; return tryBlob(); }
+            if (b.size > 2 * 1024 * 1024 && q > 0.52) { q -= 0.1; return tryBlob(); }
+            if (b.size > 2 * 1024 * 1024) {
+              // 仲超過 2MB：縮細一級再試（810×1440）
+              c.width = 810; c.height = 1440;
+              c.getContext("2d").drawImage(img, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 810, 1440);
+              q = 0.82;
+              c.toBlob(function (b2) {
+                if (!b2) return reject(new Error("無法壓縮相片"));
+                if (b2.size > 2 * 1024 * 1024) return reject(new Error("相片太大（壓縮後仍超過 2MB），請先縮小相片再試。"));
+                resolve(b2);
+              }, "image/jpeg", q);
+              return;
+            }
             resolve(b);
           }, "image/jpeg", q);
         })();
@@ -1604,7 +1625,7 @@ button:focus-visible,a:focus-visible{
       + '<div class="uplabel">使用的 AI 模型（選填）</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="例如 ChatGPT、Gemini、Grok"> ';
     if (!hasTok) {
       h += '<div class="uplabel">GitHub 金鑰（只記錄於此裝置）</div>'
-        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… 或 github_pat_…">'
+        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="已儲存（留空＝不變）或貼新金鑰 github_pat_…">'
         + '<p class="upr" style="margin:8px 0 0">沒有金鑰？去 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>，選擇 <b>Only select repositories → fung2222/hk-daily-prompt</b>，權限 <b>Contents: Read and write</b>。金鑰只存在你部手機。</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">上載</button>'
@@ -1617,7 +1638,8 @@ button:focus-visible,a:focus-visible{
     $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
-      var tk = $("#upToken") ? $("#upToken").value.trim() : "";
+      var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
+      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "金鑰格式不正確（應以 github_pat_ 或 ghp_ 開頭）"; return; }
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
       if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "請先填寫 GitHub 金鑰"; return; }
       var pr = ($("#upPrompt").value || "").trim();
@@ -1721,7 +1743,7 @@ button:focus-visible,a:focus-visible{
       b.type = "button"; b.className = "avachip";
       var avs = ((G.members || {})[k] || {}).avatar || "";
       var inner = avs ? ('<img src="' + avs + '" alt="">') : ('<span class="avainit">' + String(nameOf(k) || "?").slice(0, 1).toUpperCase() + '</span>');
-      b.innerHTML = inner + '<span>' + nameOf(k) + '</span>'; b.setAttribute("aria-label", nameOf(k));
+      b.innerHTML = inner + '<span>' + escHtml(nameOf(k)) + '</span>'; b.setAttribute("aria-label", nameOf(k));
       b.onclick = function () {
         dlgClose($("#whoDlg"));
         setMe(k);
@@ -1746,7 +1768,7 @@ button:focus-visible,a:focus-visible{
     var gh = $("#profGh");
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
-      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "GitHub：未登記（請主持補上）";
+      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + escHtml(m.github) + '" target="_blank" rel="noopener">@' + escHtml(m.github) + '</a>') : "GitHub：未登記（請主持補上）";
     }
   }
   async function saveAvatar(file){
@@ -1795,7 +1817,7 @@ button:focus-visible,a:focus-visible{
     var wrap = $("#aProfAvaWrap"); if (wrap) wrap.classList.toggle("hasimg", !!src);
     var ini = $("#aProfInit"); if (ini) ini.textContent = (nameOf(owner) || "?").slice(0, 1).toUpperCase();
     $("#aProfName").textContent = nameOf(owner);
-    $("#aProfGh").innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
+    $("#aProfGh").innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + escHtml(m.github) + '" target="_blank" rel="noopener">@' + escHtml(m.github) + '</a>') : "";
     var n = sortedItems().filter(function (x) { return x.owner === owner; }).length;
     $("#aProfCount").textContent = "作品 " + n + " 件";
     openDlg("#aProfDlg");
@@ -1837,10 +1859,15 @@ button:focus-visible,a:focus-visible{
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
-  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
+  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = ""; $("#tokIn").placeholder = (lsGet(TOKEN_KEY) ? "已儲存金鑰（留空＝不變）" : "github_pat_..."); openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (!v) { toast("請輸入金鑰"); return; } localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile(); };
+  $("#tokGo").onclick = function () {
+    var v = cleanToken($("#tokIn").value);
+    if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("請輸入金鑰"); return; }
+    if (!tokenLooksOk(v)) { toast("金鑰格式不正確（應以 github_pat_ 或 ghp_ 開頭）"); return; }
+    localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile();
+  };
   $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("已清除此裝置保存的金鑰"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };

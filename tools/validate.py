@@ -99,6 +99,8 @@ def main():
         if not isinstance(v, dict) or not str(v.get("name") or "").strip():
             errs.append(f"gallery.json: member {k!r} 要有 name")
             continue
+        if any(ch in str(v.get("name")) for ch in "<>&\"'"):
+            errs.append(f"gallery.json: member {k!r} 嘅 name 唔可以含 < > & 引號")
         md = v.get("model")
         if md is not None and (not isinstance(md, str) or len(md) > 40):
             errs.append(f"gallery.json: member {k!r} 嘅 model 要係 ≤40 字字串")

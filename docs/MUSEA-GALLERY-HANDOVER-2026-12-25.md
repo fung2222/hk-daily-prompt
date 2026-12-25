@@ -297,6 +297,21 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 - Token is stored in browser `localStorage`; both Chinese and English pages have a clear-token action.
 - Real-browser interaction at 390×844, browser console inspection, image loading on device, Android / iPhone PWA testing, and the full manual interaction matrix have not been completed in this environment. Do not mark them passed.
 
+
+## 15. Token 安全及手機上載審核（2026-12-25，apps 接手）
+
+已修（有程式碼證據、headless 390×844 測過）：
+- 金鑰對話框唔再 prefill token 入 input value（避免 DOM／肩窺洩漏）；placeholder 顯示「已儲存（留空＝不變）」。
+- 儲存金鑰時清走空白＋格式檢查（需 `github_pat_`/`ghp_`/`gho_`/`ghu_`/`ghs_`/`ghr_` 前綴、最少 20 字）。
+- `gh()` 錯誤訊息：401 金鑰無效／403 權限或限額／404 未授權 repo／409・422 衝突。
+- `compressImage`：若 2MB 仍超標會縮至 810×1440，再超就拒絕並提示（唔會上載完先被 CI 打回）。
+- 成員顯示名 HTML escape（`escHtml`）＋ `tools/join.py` 清走 `< > & " ' \`` ＋ `tools/validate.py` 擋含 `< > & 引號` 嘅名，防 stored XSS 偷 localStorage token。
+- sw cache `musea-v26`。
+
+未驗證（唔可以當通過）：
+- 真 Android／iPhone 手機上載、HEIC 相片、真 token 對 GitHub API 嘅 401/403 實測（本機只用 mock fetch）。
+- 真機 PWA 安裝後金鑰保存、分享到 AI app 流程。
+
 ## 14. Instruction to the next AI maintainer
 
 Treat MUSEA as an artwork-sharing gallery. First inspect, then make the smallest useful change. Preserve the current architecture and user-approved layout. Keep both languages in sync, update docs and changelog, run validation, confirm deployment, and report clearly what was and was not tested. Never claim real-device QA unless it was actually performed.

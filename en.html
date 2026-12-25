@@ -833,6 +833,7 @@ button:focus-visible,a:focus-visible{
       + "3. Run python3 tools/validate.py, see OK → commit “disable auto " + o + "” → push (host) / open PR\n"
       + "Do not modify index.html/CSS/tools/members or others’ works.";
   }
+  function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function nameOf(owner) {
     var m = (G && G.members && G.members[owner]);
     return (m && m.name) || owner;
@@ -941,7 +942,7 @@ button:focus-visible,a:focus-visible{
     var grid = $("#authorGrid"); grid.innerHTML = "";
     var empty = $("#authorEmpty");
     if (!authorState.items.length) {
-      empty.hidden = false; empty.innerHTML = ART + "<b>" + nameOf(owner) + "</b> has no works yet.";
+      empty.hidden = false; empty.innerHTML = ART + "<b>" + escHtml(nameOf(owner)) + "</b> has no works yet.";
     } else { empty.hidden = true; authorAppend(); }
     $("#authorScroll").scrollTop = 0;
   }
@@ -1227,6 +1228,8 @@ button:focus-visible,a:focus-visible{
   });
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
+  function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
+  function tokenLooksOk(t) { return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(t) && t.length >= 20; }
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
@@ -1540,12 +1543,24 @@ button:focus-visible,a:focus-visible{
         (function tryBlob() {
           c.toBlob(function (b) {
             if (!b) return reject(new Error("Could not compress the photo"));
-            if (b.size > 2 * 1024 * 1024 && q > 0.5) { q -= 0.12; return tryBlob(); }
+            if (b.size > 2 * 1024 * 1024 && q > 0.52) { q -= 0.1; return tryBlob(); }
+            if (b.size > 2 * 1024 * 1024) {
+              // 仲超過 2MB：縮細一級再試（810×1440）
+              c.width = 810; c.height = 1440;
+              c.getContext("2d").drawImage(img, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, 810, 1440);
+              q = 0.82;
+              c.toBlob(function (b2) {
+                if (!b2) return reject(new Error("Could not compress the photo"));
+                if (b2.size > 2 * 1024 * 1024) return reject(new Error("Photo too large (still over 2MB after compression) — please shrink it first."));
+                resolve(b2);
+              }, "image/jpeg", q);
+              return;
+            }
             resolve(b);
           }, "image/jpeg", q);
         })();
       };
-      img.onerror = function () { reject(new Error("Could not read the photo (for iPhone HEIC, screenshot or convert to JPEG first)")); };
+      img.onerror = function () { reject(new Error("Could not read the photo (for iPhone HEIC, take a screenshot or convert to JPEG first)")); };
       img.src = URL.createObjectURL(file);
     });
   }
@@ -1619,7 +1634,8 @@ button:focus-visible,a:focus-visible{
     $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
-      var tk = $("#upToken") ? $("#upToken").value.trim() : "";
+      var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
+      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "Invalid key format (should start with github_pat_ or ghp_)"; return; }
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
       if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
       var pr = ($("#upPrompt").value || "").trim();
@@ -1723,7 +1739,7 @@ button:focus-visible,a:focus-visible{
       b.type = "button"; b.className = "avachip";
       var avs = ((G.members || {})[k] || {}).avatar || "";
       var inner = avs ? ('<img src="' + avs + '" alt="">') : ('<span class="avainit">' + String(nameOf(k) || "?").slice(0, 1).toUpperCase() + '</span>');
-      b.innerHTML = inner + '<span>' + nameOf(k) + '</span>'; b.setAttribute("aria-label", nameOf(k));
+      b.innerHTML = inner + '<span>' + escHtml(nameOf(k)) + '</span>'; b.setAttribute("aria-label", nameOf(k));
       b.onclick = function () {
         dlgClose($("#whoDlg"));
         setMe(k);
@@ -1748,7 +1764,7 @@ button:focus-visible,a:focus-visible{
     var gh = $("#profGh");
     if (gh) {
       var m = (G && G.members && G.members[me]) || {};
-      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "GitHub: not linked (ask the host)";
+      gh.innerHTML = m.github ? ('GitHub：<a href="https://github.com/' + escHtml(m.github) + '" target="_blank" rel="noopener">@' + escHtml(m.github) + '</a>') : "GitHub: not linked (ask the host)";
     }
   }
   async function saveAvatar(file){
@@ -1797,7 +1813,7 @@ button:focus-visible,a:focus-visible{
     var wrap = $("#aProfAvaWrap"); if (wrap) wrap.classList.toggle("hasimg", !!src);
     var ini = $("#aProfInit"); if (ini) ini.textContent = (nameOf(owner) || "?").slice(0, 1).toUpperCase();
     $("#aProfName").textContent = nameOf(owner);
-    $("#aProfGh").innerHTML = m.github ? ('GitHub: <a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + m.github + '</a>') : "";
+    $("#aProfGh").innerHTML = m.github ? ('GitHub: <a href="https://github.com/' + m.github + '" target="_blank" rel="noopener">@' + escHtml(m.github) + '</a>') : "";
     var n = sortedItems().filter(function (x) { return x.owner === owner; }).length;
     $("#aProfCount").textContent = n + " works";
     openDlg("#aProfDlg");
@@ -1839,10 +1855,15 @@ button:focus-visible,a:focus-visible{
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
-  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = lsGet(TOKEN_KEY) || ""; openDlg("#tokDlg"); };
+  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = ""; $("#tokIn").placeholder = (lsGet(TOKEN_KEY) ? "Key saved (leave empty to keep)" : "github_pat_..."); openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () { var v = ($("#tokIn").value || "").trim(); if (!v) { toast("Enter a key first"); return; } localStorage.setItem(TOKEN_KEY, v); dlgClose($("#tokDlg")); toast("Key saved"); paintProfile(); };
+  $("#tokGo").onclick = function () {
+    var v = cleanToken($("#tokIn").value);
+    if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("Enter a key first"); return; }
+    if (!tokenLooksOk(v)) { toast("Invalid key format (should start with github_pat_ or ghp_)"); return; }
+    localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Key saved"); paintProfile();
+  };
   $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Saved key cleared from this device"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };

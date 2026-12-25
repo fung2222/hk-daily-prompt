@@ -1,4 +1,5 @@
 ## 2026-12-25 — 完整交接包及下一階段工作順序
+- 2026-12-25 Token／手機上載安全審核：金鑰欄唔再 prefill 已儲存 token（避免 DOM 暴露）；儲存時清走空白並做格式檢查（github_pat_／ghp_ 等前綴）；GitHub API 401/403/404/409/422 改為可讀中文／英文錯誤；上載壓縮若 2MB 仍超標會再縮至 810×1440，再超就拒絕（唔會上載完先 CI 失敗）；成員顯示名做 HTML escape（`escHtml`）＋ join.py／validate.py 禁止 `< > & 引號`（防 stored XSS 偷 localStorage token）；sw cache musea-v26。
 - 將本輪 MUSEA 畫廊修正、最新 HEAD、validate CI、Pages 部署狀態、已知限制及未完成測試整合至權威 handover。
 - 明確列出下一位 AI 必須先完成 GitHub token／手機上載安全審核，再做 Android／iPhone 真實操作驗收，最後才修正及發佈。
 - 標示 token 流程尚未完成逐行安全審核、真手機 QA 尚未完成；禁止將 CI 成功當作真機驗收。
