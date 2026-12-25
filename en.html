@@ -76,11 +76,13 @@ a{color:var(--acc);text-decoration:none}
 .rules details.sec:first-child{border-top:0;padding-top:0}
 .rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:46px}
 .rules details.sec>summary::-webkit-details-marker{display:none}
-.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);border-radius:50%;flex:0 0 auto}
+.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.45);border-radius:50%;flex:0 0 auto}
 .rules details.sec[open]>summary::after{content:"－"}
 .rules details.sec[open]>summary{color:var(--acc2)}
 .rules details.sec>summary{font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
-.rules{font-size:14px;line-height:1.95;color:var(--mut)}
+.rules{font-size:14px;line-height:1.95;color:var(--mut);padding-right:4px}
+.rules .gloss{background:#1d1a16;border-left:2px solid var(--hair);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.95;color:#b7ae9b;margin:0 0 20px}
+.rules details.sec[open]>summary{color:#f2d89b}
 .rules .lead{color:var(--fg);font-size:14.5px;line-height:1.95;margin:2px 0 20px}
 .rules .sec{margin:0 0 22px;padding-top:16px;border-top:1px solid var(--line)}
 .rules .sec:first-child{border-top:0;padding-top:0}
@@ -493,7 +495,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <details class="sec" open><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
@@ -505,7 +507,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
       <details class="sec" open><summary>How content is defined</summary><p>You (the player) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
       <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
@@ -518,7 +520,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbPromptClose" type="button">Close</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the player's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <details class="sec" open><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>

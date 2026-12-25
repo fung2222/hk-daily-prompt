@@ -74,11 +74,13 @@ a{color:var(--acc);text-decoration:none}
 .rules details.sec:first-child{border-top:0;padding-top:0}
 .rules details.sec>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:46px}
 .rules details.sec>summary::-webkit-details-marker{display:none}
-.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--hair);border-radius:50%;flex:0 0 auto}
+.rules details.sec>summary::after{content:"＋";color:var(--mut);font-size:16px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,184,122,.45);border-radius:50%;flex:0 0 auto}
 .rules details.sec[open]>summary::after{content:"－"}
 .rules details.sec[open]>summary{color:var(--acc2)}
 .rules details.sec>summary{font-size:12px;letter-spacing:.14em;color:#d8c08a;font-weight:600}
-.rules{font-size:14px;line-height:1.95;color:var(--mut)}
+.rules{font-size:14px;line-height:1.95;color:var(--mut);padding-right:4px}
+.rules .gloss{background:#1d1a16;border-left:2px solid var(--hair);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.95;color:#b7ae9b;margin:0 0 20px}
+.rules details.sec[open]>summary{color:#f2d89b}
 .rules .lead{color:var(--fg);font-size:14.5px;line-height:1.95;margin:2px 0 20px}
 .rules .sec{margin:0 0 22px;padding-top:16px;border-top:1px solid var(--line)}
 .rules .sec:first-child{border-top:0;padding-top:0}
@@ -490,7 +492,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
+  <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <details class="sec" open><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新玩家？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「進階」以手機選相直接上載（需 GitHub 金鑰）</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>可以在這裡玩甚麼</summary><ul><li>提示詞接龍：複製朋友的提示詞，略作修改再創作</li><li>每日一圖：開啟「每日自動」，畫廊每日都有新作品</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
@@ -502,7 +504,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbAuthorClose" type="button">關閉</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
+  <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <p class="lead">提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
       <details class="sec" open><summary>內容怎樣定義</summary><p>題材由你（玩家）指定；你沒有指定，就由 AI 自選，但不可以與最近 10 張重複（每日自動也一樣）。提示詞必須寫齊七個部分。</p></details>
       <details class="sec"><summary>一條好提示詞的七個部分</summary><ul><li>題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。</li><li>例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></li></ul></details>
@@ -515,7 +517,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   <button class="dlgclose" id="hbPromptClose" type="button">關閉</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="lead" style="font-size:12.5px;color:var(--mut);margin-bottom:18px">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
+  <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與玩家相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <details class="sec" open><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
       <p class="lead">• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
