@@ -635,7 +635,7 @@ button:focus-visible,a:focus-visible{
       <details class="sec"><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
       <p class="lead">• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
       • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
-      • <b>可選欄位</b>：<code>ord</code>（整數，排序；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數；AI 上載時必須設定，數值越小越前；「推到最前」＝將該 item 的 <code>ord</code> 排到最細）、<code>model</code>（使用哪一個大模型，例 Claude；會顯示於相片資訊）。<br>
       • <b>model 由 AI 自己填</b>：你上載時<b>必須自己加</b> <code>model</code>（使用哪一個大模型，例 Claude、ChatGPT、Gemini）；如果是使用者手動上載，就由使用者自己填。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開啟 PR 等主持批准。<br>
       • <b>做不到時</b>：如果你不能出圖或不能寫入 GitHub，必須明確告訴使用者，並交出最終提示詞，叫他到 MUSEA「上載作品 → 手機上載」；不可靜靜停止、不可作假。<br>
@@ -804,7 +804,7 @@ button:focus-visible,a:focus-visible{
       + "1. 確認我的 GitHub 登入名及 owner key；未加入 members 前先按加入流程申請，未獲批准不得冒認身份。\n"
       + "2. 創作 9:16（1080×1920）桌布，提示詞必填，model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
       + "3. 儲存為 media/<owner>-<YYYYMMDD>-<NN>.jpg（≤2MB），id 使用不含副檔名的檔名。\n"
-      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張 時區。\n"
+      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "5. 執行 python3 tools/validate.py，必須見到 OK；再 git add、commit、push。沒有寫入權限時 fork 並開 Pull Request，絕不可聲稱已上載。\n"
       + "6. 如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行選圖上載（需 GitHub 金鑰）。\n"
       + "不得修改 index.html、CSS、tools、members 或他人作品。完成後回報實際結果及 commit／PR 連結。";
