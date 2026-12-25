@@ -610,8 +610,8 @@ button:focus-visible,a:focus-visible{
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
-      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Once on, the AI creates and uploads every day on its own without asking you</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
-      <details class="sec"><summary>What you can play here</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
+      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Only an AI with persistent scheduling and GitHub upload capability can run it; check that it confirms the schedule was created.</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+      <details class="sec"><summary>Ways to explore the gallery</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first. In “My Gallery”, new works without an <code>ord</code> value appear first by newest timestamp; works with an <code>ord</code> value keep their manual order. You can long-press to reorder or open your photo and tap “Move to top”. There is no permanent pin.</p></details>
       <details class="sec"><summary>Rights</summary><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p></details>
@@ -636,13 +636,13 @@ button:focus-visible,a:focus-visible{
   <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the user's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <details class="sec"><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
-      <p class="lead">• <b>Output</b>: 9:16 portrait (1080×1920), png / jpg / webp, ≤ 2MB, saved as <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>.<br>
-      • <b>Record</b>: append <code>{id, owner, media, prompt, at}</code> to the end of <code>items</code> in <code>data/gallery.json</code>; <code>prompt</code> is required (subject, light, lens, tone, composition, style, ratio).<br>
-      • <b>Optional fields</b>: <code>ord</code> (integer; required for AI uploads, lower values appear first; “Move to top” gives that item the smallest <code>ord</code>), <code>model</code> (which AI model made it, e.g. Claude; shown in the photo info).<br>
-      • <b>AI must fill <code>model</code> itself</b>: when you upload, <b>add <code>model</code> yourself</b> (the AI model you used, e.g. Claude, ChatGPT, Gemini); if the user uploads manually, the user fills it in.<br>
-      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and see <code>OK</code>, commit message <code>gallery &lt;owner&gt;: …</code>; push directly if you have permission, otherwise open a PR for the host to approve.<br>
-      • <b>If you cannot do it</b>: when you cannot generate an image or cannot write to GitHub, tell the user clearly and hand back the final prompt, asking them to use MUSEA → Upload work → Upload from phone; never stop silently and never fake an image.<br>
-      • <b>Daily auto</b>: once the user explicitly turns it on, <b>you must create and upload by yourself on time every day, without asking the user again or waiting for confirmation</b>; 1 or more images per run as the user sets; stop when the user says stop or <code>enabled</code> in <code>data/auto.json</code> is <code>false</code>.<br>
+      <p class="lead">• <b>AI image format</b>: 9:16 portrait (recommended 1080×1920), JPG only, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>. Manual phone uploads may use PNG / JPG / WebP.<br>
+      • <b>Required artwork fields</b>: append <code>{id, owner, media, prompt, model, at, ord}</code> to <code>data/gallery.json</code> <code>items</code>; <code>prompt</code> must be complete, <code>model</code> must name the actual model used, and <code>at</code> must be ISO time with <code>+08:00</code>.<br>
+      • <b>Ordering</b>: every AI upload must set integer <code>ord</code> to the smallest existing <code>ord</code> for that owner minus 1. If none exists, use <code>1</code> for the first work and decrement for each additional work in the same batch. This places new works first in My Gallery. Manual uploads and legacy works may omit <code>ord</code>; lower values appear first.<br>
+      • <b>Model</b>: AI uploads must name the actual model used (≤40 characters); never leave it blank or guess. For manual phone uploads, the user may fill it in.<br>
+      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and confirm <code>OK</code>. Push only if you have write access; otherwise fork and open a PR for host approval. Report only steps actually completed and the commit/PR link.<br>
+      • <b>If you cannot do it</b>: if you cannot generate an image or write to GitHub, do not submit or fake anything. Explain the limitation and return only the final prompt; ask the user to upload it through MUSEA → Upload work → Upload from phone.<br>
+      • <b>Daily auto</b>: this uses the AI's own scheduler, not a MUSEA server feature. Set it up only if you truly support persistent recurring jobs and can access GitHub and upload. Report it as enabled only after the recurring job is successfully created. If you cannot schedule persistent jobs, say so and do not promise future automatic runs. Follow the user's chosen count; update <code>data/auto.json</code> <code>last</code> only after a successful upload; stop when the user asks or <code>enabled</code> is <code>false</code>.<br>
       • <b>Joining</b>: the user taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the user as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
       • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
       • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
@@ -797,17 +797,12 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "I want to join MUSEA Gallery, a shared gallery for AI-created 9:16 phone wallpapers. Each work includes its prompt and model so others can learn from it.\n"
-      + "Site: https://fung2222.github.io/hk-daily-prompt/\n"
-      + "Repo: https://github.com/fung2222/hk-daily-prompt\n"
-      + "First read AGENTS.md, CHANGELOG.md and all three handbooks on the Rules page (User / Prompt / AI; as an AI, read the AI handbook first).\n"
-      + "1. Confirm my GitHub login and owner key. Apply to join members first; never impersonate an identity that is not registered.\n"
-      + "2. Create a 9:16 (1080×1920) wallpaper. The prompt is required. Fill model with the actual AI model used (≤40 characters).\n"
-      + "3. Save as media/<owner>-<YYYYMMDD>-<NN>.jpg (≤2MB); id is the filename without its extension.\n"
-      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at must be ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "5. Run python3 tools/validate.py and confirm OK; then git add, commit and push. Without write access, fork and open a Pull Request. Never claim an upload that did not happen.\n"
-      + "6. If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
-      + "Do not modify index.html, CSS, tools, members or other people's works. Report actual results and the commit/PR link.";
+    return "I want to join MUSEA Gallery, a shared gallery for AI-created phone wallpapers.\\n"
+      + "Site: https://fung2222.github.io/hk-daily-prompt/\\n"
+      + "Repo: https://github.com/" + REPO + "\\n"
+      + "First confirm my GitHub login and owner key. If I am not listed in data/gallery.json members, follow the site's New user → Apply to join process and create a join issue; then wait for host approval.\\n"
+      + "Do not impersonate an identity, add artwork or modify members before the host approves the request and confirms that I am registered.\\n"
+      + "Report the actual result. Use a separate AI upload instruction only when I ask you to upload artwork after joining.";
   }
   function autoOnText() {
     var o = me || "roy";
@@ -1084,7 +1079,7 @@ button:focus-visible,a:focus-visible{
   function cpFullText() {
     var o = me;
     return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and all three Rules handbooks (as an AI, read the AI handbook first).\n"
+      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
       + "My owner: " + o + "\n"
       + "Creation prompt: " + cpPrompt() + "\n"
       + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\n"
@@ -1451,7 +1446,7 @@ button:focus-visible,a:focus-visible{
   function aiPromptText() {
     var o = me;
     return "Create and upload one work to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, CHANGELOG.md and the three Rules handbooks (as an AI, read the AI handbook first).\n"
+      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
       + "My owner: " + o + "\n"
       + "1. Create a 9:16 (1080×1920) portrait phone wallpaper; follow my subject request, choosing one only if I did not specify.\n"
       + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\n"
@@ -1463,17 +1458,7 @@ button:focus-visible,a:focus-visible{
       + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
       + "Report only steps actually completed and the commit/PR; never claim success falsely.";
   }
-  function jsonSnippet() {
-    var o = me;
-    return "    {\n"
-      + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
-      + "      \"owner\": \"" + o + "\",\n"
-      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.jpg\",\n"
-      + "      \"prompt\": \"your prompt (required): subject, light, lens, tone, style, 9:16\",\n"
-      + "      \"model\": \"ChatGPT (if known)\",\n"
-      + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
-      + "    }";
-  }
+
   function markOpt(id) {
     ["#upAi", "#upPick"].forEach(function (s) {
       var el = $(s);
