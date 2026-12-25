@@ -13,7 +13,7 @@ The following fixes are now on `main`:
 - **Instruction formatting:** copied/shared AI instructions use real line breaks.
 - **Mobile accessibility:** Viewer controls and prompt-builder chips have minimum 44×44 px touch targets.
 - **Viewer performance:** only the adjacent previous/next artwork is preloaded; the whole gallery is no longer downloaded on opening the viewer.
-- **PWA assets:** favicon URL is versioned; service worker cache is now `the current version recorded in `sw.js``.
+- **PWA assets:** favicon URL is versioned; service worker cache is versioned in `sw.js`; inspect that file for the current value.
 - **CI checks:** `tools/check_inline_js.py` extracts the Chinese and English inline scripts and runs `node --check`. CI also runs the 10 Guard unit tests, `tools/validate.py` and `tools/guard.py`.
 
 **Latest verified CI:** Node syntax check passed for both pages; 10 Guard tests passed; gallery validation passed with 1 member and 11 works; Guard command passed. The Pages build and deployment workflow must also be checked after each push.
