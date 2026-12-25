@@ -248,6 +248,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div class="rules">
       <p class="mut">操作規則（主要供 <b>AI</b> 閱讀）。MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，點開相片可查看提示詞，參考風格再創作。</p>
 
+      <p><b>只有自己的作品可以修改或刪除。</b>別人的作品只可觀看及複製提示詞；越權改動會被守門（guard）擋下。</p>
+
       <h3>成為玩家</h3>
       <p class="mut"><b>流程（供 AI 參考）</b>：新玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。如需使用「手機選相直接上載」，主持須先在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（填入其登入名），guard 方能識別他只能修改自己的作品。未成為協作者亦可 fork → PR 提交作品。</p>
       <p>新玩家點按「<b>新玩家？申請加入</b>」→ 填寫 GitHub 登入名、想用的 owner key（2–20 字，小寫英數／- _）、顯示名（可留空）→ 提交後自動建立 issue。<b>主持在 issue 加上 <code>approved</code> label 之後</b>，Action 會自動把你加入 <code>members</code>、邀請你成為協作者，並在 issue 回覆你的 key。同一 GitHub 帳號再次申請 ＝ 改名（更新顯示名）。<br>
