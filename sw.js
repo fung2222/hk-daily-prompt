@@ -9,7 +9,10 @@ self.addEventListener("install", function () {
 self.addEventListener("activate", function (e) {
   e.waitUntil(
     caches.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      // This origin may host other GitHub Pages apps. Only retire MUSEA-owned caches.
+      return Promise.all(ks.filter(function (k) {
+        return k.indexOf("musea-") === 0 && k !== CACHE;
+      }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); })
   );
 });
