@@ -1,3 +1,66 @@
+## 2026-12-25 — 更新除錯交接及實測界線
+- 更新權威交接，記錄 Guard、AI 指示、Viewer ID、觸控尺寸、cache、資料檢查及自動測試結果。
+- 清楚標示哪些仍未完成真瀏覽器／真機 QA，避免把 CI 成功誤報為完整收貨。
+
+## 2026-12-25 — 修正 Viewer 編輯／刪除狀態元素 ID
+- Viewer 編輯與刪除共用容器，但刪除狀態訊息沿用 `veMsg`，令靜態 HTML ID 審核誤判重複。已將刪除狀態獨立命名為 `vdMsg`，中英文同步，並只在刪除流程引用。
+
+## 2026-12-25 — 修正 Handover 快取版本說明文字
+- 移除錯誤的巢狀 Markdown 反引號，清楚指向 `sw.js` 作為快取版本唯一來源。
+
+## 2026-12-25 — 避免 Handover 快取版本記錄過時
+- Handover 改為指向 `sw.js` 作為快取版本唯一來源，不再硬編碼版本號，避免文件落後於後續小修復。
+
+## 2026-12-25 — 同步 Handover 的快取版本記錄
+- Handover 的目前 Service Worker cache 版本同步更新為 `musea-v16`。
+
+## 2026-12-25 — 更新最新 AI Handover 復修紀錄
+- 記錄 Guard 權限修正、10 項回歸測試、Node inline script check、AI 指示一致化、44px 觸控尺寸、Viewer 相鄰預載及 PWA favicon 版本。
+- 明確記錄主持推送時 Guard trusted-host bypass 的測試限制，以及仍需完成的真瀏覽器／真機驗收。
+
+## 2026-12-25 — 更新權威 Handover（除錯修復及測試狀態）
+- 記錄 Guard 權限修復、10 項回歸測試、AI 上載指示同步、Viewer 相鄰圖片預載、44px 觸控目標、favicon 版本及 `musea-v15`。
+- 更新 CI 執行指令，加入 Node inline script 檢查及 Guard unittest。
+- 明確區分已通過的自動測試與仍待完成的真瀏覽器／真機測試。
+
+## 2026-12-25 — 修正 Inline JavaScript 檢查器的 Python 正規表示式
+- 修正 HTML script tag 與 src 屬性的 regex 跳脫，確保檢查器能真正抽取 inline script，而非匹配字面反斜線。
+
+## 2026-12-25 — 將中英文 Inline JavaScript 語法檢查加入 CI
+- 新增 `tools/check_inline_js.py`，抽取中英文頁面 inline script 並實際執行 `node --check`。
+- validate workflow 加入 Node 22 setup 及語法檢查步驟，避免只依賴靜態字串解析。
+
+## 2026-12-25 — 修正 Guard 頭像檔名回歸測試正規表示式
+- 修正 avatar 檔名驗證 pattern，正確接受 `media/avatar-<owner>-<timestamp>.jpg`，並保留 owner 限定。
+
+## 2026-12-25 — 加入 Guard 權限回歸測試
+- 將 members avatar 權限及作品 owner 不可轉移規則抽成可測試函數。
+- 新增 10 項 unittest，覆蓋盜取作品、修改他人作品、未登記新增、刪除他人作品、修改 model 及 members 權限。
+- GitHub validate workflow 現在先執行 Guard 回歸測試，再執行資料驗證及 Guard。
+
+## 2026-12-25 — 統一網站圖示版本參數
+- 中英文頁面的 SVG favicon 加上 `?v=2`，與 manifest 及 Apple Touch Icon 的圖示版本參數一致。
+
+## 2026-12-25 — 限制 Viewer 圖片預載範圍
+- Viewer 開啟時不再預載整個作品清單；只預載目前作品的上一張及下一張，減少大畫廊的網絡請求及記憶體佔用。
+
+## 2026-12-25 — 提升 Viewer 及提示詞選項觸控尺寸
+- 中英文 Viewer 關閉鍵、上一張／下一張／操作按鈕提升至 44×44px。
+- 提示詞建構器 chip 設定最少 44×44px，並保持置中排列。
+
+## 2026-12-25 — 修正 AI 指示換行格式
+- 修正中英文四組 AI 指示字串的換行跳脫，確保複製／分享出去的是正常分行文字，而非顯示字面 `\\n`。
+
+## 2026-12-25 — 修正 AI 上載及每日自動指示
+- 中英文 `joinText()`、`aiPromptText()`、`cpFullText()`、`autoOnText()` 同步統一 JPG、9:16、≤2MB、完整 gallery item 欄位及 model 必填規則。
+- 每日自動指示加入成功上載後更新 `data/auto.json.last`、設定時間 `at`、validate、commit、push／PR 及失敗 fallback。
+- AI 無法出圖或寫入時，只交最終提示詞，並指示使用者到「上載作品 → 我想直接上載圖片」。
+
+## 2026-12-25 — 權限修復：鎖定作品原作者及 members 欄位
+- `tools/guard.py`：非主持修改既有作品時，同時檢查舊紀錄及新紀錄 owner，禁止透過改寫 owner 取得他人作品。
+- `tools/guard.py`：成員只可修改自己 members 項目的 avatar；不再豁免 model 欄位。
+- 未改變主持權限、作品資料、members 名單或規則集。
+
 # CHANGELOG — MUSEA 畫廊
 
 - 新增 Roy 作品 `roy-20261225-12`：電影感融化沙漠，硬光暖金廣角，9:16 直幅手機桌布，無文字；model: Muse。

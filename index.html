@@ -6,7 +6,7 @@
 <title>MUSEA · 畫廊</title>
 <meta name="description" content="MUSEA 畫廊 — 每人以 AI 創作 9:16 手機桌布。點開相片即可查看提示詞，參考風格再創作。">
 <meta name="theme-color" content="#171513">
-<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="media/favicon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="media/icon-180.png?v=2">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -103,7 +103,7 @@ a{color:var(--acc);text-decoration:none}
 #cpGroups summary::after{content:"＋";color:var(--mut);font-size:13px}
 #cpGroups details[open] summary::after{content:"－"}
 #cpGroups .cpchips{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0 10px}
-#cpGroups .cpchip{padding:8px 12px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
+#cpGroups .cpchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:10px 14px;border:1px solid var(--hair);border-radius:999px;background:transparent;color:var(--mut);font:inherit;font-size:12px;cursor:pointer}
 #cpGroups .cpchip.on{background:var(--acc2);color:#171513;border-color:var(--acc2)}
 #cpGroups summary>span:first-child{flex:1}
 #cpGroups .cpsel{color:var(--acc2);font-size:11px;letter-spacing:.04em;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
@@ -209,7 +209,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vtop{position:absolute;left:16px;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:3;
   display:flex;align-items:center;justify-content:space-between;gap:10px}
 .vwho{display:flex;align-items:baseline;gap:9px;min-width:0}
-.vclose{flex:0 0 auto;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;
+.vclose{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#f4f3f1;cursor:pointer;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #vauthor{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
@@ -223,7 +223,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
   padding:8px 7px calc(10px + env(safe-area-inset-bottom))}
 .vgrp{display:flex;align-items:center;gap:2px}
-.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+.vbtn{flex:0 0 auto;width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
 .vbtn:active{background:rgba(255,255,255,.2)}
 .vbtn:disabled{opacity:.28;cursor:default}
@@ -797,35 +797,35 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載於此，點開相片可查看提示詞，參考風格再創作）。\n"
+    return "我想加入 MUSEA Gallery（共用畫廊：每人以 AI 創作 9:16 手機桌布並上載；作品詳情可查看提示詞及模型，參考後再創作）。\n"
       + "網站：https://fung2222.github.io/hk-daily-prompt/\n"
       + "Repo：https://github.com/fung2222/hk-daily-prompt\n"
-      + "\n請先閱讀：AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI）；你是 AI，要先讀「AI 手冊」，並看 <code>CHANGELOG.md</code> 最新改動。然後：\n"
-      + "1. 我是新使用者 → 我的 GitHub 登入名：（自行填寫）／ 我的 owner key：（詢問主持，例如 roy、friend）\n"
-      + "2. 為我創作一張 9:16（1080×1920）手機桌布，並撰寫提示詞（題材、光線、鏡頭、色調、畫風、比例、9:16）\n"
-      + "3. 上載：media/<我>-<YYYYMMDD>-<NN>.jpg，並在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
-      + "4. 我尚未成為協作者 → fork 後開 Pull Request（等待主持審批）；已成為協作者 → 直接開啟 PR 或推送\n"
-      + "5. 必須執行 python3 tools/validate.py 並見 OK；一次 commit 一件作品\n"
-      + "6. 之後可開啟「每日自動」：每日自動創作一張（可多張）並上載，隨時可要求我關閉\n"
-      + "7. 不得修改 index.html／CSS／tools／members，不得修改他人作品；如有疑問請開 issue 詢問主持\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
-      + "8. 讀完請直接開始：為我創作第一張 9:16 作品並上載，不用再問我";
+      + "請先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（使用者／提示詞／AI；AI 必須先讀 AI 手冊）。\n"
+      + "1. 確認我的 GitHub 登入名及 owner key；未加入 members 前先按加入流程申請，未獲批准不得冒認身份。\n"
+      + "2. 創作 9:16（1080×1920）桌布，提示詞必填，model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
+      + "3. 儲存為 media/<owner>-<YYYYMMDD>-<NN>.jpg（≤2MB），id 使用不含副檔名的檔名。\n"
+      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00 時區。\n"
+      + "5. 執行 python3 tools/validate.py，必須見到 OK；再 git add、commit、push。沒有寫入權限時 fork 並開 Pull Request，絕不可聲稱已上載。\n"
+      + "6. 如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行選圖上載（需 GitHub 金鑰）。\n"
+      + "不得修改 index.html、CSS、tools、members 或他人作品。完成後回報實際結果及 commit／PR 連結。";
   }
   function autoOnText() {
     var o = me || "roy";
-    return "請為我開啟 MUSEA 畫廊的「每日自動」：每日自動創作 9:16 相片並上載（張數不限，每日一張或多張皆可）。\n"
-      + "Repo：https://github.com/fung2222/hk-daily-prompt（請先閱讀 AGENTS.md、網站「規則」頁三本手冊的 AI 手冊，以及 data/auto.json）\n"
+    return "請為我設定 MUSEA Gallery「每日自動」：由你自己的排程工具執行，不是 MUSEA 伺服器代為排程。\n"
+      + "Repo：https://github.com/fung2222/hk-daily-prompt；先閱讀 AGENTS.md、CHANGELOG.md、AI 手冊及 data/auto.json。\n"
       + "我的 owner：" + o + "\n"
-      + "設定：每日 __:__；數量：每日 __ 張（不填則為 1 張）；題材：由我指定優先；我沒有指定便每日自選不同題材（不要與最近 10 張重複）\n"
-      + "每日工作：\n"
-      + "1. 創作一張 9:16（1080×1920）手機桌布，同時撰寫提示詞\n"
-      + "2. 相片存於 media/" + o + "-<YYYYMMDD>-<NN>.png\n"
-      + "3. 在 data/gallery.json 的 items 末端新增一項 {id, owner, media, prompt, at}\n"
-      + "4. 於 data/auto.json 記錄開關：{\"" + o + "\": {\"enabled\": true, \"prompt\": \"每日題材／隨機\", \"at\": \"<ISO 時間>\"}}\n"
-      + "5. 每日可創作多張（-01、-02、-03…），不設上限\n"
-      + "6. 執行 python3 tools/validate.py 見 OK → push（主持）／開啟 PR（其他使用者）\n"
-      + "關閉：當我說「關閉 MUSEA 每日自動」，即停止定時任務，並將 auto.json 中我的 enabled 改為 false\n"
-      + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
+      + "排程時間：每日 __:__；每日數量：__ 張（預設 1）；題材：我指定優先，未指定才自行選擇。\n"
+      + "每次執行：\n"
+      + "1. 創作 9:16（1080×1920）桌布及完整提示詞，prompt 必填。\n"
+      + "2. 填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
+      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB；id 為檔名去掉 .jpg。\n"
+      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "5. 在 data/auto.json 保留我的設定並更新 {\"" + o + "\": {\"enabled\": true, \"prompt\": \"題材／隨機方向\", \"at\": \"設定更新時間 ISO\", \"last\": \"本次成功上載時間 ISO\"}}。每次成功上載後必須更新 last；失敗時不可更新 last。\n"
+      + "6. 執行 python3 tools/validate.py，必須見到 OK；git add → commit → push。沒有寫入權限時 fork → Pull Request，不能聲稱已上載。\n"
+      + "7. 每日多張使用 -01、-02、-03…，每張作品都要有獨立 item。\n"
+      + "停止：我要求關閉時停止排程，將自己的 enabled 設為 false，並提交更新。\n"
+      + "如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。\n"
+      + "不得修改 index.html、CSS、tools/、members 或他人作品。";
   }
   function autoOffText() {
     var o = me || "roy";
@@ -964,7 +964,6 @@ button:focus-visible,a:focus-visible{
   /* ---- viewer ---- */
   function openViewer(item, list) {
     view = list; viewIdx = list.indexOf(item);
-    view.forEach(function (x) { var pim = new Image(); pim.src = x.media; });
     paintViewer();
     dlgOpen($("#viewer"));      // 疊上層，不會關閉了作者畫廊
   }
@@ -972,6 +971,13 @@ button:focus-visible,a:focus-visible{
     var it = view[viewIdx]; if (!it) return;
     if (typeof vzReset === "function") vzReset();
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
+    // Preload only adjacent works; do not download the entire gallery on viewer open.
+    [viewIdx - 1, viewIdx + 1].forEach(function (idx) {
+      if (idx >= 0 && idx < view.length && view[idx] && view[idx].media) {
+        var nextImg = new Image();
+        nextImg.src = view[idx].media;
+      }
+    });
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
     $("#vdate").textContent = hkDate(it.at);
@@ -1077,16 +1083,15 @@ button:focus-visible,a:focus-visible{
   function cpFullText() {
     var o = me;
     return "請用以下提示詞創作一張 9:16 手機桌布，並上載到 MUSEA Gallery。\n"
-      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md、網站「規則」頁三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md。\n"
+      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（你是 AI，先讀 AI 手冊）。\n"
       + "我的 owner：" + o + "\n"
-      + "提示詞：" + cpPrompt() + "\n"
-      + "步驟：\n"
-      + "1. 出圖：9:16 直幅（1080×1920），儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB\n"
-      + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
-      + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
+      + "創作提示詞：" + cpPrompt() + "\n"
+      + "1. 生成 9:16（1080×1920）直幅圖片，存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。\n"
+      + "2. model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
+      + "3. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "4. 執行 python3 tools/validate.py 見 OK → git add → commit → push；沒有寫入權限則 fork → Pull Request。\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
-      + "讀完請直接開始，不用再問我。";
+      + "如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
@@ -1338,10 +1343,10 @@ button:focus-visible,a:focus-visible{
     wrap.innerHTML = '<p class="upr">確定刪除此相片？（' + hkDate(it.at) + ' 上載，刪除後無法復原）</p>'
       + '<div class="vrow"><button id="vdYes" type="button">確定刪除</button>'
       + '<button id="vdNo" type="button" class="ghost">取消</button></div>'
-      + '<div class="ucopied" id="veMsg"></div>';
+      + '<div class="ucopied" id="vdMsg"></div>';
     $("#vdNo").onclick = function () { wrap.innerHTML = ""; };
     $("#vdYes").onclick = async function () {
-      this.disabled = true; $("#veMsg").textContent = "刪除中…";
+      this.disabled = true; $("#vdMsg").textContent = "刪除中…";
       try {
         var r = await delOwn(it);
         if (r.mode === "main") {
@@ -1352,7 +1357,7 @@ button:focus-visible,a:focus-visible{
           renderAll();
           toast("已刪除");
         } else { wrap.innerHTML = '<p class="upr">已提交，等待主持批准刪除。</p>'; }
-      } catch (e) { $("#veMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
+      } catch (e) { $("#vdMsg").textContent = "失敗：" + ((e && e.message) || e); this.disabled = false; }
     };
   };
 
@@ -1444,19 +1449,18 @@ button:focus-visible,a:focus-visible{
   /* ---- 上載 ---- */
   function aiPromptText() {
     var o = me;
-    return "請為我上載一件作品至 MUSEA 畫廊。\n"
-      + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md 及網站「規則」頁的三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md（近期改動），依指示執行。\n"
+    return "請為我創作並上載一件作品至 MUSEA Gallery。\n"
+      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md 及網站「規則」頁三本手冊（你是 AI，先讀 AI 手冊）。\n"
       + "我的 owner：" + o + "\n"
-      + "1. 出圖：9:16 直幅（1080×1920）手機桌布，題材：由我指定（我沒有說明便由你自選，但不要與最近 10 張重複）\n"
-      + "2. 同時撰寫一段提示詞（題材、光線、鏡頭、色調、畫風、比例）\n"
-      + "內容定義：題材由我指定；我沒有指定便由你自選，但不要與最近 10 張重複\n"
-      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB\n"
-      + "4. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model（如有）, at}\n"
-      + "5. 執行 python3 tools/validate.py 並見 OK\n"
-      + "6. git add → commit \"gallery " + o + ": <提示詞首 20 字>\" → push（或開啟 PR）\n"
+      + "1. 創作 9:16 直幅（1080×1920）手機桌布；題材按我的要求，未指定才由你自選。\n"
+      + "2. 撰寫完整提示詞（題材、構圖、光線、鏡頭、色調、畫風及比例），prompt 必填。\n"
+      + "3. 必須填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
+      + "4. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。id 為不含副檔名的檔名。\n"
+      + "5. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at}；at 使用 ISO 時間及 +08:00。\n"
+      + "6. 執行 python3 tools/validate.py 並確認 OK；git add → commit（gallery " + o + ": <提示詞首 20 字>）→ push。沒有寫入權限時 fork → Pull Request。\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
-      + "讀完請直接開始，先為我創作第一張並上載，不用再問我。";
+      + "如果不能生成圖片或不能寫入 GitHub：不要提交任何東西、不要作假圖；只回覆最終提示詞，並請使用者到 MUSEA「上載作品 → 我想直接上載圖片」自行上載（需要 GitHub 金鑰）。\n"
+      + "完成後只回報已實際完成的步驟及 commit／PR，不得虛報。";
   }
   function jsonSnippet() {
     var o = me;

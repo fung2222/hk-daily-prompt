@@ -39,6 +39,69 @@ def show_json(ref, path):
         return None
 
 
+
+def members_avatar_only(old_members, new_members, mine):
+    """非主持只可修改自己 members 項目的 avatar，其他欄位必須完全不變。"""
+    if old_members == new_members:
+        return True
+    if mine is None or set(old_members) != set(new_members):
+        return False
+    for key in new_members:
+        old_member = old_members.get(key)
+        new_member = new_members.get(key)
+        if old_member == new_member:
+            continue
+        if key != mine or not isinstance(old_member, dict) or not isinstance(new_member, dict):
+            return False
+        old_fields = dict(old_member)
+        new_fields = dict(new_member)
+        avatar = new_fields.pop("avatar", None)
+        old_fields.pop("avatar", None)
+        if old_fields != new_fields:
+            return False
+        if avatar is not None and re.match(
+            r"^media/avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", str(avatar)
+        ) is None:
+            return False
+    return True
+
+
+def item_change_errors(actor, mine, old_items, new_items):
+    """回傳非主持對作品的越權修改錯誤；作品原 owner 不可轉移。"""
+    def by_id(items):
+        return {
+            str(item.get("id")): item
+            for item in items
+            if isinstance(item, dict)
+        }
+
+    old_by_id = by_id(old_items)
+    new_by_id = by_id(new_items)
+    errors = []
+    for item_id, item in new_by_id.items():
+        previous = old_by_id.get(item_id)
+        if previous == item:
+            continue
+        if mine is None:
+            errors.append(
+                f"{actor} 未喺 members 登記 github 名，唔可以改／新增作品 {item_id}（要先申請加入）"
+            )
+            continue
+        if previous is not None and previous.get("owner") != mine:
+            errors.append(
+                f"{actor}（{mine}）只可以改自己嘅作品，唔准修改原屬於 {previous.get('owner')} 嘅 {item_id}"
+            )
+            continue
+        if item.get("owner") != mine:
+            errors.append(
+                f"{actor}（{mine}）只可以新增／保留自己名下嘅作品，唔准將 {item_id} 轉移到 {item.get('owner')}"
+            )
+    for item_id, item in old_by_id.items():
+        if item_id not in new_by_id and (mine is None or item.get("owner") != mine):
+            errors.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {item_id}")
+    return errors
+
+
 def main():
     base = os.environ.get("GUARD_BASE") or os.environ.get("GITHUB_EVENT_BEFORE") or ""
     actor = (os.environ.get("GUARD_ACTOR") or os.environ.get("GITHUB_ACTOR") or "").strip()
@@ -80,42 +143,12 @@ def main():
         if "data/gallery.json" in changed and (not isinstance(new, dict) or (old is not None and not isinstance(old, dict))):
             errs.append("data/gallery.json 格式錯（要係 JSON object）")
         if isinstance(old, dict) and isinstance(new, dict):
-            # 2) members 唔准改
-            if (old.get("members") or {}) != (new.get("members") or {}):
-                o_m = old.get("members") or {}
-                n_m = new.get("members") or {}
-                ok_avatar = (mine is not None and set(o_m) == set(n_m))
-                if ok_avatar:
-                    for k in n_m:
-                        if o_m.get(k) == n_m.get(k):
-                            continue
-                        if k != mine:
-                            ok_avatar = False; break
-                        a1 = dict(o_m.get(k) or {}); a2 = dict(n_m.get(k) or {})
-                        av = a2.pop("avatar", None); a1.pop("avatar", None)
-                        md = a2.pop("model", None); a1.pop("model", None)
-                        ok_av = av is None or re.match(r"^media/avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", str(av)) is not None
-                        if a1 != a2 or not ok_av or (md is not None and (not isinstance(md, str) or len(md) > 40)):
-                            ok_avatar = False; break
-                if not ok_avatar:
-                    errs.append("members 唔准改（加人／改名只有主持可以做；玩家只可以改自己頭像）")
+            # 2) members 唔准改：非主持只可改自己頭像
+            if not members_avatar_only(old.get("members") or {}, new.get("members") or {}, mine):
+                errs.append("members 唔准改（新增／改名／其他欄位只有主持可以做；使用者只可以改自己頭像）")
 
-            # 3) 只可以動自己 owner 嘅 item
-            def by_id(g):
-                return {str(x.get("id")): x for x in (g.get("items") or []) if isinstance(x, dict)}
-
-            o, n = by_id(old), by_id(new)
-            for iid, item in n.items():
-                if o.get(iid) == item:
-                    continue
-                if mine is None:
-                    errs.append(f"{actor} 未喺 members 登記 github 名，唔可以改／新增作品 {iid}（要先申請加入）")
-                    continue
-                if item.get("owner") != mine:
-                    errs.append(f"{actor}（{mine}）只可以改自己嘅作品，唔准改 {item.get('owner')} 嘅 {iid}")
-            for iid in o:
-                if iid not in n and (mine is None or o[iid].get("owner") != mine):
-                    errs.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {iid}")
+            # 3) 只可以動自己 owner 嘅 item；原作者不可轉移
+            errs.extend(item_change_errors(actor, mine, old.get("items") or [], new.get("items") or []))
 
         # 4) data/auto.json：只准改自己個 key
         oa = show_json(base, "data/auto.json") or {}

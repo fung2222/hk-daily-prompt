@@ -3,6 +3,25 @@
 > **Updated:** 2026-12-25  
 > **Purpose:** This is the current source of truth for the AI project manager or any future maintainer. Read this document and `AGENTS.md` before making changes. If the older root `HANDOVER.md` conflicts with this document, this document wins.
 
+## Latest repair update — 2026-12-25
+
+The following fixes are now on `main`:
+
+- **Guard ownership protection:** non-host edits are checked against both the original and resulting owner. A member cannot take over another member's existing item by rewriting its `owner`. Member records now permit only the current member's own `avatar` change; changing `model` or any other member field is rejected.
+- **Guard regression tests:** `tools/test_guard.py` contains 10 tests covering ownership takeover, own-item edits, owner transfer, unregistered additions, deletion of others' works, and member-field restrictions. CI runs these tests.
+- **AI instruction consistency:** Chinese and English `joinText()`, `aiPromptText()`, `cpFullText()` and `autoOnText()` now specify 9:16, JPG, ≤2 MB, required prompt, actual model name, full gallery item fields, ISO +08:00 timestamp, validation, commit/push or PR, and the manual-upload fallback. Daily auto instructions update `data/auto.json.last` only after a successful upload.
+- **Instruction formatting:** copied/shared AI instructions use real line breaks.
+- **Mobile accessibility:** Viewer controls and prompt-builder chips have minimum 44×44 px touch targets.
+- **Viewer performance:** only the adjacent previous/next artwork is preloaded; the whole gallery is no longer downloaded on opening the viewer.
+- **PWA assets:** favicon URL is versioned; service worker cache is versioned in `sw.js`; inspect that file for the current value.
+- **CI checks:** `tools/check_inline_js.py` extracts the Chinese and English inline scripts and runs `node --check`. CI also runs the 10 Guard unit tests, `tools/validate.py` and `tools/guard.py`.
+
+**Latest verified CI:** Node syntax check passed for both pages; 10 Guard tests passed; gallery validation passed with 1 member and 11 works; Guard command passed. The Pages build and deployment workflow must also be checked after each push.
+
+**Guard CI caveat:** a push by repository owner `fung2222` runs `guard.py` in trusted-host mode, which intentionally skips non-host restrictions. The 10 unit tests directly exercise the non-host permission helpers. Do not interpret a host push's `guard OK` line alone as proof that an untrusted PR path was exercised.
+
+**Still requires manual QA:** real 390×844 browser interaction, Android/iPhone PWA, gestures/zoom, dialogs, token operations, console errors and broken-image inspection. A successful CI/Pages deployment is not a substitute.
+
 ## 1. Product definition
 
 MUSEA Gallery is a **shared AI artwork gallery for friends**. Members create vertical 9:16 phone wallpapers using their own AI tools, publish the artwork with its prompt and optional model information, and let other members discover, copy and adapt prompts.
@@ -111,7 +130,8 @@ The canonical gallery record is in `data/gallery.json`. A typical artwork item c
 - `media`: path under `media/`;
 - `prompt`: required text; prompt sharing is a core product feature;
 - `at`: ISO timestamp;
-- optional `model` and `ord`.
+- `model`: optional for manual uploads; required in AI-generated upload instructions and must name the actual model used (≤40 characters).
+- `ord`: optional integer for manual ordering.
 
 Keep the validator as the source of truth for exact constraints. Current project rules include image files under `media/`, size limit of 2 MB and preferred 9:16 ratio. Do not bypass validation or fabricate records.
 
@@ -147,7 +167,7 @@ The 2026-12-25 visual refinement touched:
 - `HANDOVER.md`
 - this handover and the design-system document.
 
-The visual change is CSS-only in the two language pages. It preserves DOM structure, data shape, tab layout and upload logic. Service worker cache key is now `musea-v5`.
+The visual refinement preserves the approved DOM structure, data shape and three-tab layout. Subsequent reliability fixes updated both language pages and the guard. Current service worker cache key is versioned in `sw.js`; always inspect that file for the live value.
 
 ## 11. Test and release procedure
 
@@ -155,10 +175,12 @@ Before every release:
 1. Read `AGENTS.md`, this handover and the design system.
 2. Keep `index.html` and `en.html` feature/style parity.
 3. Check no duplicate IDs and no orphan markup.
-4. Run:
+4. Run the complete CI checks:
    ```bash
+   python3 tools/check_inline_js.py
+   python3 -m unittest discover -s tools -p 'test_guard.py'
    python3 tools/validate.py
-   python3 tools/guard.py
+   GUARD_ALLOW_LOCAL=1 python3 tools/guard.py
    ```
 5. Test at mobile width (at least 360–430 px) and desktop.
 6. Test all three tabs, artwork viewer, prompt copy, upload dialog, prompt builder, profile/identity flow and dialogs.
@@ -197,12 +219,22 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 
 ## 13. Current release status
 
-- The orphaned legacy upload fragment was removed from both language pages.
-- Service worker cache key was bumped to `musea-v4` for that fix.
-- The latest visual polish then bumped the cache key to `musea-v5`.
-- Latest recorded workflow status from the preceding hotfix release: validation passed and GitHub Pages deployment passed.
-- The current visual-refinement commit requires its own Actions validation and Pages deployment confirmation.
-- Owner has manually confirmed the prior mobile layout and positioning looked correct. The new subtle visual finish still needs a quick real-device look after deployment.
+- Latest repair commit at handover update: `b60ba6f51752c770bf44dc703fdbd92f68559ed1`.
+- Fixed non-host ownership takeover: the guard checks both the previous owner and the proposed owner for existing artwork.
+- Fixed member-field permissions: non-host members may change only their own avatar; the model field and other member data are protected.
+- Added 10 Guard regression tests covering ownership takeover, own-item edit, owner transfer, own-item add, unregistered actor, deletion of another member's item, avatar-only changes, and protected member fields.
+- Synchronized Chinese and English AI instructions for 9:16 / JPG / ≤2MB, required actual model name, gallery record fields, validate / commit / push or PR, scheduled `auto.json.last` update only after successful upload, and fallback when image generation or repository write access is unavailable.
+- Fixed AI instruction line breaks so copied/shared instructions render as separate lines.
+- Viewer now preloads adjacent artworks only; it does not preload the full gallery.
+- Viewer controls and prompt-builder chips have minimum 44×44px touch targets.
+- Fixed duplicate static status ID in the viewer: edit uses `veMsg`; delete now uses `vdMsg`, in both languages.
+- Service worker cache key currently reads `musea-v20`; favicon and manifest icon URLs include version query parameters.
+- Static parity check: Chinese and English pages each contain 152 IDs, with no duplicate IDs; their ID sequences match.
+- Gallery data check at the latest inspection: 11 items, all referenced media files exist and are below 2 MB, and all prompts are non-empty. Six older records do not contain a model value; the validator currently permits this legacy state. New AI upload instructions require model.
+- Automated CI for the immediately preceding release passed: Node `--check` on both pages, 10 Guard tests, `validate.py`, and `guard.py`. The new duplicate-ID hotfix has its own validation and Pages deployment workflows; check their latest status before declaring the current commit deployed.
+- Accessibility source checks confirm visible `:focus-visible` styling, `prefers-reduced-motion`, and lazy-loaded / async-decoded gallery images.
+- Token is stored in browser `localStorage`; both Chinese and English pages have a clear-token action.
+- Real-browser interaction at 390×844, browser console inspection, image loading on device, Android / iPhone PWA testing, and the full manual interaction matrix have not been completed in this environment. Do not mark them passed.
 
 ## 14. Instruction to the next AI maintainer
 
