@@ -7,6 +7,11 @@
 <meta name="description" content="MUSEA 畫廊 — 每人以 AI 創作 9:16 手機桌布。點開相片即可查看提示詞，參考風格再創作。">
 <meta name="theme-color" content="#171513">
 <link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="media/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MUSEA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
 :root{
   --bg:#171513; --fg:#f4f3f1; --mut:#9a9079; --line:#3a352c; --card:#211e1a;
@@ -421,11 +426,25 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <button class="uopt" id="profMine" type="button">
       <b>查看我的畫廊</b><span>自己的作品，由新至舊</span>
     </button>
+    <button class="uopt" id="profInstall" type="button">
+      <b>加到手機主畫面</b><span>Android、iPhone 都可以，開啟時似一個 app</span>
+    </button>
     <button class="uopt" id="profSwitch" type="button">
       <b>不是你？重新選擇</b><span>切換此裝置的使用者</span>
     </button>
   </div>
   <button class="dlgclose" id="profClose" type="button">關閉</button>
+</dialog>
+
+<!-- 加到主畫面 -->
+<dialog id="installDlg">
+  <div class="dscroll">
+    <div class="utitle">加到手機主畫面</div>
+    <p class="upr"><b>Android</b><br>用 Chrome 開啟本頁，點右上角三點選單，選「加到主畫面」或「安裝應用程式」。</p>
+    <p class="upr"><b>iPhone</b><br>用 Safari 開啟本頁，點底部「分享」，向下滑，選「加入主畫面」。</p>
+    <p class="upr">加到主畫面之後，會以全螢幕開啟，好似一個 app。</p>
+  </div>
+  <button class="dlgclose" id="installClose" type="button">關閉</button>
 </dialog>
 
 <!-- 揀人 -->
@@ -459,7 +478,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     else { d.removeAttribute("open"); if (!document.querySelector("dialog[open]")) document.body.classList.remove("modal-open", "modal-fallback"); }
   }
   function closeOtherDialogs(keep) {
-    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
+    ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
       var d = $(sel);
       if (d && (d.open || d.hasAttribute("open")) && d !== keep) dlgClose(d);
     });
@@ -711,7 +730,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
-  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
+  ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg", "#installDlg"].forEach(function (sel) {
     $(sel).addEventListener("click", function (e) { if (e.target === this) dlgClose(this); });
   });
 
@@ -1279,6 +1298,18 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
+  var INSTALL_EVT = null;
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
+  $("#profInstall").onclick = function () {
+    dlgClose($("#profDlg"));
+    if (INSTALL_EVT) {
+      try { INSTALL_EVT.prompt(); } catch (e) {}
+      if (INSTALL_EVT.userChoice) INSTALL_EVT.userChoice.then(function () { INSTALL_EVT = null; });
+      return;
+    }
+    openDlg("#installDlg");
+  };
+  $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
 
   /* ---- 分頁 ---- */
   function switchView(v) {
@@ -1333,6 +1364,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       });
   }
   loadGallery();
+
+  // 「加到主畫面」需要 service worker（Android Chrome 安裝條件之一）；失敗唔影響網站
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 })();
 </script>
 </body>

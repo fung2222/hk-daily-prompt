@@ -21,7 +21,7 @@ HOST = "fung2222"                      # 主持（唯一可以改架構）
 TRUSTED = {HOST.lower(), "github-actions[bot]"}
 
 # 只有主持可以改嘅路徑（前綴／檔名）
-PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md"]
+PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js"]
 ITEM_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
@@ -101,7 +101,7 @@ def main():
 
         # 5) media：新加／改到嘅檔一定要係自己名字
         for p in changed:
-            if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg")):
+            if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg", "icon-180.png", "icon-192.png", "icon-512.png")):
                 continue
             owner_of_file = os.path.basename(p).split("-")[0]
             if mine is None or owner_of_file != mine:

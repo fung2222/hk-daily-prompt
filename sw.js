@@ -1,0 +1,27 @@
+// MUSEA 畫廊 service worker：淨係為咗「加到主畫面」可以安裝，同離線時有返回。
+// 網絡優先（network-first）：有網永遠攞最新；斷網先用快取。
+const CACHE = "musea-v1";
+
+self.addEventListener("install", function () {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(self.clients.claim());
+});
+
+self.addEventListener("fetch", function (e) {
+  if (e.request.method !== "GET") return;
+  var u;
+  try { u = new URL(e.request.url); } catch (err) { return; }
+  if (u.origin !== self.location.origin) return;   // 唔快取外部（例如 GitHub API）
+  e.respondWith(
+    fetch(e.request).then(function (r) {
+      var copy = r.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
+      return r;
+    }).catch(function () {
+      return caches.match(e.request);
+    })
+  );
+});

@@ -1,0 +1,17 @@
+{
+  "name": "MUSEA 畫廊",
+  "short_name": "MUSEA",
+  "description": "每人以 AI 創作 9:16 手機桌布的共用畫廊",
+  "lang": "zh-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#171513",
+  "theme_color": "#171513",
+  "icons": [
+    { "src": "media/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "media/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
