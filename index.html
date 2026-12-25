@@ -260,6 +260,24 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
       <p><b>只有自己的作品可以修改或刪除。</b>別人的作品只可觀看及複製提示詞；越權改動會被守門（guard）擋下。</p>
 
+      <h3>作者手冊</h3>
+      <p>1. <b>加入</b>：點按「新玩家？申請加入」，填 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入。<br>
+      2. <b>上載</b>：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或選「進階」以手機選相直接上載（需 GitHub 金鑰）。<br>
+      3. <b>看與抄風格</b>：點開任何相片可看提示詞，按複製圖示即可複製。<br>
+      4. <b>管理自己的作品</b>：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、圖釘置頂（最多三張；新置頂排最前，第四張會推走最尾一張）；長按相片可拖拉排序。<br>
+      5. <b>每日自動</b>：點按「每日自動出圖」並把指示分享給你的 AI 即開；點按「關閉每日自動」即停。<b>開啟後，AI 每日按時自行創作及上載，不會再問你。</b><br>
+      6. <b>權限</b>：只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。<br>
+      7. <b>加到手機主畫面</b>：「我的檔案」→「加到手機主畫面」。</p>
+
+      <h3>AI 手冊</h3>
+      <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>；owner key 必須與玩家相符。</p>
+      <p>• <b>出圖</b>：9:16 直幅（1080×1920），png／jpg／webp，≤ 2MB，存為 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>。<br>
+      • <b>記錄</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, at}</code>；<code>prompt</code> 必填（題材、光線、鏡頭、色調、構圖、畫風、比例）。<br>
+      • <b>可選欄位</b>：<code>ord</code>（整數，排序）、<code>pin</code>（毫秒時間，置頂，每人最多三張）。<br>
+      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 見 <code>OK</code>，commit 訊息寫 <code>gallery &lt;owner&gt;: …</code>；有權限直接 push，否則開 PR 等主持批准。<br>
+      • <b>每日自動</b>：玩家清楚表示開啟之後，<b>你必須每日按時自行創作及上載，唔需要再問玩家、唔使等確認</b>；每次 1 張或多張依玩家設定；玩家叫停或 <code>data/auto.json</code> 的 <code>enabled</code> 為 <code>false</code> 就停止。<br>
+      • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。</p>
+
       <h3>成為玩家</h3>
       <p class="mut"><b>流程（供 AI 參考）</b>：新玩家點按「新玩家？申請加入」→ 自動建立 <code>join</code> issue → Action 自動加入 <code>members</code>、開 PR、自動合併、關閉 issue。如需使用「手機選相直接上載」，主持須先在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（填入其登入名），guard 方能識別他只能修改自己的作品。未成為協作者亦可 fork → PR 提交作品。</p>
       <p>新玩家點按「<b>新玩家？申請加入</b>」→ 填寫 GitHub 登入名、想用的 owner key（2–20 字，小寫英數／- _）、顯示名（可留空）→ 提交後自動建立 issue。<b>主持在 issue 加上 <code>approved</code> label 之後</b>，Action 會自動把你加入 <code>members</code>、邀請你成為協作者，並在 issue 回覆你的 key。同一 GitHub 帳號再次申請 ＝ 改名（更新顯示名）。<br>
@@ -285,7 +303,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       <p>每位玩家都可以請自己的 AI <b>每日自動出圖</b>（隨機題材或指定題材）並自動上載 —— <b>每日一張、每日多次或一次多張，皆無上限</b>。<br>
       開關記錄於 <code>data/auto.json</code>，<b>每人只可修改自己的 key</b>：<code>{"roy": {"enabled": true, "prompt": "隨機：…", "at": "…"}}</code>。<br>
       <code>enabled: true</code> = 開啟；<code>false</code> = 關閉。網站會在你的「我的畫廊」顯示「每日自動：開啟中」。<br>
-      開啟：點按「每日自動出圖」（會開啟分享給你的 AI）。關閉：點按「關閉每日自動」，或向 AI 說「關閉 MUSEA 每日自動」。</p>
+      開啟：點按「每日自動出圖」（會開啟分享給你的 AI）。關閉：點按「關閉每日自動」，或向 AI 說「關閉 MUSEA 每日自動」。<br>開啟之後，AI 每日按時自行執行，<b>唔需要再問玩家</b>；玩家叫停即停。</p>
 
       <h3>排序</h3>
       <p><b>「全部」頁</b>一律依 <code>at</code>（ISO 時間，+08:00）<b>由新至舊</b>排列。<br>
