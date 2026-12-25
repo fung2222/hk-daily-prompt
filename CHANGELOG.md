@@ -10,6 +10,8 @@
 
 - 2026-12-25 Repo 改名 `hk-daily-prompt` → `musea-gallery`：新網址 https://fung2222.github.io/musea-gallery/ ；所有站內外連結、AI 指示、API path、manifest id、文件、workflow 同步；sw musea-v31。（舊 repo URL 由 GitHub redirect）
 
+- 2026-12-25 NAS 腳本檢查：musea_daily.py/.sh 無殘留舊名；修 cron jobs.json／HANDOFF.md／SOUL.md 舊 repo 路徑；備份於 /opt/data/backups/musea-rename-20261225/；語法＋validate＋guard OK（詳見 Handover 第16節）。
+
 ## 2026-12-25 — MUSEA Viewer 跟手滑動優化
 - 中英文 Viewer 改用 Pointer Events + pointer capture；拖動期間相片以 translate3d 直接跟隨手指，鄰圖同步滑入。
 - 第一／最後一張加入 0.28 橡皮筋阻力；放手按 23% 寬度，或速度 ≥0.48 px/ms 且距離 ≥36 px 決定切換，否則 220ms 回彈。

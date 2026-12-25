@@ -442,3 +442,16 @@ The old service-worker registration was scoped to the old path and is not automa
 
 ### Verification boundary
 The successful GitHub Actions runs above confirm CI and Pages deployment for the recorded commit only. They do **not** establish successful 390×844 browser interaction, Android PWA installation, console cleanliness, Service Worker activation/cache contents, or NAS scheduled-task behavior. Those remain explicitly unverified until tested.
+
+## 16. NAS 腳本檢查及修正（2026-12-25，apps）
+
+檢查範圍：`/opt/data/scripts/musea_daily.py`、`musea_daily.sh`、`/opt/data/profiles/apps/scripts/`、skills、Hermes cron `jobs.json`、`HANDOFF.md`、`SOUL.md`、repo remote、`data/` 路徑。
+
+結果：
+- `musea_daily.py`／`musea_daily.sh`：**無殘留舊名**（`REPO = /opt/data/repos/musea-gallery`、`cd` 同路徑已更新）；腳本只用 GitHub git push（remote 已是 `https://github.com/fung2222/musea-gallery.git`），無 hard-code GitHub API／Pages／raw URL；**無 token** 寫死在內。
+- 發現並修正 3 個營運檔殘留舊 repo 名：
+  - `/opt/data/profiles/apps/cron/jobs.json` — 每日任務 job prompt 由 `fung2222/hk-daily-prompt` → `fung2222/musea-gallery`（JSON 重新 parse OK）。
+  - `/opt/data/profiles/apps/HANDOFF.md`、`/opt/data/profiles/apps/SOUL.md` — repo／live 路徑改新名。
+- 備份：`/opt/data/backups/musea-rename-20261225/`（HANDOFF_md、SOUL_md、jobs_json、musea_daily_py、musea_daily_sh）。
+- 測試：`python3 -m py_compile musea_daily.py` OK；`bash -n musea_daily.sh` OK；`jobs.json` JSON 有效；`validate.py` OK（成員 1／作品 14）；`guard.py` OK；`data/gallery.json`、`media/` 存在。
+- 未做（要留意）：未真正跑一次每日任務（會真出圖＋真 push，留給下一個 09:00 cron）；Hermes gateway 要唔要重讀 `jobs.json` 未驗（cron 下次 run 若仍見舊 prompt 就 restart gateway）；skill `musea-gallery-design` 內文保留舊名只作歷史記錄；舊 PWA 安裝（manifest id 由 `/hk-daily-prompt/` 改 `/musea-gallery/`）需重新加入主畫面。
