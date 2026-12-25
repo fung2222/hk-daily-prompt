@@ -5,6 +5,9 @@
 
 ## Latest repair update — 2026-12-25
 
+- **My Gallery newest-first fix:** items without a manual `ord` now appear before manually ordered items and sort by `at` newest-first. Chinese/English AI upload instructions now require each new item to receive an `ord` one lower than that owner's current minimum (decrement for each additional item in a batch), so AI uploads appear at the top while existing manual order is preserved.
+
+
 The following fixes are now on `main`:
 
 - **Guard ownership protection:** non-host edits are checked against both the original and resulting owner. A member cannot take over another member's existing item by rewriting its `owner`. Member records now permit only the current member's own `avatar` change; changing `model` or any other member field is rejected.
