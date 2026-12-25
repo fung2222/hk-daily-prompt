@@ -11,7 +11,8 @@
 
 - 網站：https://fung2222.github.io/hk-daily-prompt/
 - Repo：https://github.com/fung2222/hk-daily-prompt
-- 主持：**Roy（GitHub @fung2222）** — 唯一可以改架構嘅人
+- 主持：**Roy（GitHub @fung2222）** — 唯一可以 push／改架構嘅身分
+- **項目經理（2026-12-25 起）：Roy 嘅「Apps 專員」（Hermes profile `apps`）** — 網站設計／版面／UX 由佢決定同實作（用主持個 GitHub push，所以 `guard.py` 信任名單唔變）
 
 ---
 
@@ -286,3 +287,17 @@ python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844
 - 三樣都要 `musea.token`（`needToken()`）；非協作者 → `saveGalleryEdit` 自動改行 `edit/<owner>-<ts>` branch ＋ PR，UI 講「已交，等主持批」
 - 拖拉細節（唔好亂改）：`body.dnd` 時 `.cell{pointer-events:none}`（否則 `elementFromPoint` 會撞到被拖格仔）；ghost 用 `position:fixed` ＋ `pointer-events:none`；`touchmove` 非 passive `preventDefault()` 防捲動；放手後 400ms 內 `window.__dragEnd` 令 `shot.onclick` 唔開相；邊緣 90px 自動捲動
 - 排序規則：`mineItems()` 先 `ord` 後 `at`；`sortedItems()`（全部頁）永遠 `at` 新 → 舊
+
+---
+
+## 15. 角色分工（2026-12-25 起）
+
+| 角色 | 邊個 | 可以改 | 負責 |
+|---|---|---|---|
+| 主持 | Roy（GitHub `fung2222`） | 全部（admin 可繞過 ruleset） | 最終決定、加 collaborator、`approved` label |
+| **項目經理** | Roy 嘅 **Apps 專員**（Hermes profile `apps`，有自己 SOUL.md／skills／記憶） | 經 `fung2222` 身分改 `index.html`／`tools/`／`.github/`／文件 | **網站設計／版面／UX 決定同實作**、測試、上線驗收 |
+| 玩家（朋友） | 其他 owner key | 自己 item＋`media/<owner>-*` | 上載作品、改自己提示詞／刪／排位 |
+
+- 項目經理嘅操作手冊＝apps profile 嘅 `skills/development/musea-gallery-design/SKILL.md`；佢改嘢前要讀呢份 `HANDOVER.md` ＋ `AGENTS.md`。
+- 設計意見／新功能：任何人開 GitHub issue 講，由項目經理決定做唔做。
+- 保護機制（ruleset／`guard.py`／CODEOWNERS）**冇變**：只信任 `fung2222` 同 `github-actions[bot]`。

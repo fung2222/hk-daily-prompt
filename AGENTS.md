@@ -43,12 +43,15 @@
 | 嘢 | 邊個可以改 |
 |---|---|
 | `index.html`、CSS／版面、`tools/`、`.github/`、`AGENTS.md`、`README.md` | **只有主持 Roy（fung2222）** |
+| **網站設計／版面／UX 決定** | **項目經理（Roy 嘅 Apps 專員）— 2026-12-25 起由佢負責**，經主持個 GitHub 執行 |
 | `data/gallery.json` 嘅 `members`（加人、改名） | **只有主持** |
 | `data/gallery.json` 內**自己 owner** 嘅 item | 每個人自己 |
 | `media/<自己名字>-*` 嘅檔 | 每個人自己 |
 
 **你要當自己係客人**：唔准改架構、版面、logo、配色、`members`、別人嘅作品。
 想加功能／改設計 → **開 issue 講**，唔好自己動手。
+
+**設計唔再係主持自己一個決定**：2026-12-25 起 MUSEA Gallery 嘅網站設計／版面／UX 交咗畀**項目經理**（Roy 嘅 Apps 專員）。你有設計意見 → 開 issue 講，等項目經理決定。實作仍然由項目經理經主持個 GitHub（`fung2222`）做，所以 `tools/guard.py` 嘅信任名單唔變。
 
 ## 次數：冇上限（可以大量上載）
 
