@@ -1810,7 +1810,7 @@ button:focus-visible,a:focus-visible{
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
       ? ("You are <b>" + nameOf(me) + "</b>; the gallery has <b>" + n + "</b> works."
-         + (a && a.enabled ? "<br>Daily auto: <b>on</b>" : ""))
+         + (a && a.enabled ? "<br>Daily auto preference: <b>enabled</b> (requires an AI scheduler)" : ""))
       : "Choose who you are first.";
   }
   $("#btnProfile").onclick = function () {
@@ -1880,7 +1880,7 @@ button:focus-visible,a:focus-visible{
     var a = AUTO[me];
     if (a && a.enabled) {
       row.hidden = false;
-      row.innerHTML = "Daily auto · <b>on</b>" + (a.last ? " · last " + String(a.last).slice(5, 16).replace("T", " ") : "");
+      row.innerHTML = "Daily auto preference · <b>enabled</b> (requires an AI scheduler to run)" + (a.last ? " · last recorded run " + String(a.last).slice(5, 16).replace("T", " ") : "");
     } else { row.hidden = true; row.innerHTML = ""; }
   }
   fetch("data/auto.json", { cache: "no-store" })
