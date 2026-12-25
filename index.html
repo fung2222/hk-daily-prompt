@@ -333,7 +333,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <main>
   <!-- 我的畫廊 -->
-  <section id="v-mine">
+  <section id="v-mine" hidden>
     <div class="bar">
       <button class="upbtn" id="btnUpload" type="button"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg> 上載作品</button>
     </div>
@@ -348,7 +348,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   </section>
 
   <!-- 全部 -->
-  <section id="v-all" hidden>
+  <section id="v-all">
     <div class="membersline" id="membersLine"></div>
     <div class="grid" id="allGrid"></div>
     <div class="empty" id="allEmpty" hidden></div>
@@ -564,8 +564,8 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>每日自動：點按「每日自動出圖」並把指示分享給你的 AI 即時開啟；「關閉每日自動」即時停止。開啟後 AI 每日自行創作及上載，不會再問你</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
-      <details class="sec"><summary>可以在這裡玩甚麼</summary><ul><li>提示詞接龍：複製朋友的提示詞，略作修改再創作</li><li>每日一圖：開啟「每日自動」，畫廊每日都有新作品</li><li>收集風格：遇到喜歡的提示詞就存起來，日後再用</li></ul></details>
+      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫 GitHub 登入名及想用的 owner key；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+      <details class="sec"><summary>如何使用畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」可長按拖拉到任何位置（記錄在 <code>ord</code>）。打開自己的相片按「推到最前」，該相會排第一，原本第一變第二，如此類推；沒有永久置頂。</p></details>
       <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p></details>
@@ -1031,7 +1031,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "已複製提示詞"); };
   function cpFullText() {
-    var o = me || "roy";
+    var o = me;
     return "請用以下提示詞創作一張 9:16 手機桌布，並上載到 MUSEA Gallery。\n"
       + "Repo：https://github.com/" + REPO + " —— 請先閱讀 AGENTS.md、網站「規則」頁三本手冊（使用者／提示詞／AI；你是 AI，先讀 AI 手冊）及 CHANGELOG.md。\n"
       + "我的 owner：" + o + "\n"
@@ -1041,7 +1041,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "2. 在 data/gallery.json 的 items 末端新增 {id, owner, media, prompt, model, at}（model 填你用的大模型）\n"
       + "3. 執行 python3 tools/validate.py 見 OK → git commit → git push（或開 PR）\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 手機上載」自行上載（要先填 GitHub 金鑰）。\n"
+      + "如果你不能生成圖片，或不能寫入 GitHub：不要提交任何東西、不要作假圖；請只回覆最終提示詞，並叫使用者到 MUSEA 網站「上載作品 → 我想直接上載圖片」自行上載（要先填 GitHub 金鑰）。\n"
       + "讀完請直接開始，不用再問我。";
   }
   $("#cpShare").onclick = async function () {
@@ -1878,7 +1878,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   var V0 = "";
   try { V0 = sessionStorage.getItem("musea.view") || ""; } catch (e) {}
-  if (V0 === "all" || V0 === "rules" || V0 === "mine") switchView(V0);
+  if (V0 === "all" || V0 === "rules" || V0 === "mine") switchView(V0); else switchView("all");
   window.scrollTo(0, 0);
   window.addEventListener("load", function () { window.scrollTo(0, 0); });
 
