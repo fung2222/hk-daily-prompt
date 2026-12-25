@@ -120,7 +120,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 #vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
   padding:8px 7px calc(10px + env(safe-area-inset-bottom))}
 .vgrp{display:flex;align-items:center;gap:2px}
-.vbtn{flex:0 0 auto;width:36px;height:40px;display:inline-flex;align-items:center;justify-content:center;
+.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
   padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
 .vbtn:active{background:rgba(255,255,255,.2)}
 .vbtn:disabled{opacity:.28;cursor:default}
@@ -327,8 +327,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     <div id="vbar">
       <div class="vgrp">
         <button id="vclose" class="vbtn" type="button" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
-      </div>
-      <div class="vgrp">
         <button id="vprev" class="vbtn" type="button" aria-label="上一張" title="上一張"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button>
         <button id="vnext" class="vbtn" type="button" aria-label="下一張" title="下一張"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button>
       </div>
@@ -336,8 +334,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
         <button id="vcopy" class="vbtn" type="button" aria-label="複製提示詞" title="複製提示詞"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
         <span id="vown" hidden>
           <button id="vpin" class="vbtn" type="button" aria-label="置頂" title="置頂"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6"/><path d="M10 4l-.6 6L6 13h12l-3.4-3L14 4"/><path d="M12 13v7"/></svg></button>
-          <button id="vleft" class="vbtn" type="button" aria-label="前移" title="前移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-6 6 6 6"/><path d="M7 5v14"/></svg></button>
-          <button id="vright" class="vbtn" type="button" aria-label="後移" title="後移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l6 6-6 6"/><path d="M17 5v14"/></svg></button>
           <button id="vedit" class="vbtn" type="button" aria-label="修改提示詞" title="修改提示詞"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
           <button id="vdel" class="vbtn" type="button" aria-label="刪除" title="刪除"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
         </span>
@@ -878,22 +874,6 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     };
   };
 
-  async function ownMove(dir) {
-    var it = view[viewIdx]; if (!it || it.owner !== me) return;
-    if (!needToken()) return;
-    var ids = mineItems().map(function (x) { return x.id; });
-    var i = ids.indexOf(it.id), j = i + dir;
-    if (i < 0) return;
-    if (j < 0 || j >= ids.length) { toast(dir < 0 ? "已在最前" : "已在最後"); return; }
-    var t = ids[i]; ids[i] = ids[j]; ids[j] = t;
-    try {
-      var r = await saveOrder(ids);
-      renderAll();
-      toast(r.mode === "pr" ? "已提交，等待主持批准" : "排序已更新");
-    } catch (e) { toast("失敗：" + ((e && e.message) || e)); }
-  }
-  $("#vleft").onclick = function () { ownMove(-1); };
-  $("#vright").onclick = function () { ownMove(1); };
 
   /* ---- 長按拖拉排位（只喺「我的畫廊」） ---- */
   var DRAG = null, LP = null;
