@@ -66,7 +66,7 @@
 
 ## 幫自己上載作品（標準流程）
 
-1. 讀 `data/gallery.json)：確認自己的 `owner` key 已存在於 `members`，並讀取該 owner 現有作品及最小 `ord`。
+1. 讀取 `data/gallery.json`：確認自己的 `owner` key 已存在於 `members`，並讀取該 owner 現有作品及最小 `ord`。
 2. 未加入 `members` 或身份不確定：停止上載，先按加入流程申請並等待主持批准；不可冒認或自行修改 `members`。
 3. AI 新作品統一輸出 **9:16 JPG**（建議 1080×1920、≤2MB），檔名 `media/<owner>-<YYYYMMDD>-<NN>.jpg`；同一日多張使用 `-01`、`-02`、`-03`。
 4. 每件作品寫完整 `prompt`（題材、光線、鏡頭、色調、構圖、畫風、比例），並填寫實際使用的 `model`（≤40 字，不可猜測）。
