@@ -964,7 +964,6 @@ button:focus-visible,a:focus-visible{
   /* ---- viewer ---- */
   function openViewer(item, list) {
     view = list; viewIdx = list.indexOf(item);
-    view.forEach(function (x) { var pim = new Image(); pim.src = x.media; });
     paintViewer();
     dlgOpen($("#viewer"));      // 疊上層，不會關閉了作者畫廊
   }
@@ -972,6 +971,13 @@ button:focus-visible,a:focus-visible{
     var it = view[viewIdx]; if (!it) return;
     if (typeof vzReset === "function") vzReset();
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
+    // Preload only adjacent works; do not download the entire gallery on viewer open.
+    [viewIdx - 1, viewIdx + 1].forEach(function (idx) {
+      if (idx >= 0 && idx < view.length && view[idx] && view[idx].media) {
+        var nextImg = new Image();
+        nextImg.src = view[idx].media;
+      }
+    });
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
     $("#vdate").textContent = hkDate(it.at);
