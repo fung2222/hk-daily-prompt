@@ -1,3 +1,11 @@
+## 2026-12-25 — MUSEA Viewer 跟手滑動優化
+- 中英文 Viewer 改用 Pointer Events + pointer capture；拖動期間相片以 translate3d 直接跟隨手指，鄰圖同步滑入。
+- 第一／最後一張加入 0.28 橡皮筋阻力；放手按 23% 寬度，或速度 ≥0.48 px/ms 且距離 ≥36 px 決定切換，否則 220ms 回彈。
+- 相鄰作品預載並等待 decode() 完成先轉場；切換 280ms，使用 transitionend 並加 400ms 防失事件 fallback。
+- 修正縮放 pan 以穩定 pointer 起點計算；保留雙指 pinch、viewer 底部按鈕及 clean mode；加入桌面左右方向鍵。
+- 未新增外部庫；未修改 gallery.json、media、members、validate.py 或 guard.py；Service Worker cache 更新至 musea-v28。
+- 真正 Android Chrome、390×844 frame trace 及本機 validate／guard／node --check 尚未驗證；詳見 handover 的 Viewer swipe optimization 節。
+
 ## 2026-12-25 — 完整交接包及下一階段工作順序
 - 2026-12-25 Token／手機上載安全審核：金鑰欄唔再 prefill 已儲存 token（避免 DOM 暴露）；儲存時清走空白並做格式檢查（github_pat_／ghp_ 等前綴）；GitHub API 401/403/404/409/422 改為可讀中文／英文錯誤；上載壓縮若 2MB 仍超標會再縮至 810×1440，再超就拒絕（唔會上載完先 CI 失敗）；成員顯示名做 HTML escape（`escHtml`）＋ join.py／validate.py 禁止 `< > & 引號`（防 stored XSS 偷 localStorage token）；sw cache musea-v26。
 - 將本輪 MUSEA 畫廊修正、最新 HEAD、validate CI、Pages 部署狀態、已知限制及未完成測試整合至權威 handover。
