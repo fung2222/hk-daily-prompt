@@ -309,7 +309,7 @@ Do not implement all future ideas at once. Prioritize reliability and the core c
 - sw cache `musea-v26`。
 
 未驗證（唔可以當通過）：
-- 真 Android／iPhone 手機上載、HEIC 相片、真 token 對 GitHub API 嘅 401/403 實測（本機只用 mock fetch）。
+- ~~真 Android／iPhone 手機上載、HEIC 相片、真 token 實測~~ → **Roy 2026-12-25 用真手機試曬，回報 OK（冇問題）**。
 - 真機 PWA 安裝後金鑰保存、分享到 AI app 流程。
 
 ## 14. Instruction to the next AI maintainer
