@@ -302,3 +302,8 @@ python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844
 - 項目經理嘅操作手冊＝apps profile 嘅 `skills/development/musea-gallery-design/SKILL.md`；佢改嘢前要讀呢份 `HANDOVER.md` ＋ `AGENTS.md`。
 - 設計意見／新功能：任何人開 GitHub issue 講，由項目經理決定做唔做。
 - 保護機制（ruleset／`guard.py`／CODEOWNERS）**冇變**：只信任 `fung2222` 同 `github-actions[bot]`。
+
+
+## 2026-12-25 hotfix — stray upload modal markup
+
+The Chinese and English pages contained a second, obsolete upload-dialog fragment immediately after the new `#upDlg` had already closed. Because that fragment was ordinary document markup (not inside a dialog), it rendered at the bottom of the Rules page on mobile. Removed the complete orphaned fragment from both `index.html` and `en.html`, leaving only the current upload dialog. Also bumped the service-worker cache key from `musea-v3` to `musea-v4` so installed PWAs fetch the corrected HTML. Verify that `#upDlg` occurs once per language page and that legacy upload labels/IDs (`上載作品` orphan, `Upload work` orphan, duplicate `aiShare`, `upPick`, `upFile`, `upBody`) do not occur outside the dialog. Automated Actions checks are expected after push; a real Android browser/PWA interaction pass is still required.
