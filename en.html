@@ -1408,7 +1408,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
       + "5. Run python3 tools/validate.py and see OK\n"
       + "6. git add → commit \"gallery " + o + ": <first 20 chars of prompt>\" → push（或開 PR）\n"
       + "Do not modify index.html, CSS, tools/, members or others’ works.\n"
-      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload from phone, which needs a GitHub key.\n"
+      + "If you cannot generate images or cannot write to GitHub: do not submit anything and do not fake an image; just reply with the final prompt and tell the user to upload it at MUSEA → Upload work → Upload an image from my phone, which needs a GitHub key.\n"
       + "Read this and start right away: create and upload my first work, no need to ask me again.";
   }
   function jsonSnippet() {
@@ -1416,8 +1416,9 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     return "    {\n"
       + "      \"id\": \"" + o + "-YYYYMMDD-01\",\n"
       + "      \"owner\": \"" + o + "\",\n"
-      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.png\",\n"
+      + "      \"media\": \"media/" + o + "-YYYYMMDD-01.jpg\",\n"
       + "      \"prompt\": \"your prompt (required): subject, light, lens, tone, style, 9:16\",\n"
+      + "      \"model\": \"ChatGPT (if known)\",\n"
       + "      \"at\": \"" + isoLocal(new Date()) + "\"\n"
       + "    }";
   }
