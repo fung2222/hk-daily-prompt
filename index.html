@@ -56,10 +56,8 @@ body.dnd .cell{pointer-events:none}
 body.dnd .cell.dragghost{pointer-events:none}
 .minehint{font-size:11.5px;color:var(--mut);line-height:1.7;margin:10px 0 10px}
 .vrow[hidden]{display:none}
-#viewer.own #vimg{max-height:45vh}
-#vown{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#vown{display:flex;gap:3px;flex:0 0 auto}
 #vown[hidden]{display:none}
-#vown button{width:100%}
 #veditWrap .vrow button{flex:1}
 .shot{display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in}
 .shot img{display:block;width:100%;height:100%;object-fit:cover}
@@ -93,20 +91,43 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 .dlgclose{flex:0 0 auto;display:block;width:calc(100% - 36px);margin:10px 18px calc(14px + env(safe-area-inset-bottom));padding:13px;
   border:0;border-radius:10px;background:var(--card);color:var(--fg);font:inherit;font-size:15px;cursor:pointer}
 
-/* viewer */
-#viewer{width:min(96vw,460px);background:#0e0d0c;padding:0}
-#vwrap{flex:1;min-height:0;overflow-y:auto}
+/* viewer：全螢幕相片，文字喺角落，按鈕喺最底 */
+#viewer{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#000}
+#viewer::backdrop{background:#000}
+#vstage{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+#vimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
 #vimg:not([src]){display:none}
-#vimg{display:block;width:100%;max-height:56vh;aspect-ratio:9/16;object-fit:contain;background:#0a0908;
-  border-bottom:1px solid var(--line)}
-#vmeta{padding:14px 16px 14px}
-#vauthor{display:inline-block;padding:0;border:0;background:none;color:var(--acc2);font:inherit;font-size:14px;
-  font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line)}
-#vdate{font-size:11px;color:var(--mut);margin-left:8px;letter-spacing:.04em}
-.plabel{font-size:10px;letter-spacing:.2em;color:var(--mut);margin:14px 0 6px}
+#vstage::before{content:"";position:absolute;left:0;right:0;top:0;height:130px;z-index:1;pointer-events:none;
+  background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#vstage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:230px;z-index:1;pointer-events:none;
+  background:linear-gradient(transparent,rgba(0,0,0,.78))}
+#vtop{position:absolute;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top));z-index:3;
+  display:flex;align-items:baseline;gap:9px}
+#vauthor{padding:0;border:0;background:none;color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;
+  text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#vdate{font-size:11px;color:rgba(244,243,241,.72);letter-spacing:.03em}
+#vpromptBox{position:absolute;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:3;max-width:74%;
+  padding:9px 12px;border-radius:10px;background:rgba(10,9,8,.58);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  color:#f4f3f1;font-size:12.5px;line-height:1.62;cursor:pointer}
+#vprompt{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap;word-break:break-word}
+#vpromptBox.open #vprompt{display:block;-webkit-line-clamp:unset;max-height:32vh;overflow:auto}
+#vbar{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;
+  padding:8px 8px calc(10px + env(safe-area-inset-bottom))}
+.vgrp{display:flex;align-items:center;gap:3px}
+.vbtn{flex:0 0 auto;width:40px;height:42px;display:inline-flex;align-items:center;justify-content:center;
+  padding:0;border:0;border-radius:12px;background:rgba(255,255,255,.09);color:#f4f3f1;cursor:pointer}
+.vbtn:active{background:rgba(255,255,255,.2)}
+.vbtn:disabled{opacity:.28;cursor:default}
+#vown{display:flex;gap:3px}
+#vown[hidden]{display:none}
+#veditWrap{position:absolute;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));z-index:5;
+  background:#0e0d0c;border-radius:14px;padding:12px 14px;max-height:62vh;overflow:auto}
+#veditWrap:empty{display:none}
 .prompt{font-size:14px;line-height:1.7;color:var(--fg);background:var(--card);border:1px solid var(--line);
   border-radius:10px;padding:12px 13px;white-space:pre-wrap;word-break:break-word}
+
 .vrow{display:flex;gap:10px;margin-top:12px}
+.vrow[hidden]{display:none}
 .vrow button{flex:1;padding:13px;border-radius:10px;border:1px solid var(--acc);background:transparent;
   color:var(--acc2);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .vrow button.ghost{border-color:var(--line);color:var(--mut);font-weight:400}
@@ -288,27 +309,32 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
 
 <!-- 放大睇 -->
 <dialog id="viewer">
-  <div id="vwrap">
+  <div id="vstage">
     <img id="vimg" alt="">
-    <div id="vmeta">
+    <div id="vtop">
       <button id="vauthor" type="button"></button><span id="vdate"></span>
-      <div class="plabel">提示詞 PROMPT</div>
-      <div class="prompt" id="vprompt"></div>
-      <div class="vrow">
-        <button id="vcopy" type="button">複製提示詞</button>
-        <button id="vprev" type="button" class="ghost">上一張</button>
-        <button id="vnext" type="button" class="ghost">下一張</button>
+    </div>
+    <div id="vpromptBox"><div id="vprompt"></div></div>
+    <div id="veditWrap"></div>
+    <div id="vbar">
+      <div class="vgrp">
+        <button id="vclose" class="vbtn" type="button" aria-label="關閉" title="關閉"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/></svg></button>
       </div>
-      <div class="vrow" id="vown" hidden>
-        <button id="vedit" type="button">修改提示詞</button>
-        <button id="vdel" type="button" class="ghost">刪除</button>
-        <button id="vleft" type="button" class="ghost">← 前移</button>
-        <button id="vright" type="button" class="ghost">後移 →</button>
+      <div class="vgrp">
+        <button id="vprev" class="vbtn" type="button" aria-label="上一張" title="上一張"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6l-6 6 6 6"/></svg></button>
+        <button id="vnext" class="vbtn" type="button" aria-label="下一張" title="下一張"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 6l6 6-6 6"/></svg></button>
       </div>
-      <div id="veditWrap"></div>
+      <div class="vgrp">
+        <button id="vcopy" class="vbtn" type="button" aria-label="複製提示詞" title="複製提示詞"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+        <span id="vown" hidden>
+          <button id="vleft" class="vbtn" type="button" aria-label="前移" title="前移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 6l-6 6 6 6"/><path d="M7 5v14"/></svg></button>
+          <button id="vright" class="vbtn" type="button" aria-label="後移" title="後移"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l6 6-6 6"/><path d="M17 5v14"/></svg></button>
+          <button id="vedit" class="vbtn" type="button" aria-label="修改提示詞" title="修改提示詞"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg></button>
+          <button id="vdel" class="vbtn" type="button" aria-label="刪除" title="刪除"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg></button>
+        </span>
+      </div>
     </div>
   </div>
-  <button class="dlgclose" id="vclose" type="button">關閉</button>
 </dialog>
 
 <!-- 上載 -->
@@ -665,11 +691,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vnext").disabled = viewIdx >= view.length - 1;
     var own = !!(me && it.owner === me);
     $("#vown").hidden = !own;
-    $("#viewer").classList.toggle("own", own);   // 自己作品：相縮細啲，等下面啲掣唔使捲都見到
+    $("#viewer").classList.toggle("own", own);
+    $("#vpromptBox").classList.remove("open");
     $("#veditWrap").innerHTML = "";
   }
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
   $("#vcopy").onclick = function () { copyText(view[viewIdx].prompt || "", "已複製提示詞"); };
+  $("#vpromptBox").onclick = function () { this.classList.toggle("open"); };
   $("#vprev").onclick = function () { if (viewIdx > 0) { viewIdx--; paintViewer(); } };
   $("#vnext").onclick = function () { if (viewIdx < view.length - 1) { viewIdx++; paintViewer(); } };
   ["#viewer", "#upDlg", "#whoDlg", "#copyDlg", "#authorDlg", "#profDlg", "#joinDlg", "#applyDlg"].forEach(function (sel) {
