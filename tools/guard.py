@@ -93,9 +93,8 @@ def main():
                             ok_avatar = False; break
                         a1 = dict(o_m.get(k) or {}); a2 = dict(n_m.get(k) or {})
                         av = a2.pop("avatar", None); a1.pop("avatar", None)
-                        md = a2.pop("model", None); a1.pop("model", None)
                         ok_av = av is None or re.match(r"^media/avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", str(av)) is not None
-                        if a1 != a2 or not ok_av or (md is not None and (not isinstance(md, str) or len(md) > 40)):
+                        if a1 != a2 or not ok_av:
                             ok_avatar = False; break
                 if not ok_avatar:
                     errs.append("members 唔准改（加人／改名只有主持可以做；玩家只可以改自己頭像）")
@@ -106,13 +105,20 @@ def main():
 
             o, n = by_id(old), by_id(new)
             for iid, item in n.items():
-                if o.get(iid) == item:
+                previous = o.get(iid)
+                if previous == item:
                     continue
                 if mine is None:
                     errs.append(f"{actor} 未喺 members 登記 github 名，唔可以改／新增作品 {iid}（要先申請加入）")
                     continue
+                # Existing item ownership is immutable for non-host actors.
+                # Checking only the new owner would let a user claim another
+                # member's item by changing its owner field to themselves.
+                if previous is not None and previous.get("owner") != mine:
+                    errs.append(f"{actor}（{mine}）只可以改自己嘅作品，唔准修改原屬於 {previous.get('owner')} 嘅 {iid}")
+                    continue
                 if item.get("owner") != mine:
-                    errs.append(f"{actor}（{mine}）只可以改自己嘅作品，唔准改 {item.get('owner')} 嘅 {iid}")
+                    errs.append(f"{actor}（{mine}）只可以新增／保留自己名下嘅作品，唔准將 {iid} 轉移到 {item.get('owner')}")
             for iid in o:
                 if iid not in n and (mine is None or o[iid].get("owner") != mine):
                     errs.append(f"{actor}（{mine}）唔可以刪別人嘅作品 {iid}")

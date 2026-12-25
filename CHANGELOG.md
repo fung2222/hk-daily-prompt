@@ -1,3 +1,8 @@
+## 2026-12-25 — 權限修復：鎖定作品原作者及 members 欄位
+- `tools/guard.py`：非主持修改既有作品時，同時檢查舊紀錄及新紀錄 owner，禁止透過改寫 owner 取得他人作品。
+- `tools/guard.py`：成員只可修改自己 members 項目的 avatar；不再豁免 model 欄位。
+- 未改變主持權限、作品資料、members 名單或規則集。
+
 # CHANGELOG — MUSEA 畫廊
 
 
