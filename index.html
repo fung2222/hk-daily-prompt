@@ -801,13 +801,13 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
   /* ---- viewer ---- */
   function openViewer(item, list) {
     view = list; viewIdx = list.indexOf(item);
+    view.forEach(function (x) { var pim = new Image(); pim.src = x.media; });
     paintViewer();
     dlgOpen($("#viewer"));      // 疊上層，唔會閂咗作者畫廊
   }
   function paintViewer() {
     var it = view[viewIdx]; if (!it) return;
     if (typeof vzReset === "function") vzReset();
-    if (typeof vAutoStart === "function" && $("#viewer") && $("#viewer").classList.contains("clean")) setTimeout(vAutoStart, 320);
     $("#vimg").src = it.media; $("#vimg").alt = it.prompt || "";
     $("#vauthor").textContent = nameOf(it.owner);
     $("#vauthor").onclick = function () { openAuthorProfile(it.owner); };
@@ -820,7 +820,7 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     $("#vown").hidden = !own;
     $("#viewer").classList.toggle("own", own);
     $("#vpromptBox").classList.remove("open");
-    $("#viewer").classList.remove("clean");
+    if (!VZ.auto) $("#viewer").classList.remove("clean");
     $("#veditWrap").innerHTML = "";
   }
   $("#vclose").onclick = function () { dlgClose($("#viewer")); };
@@ -846,26 +846,35 @@ pre.tpl{margin:12px 0 0;padding:12px;border:1px solid var(--line);border-radius:
     pk.src = view[idx].media;
     pk.style.transition = "none"; pk.style.transform = "translateX(" + (dir * W) + "px)";
     if (!animate) { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); return; }
-    cur.style.transition = "transform .3s cubic-bezier(.22,.61,.36,1)";
+    cur.style.transition = "transform .42s cubic-bezier(.22,.61,.36,1)";
     requestAnimationFrame(function () {
-      pk.style.transition = "transform .3s cubic-bezier(.22,.61,.36,1)";
+      pk.style.transition = "transform .42s cubic-bezier(.22,.61,.36,1)";
       cur.style.transform = "translateX(" + (-dir * W) + "px)";
       pk.style.transform = "translateX(0px)";
     });
-    setTimeout(function () { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); }, 300);
+    setTimeout(function () { viewIdx = idx; vzReset(); pk.removeAttribute("src"); paintViewer(); if (VZ.auto) { VZ.autoT0 = Date.now(); } }, 420);
   }
   function vAutoStop() {
-    if (VZ.autoT) clearTimeout(VZ.autoT); VZ.autoT = null;
+    VZ.auto = false;
+    if (VZ.autoI) { clearInterval(VZ.autoI); VZ.autoI = null; }
     var bar = $("#vprogBar"); if (bar) { bar.style.transition = "none"; bar.style.width = "0%"; }
   }
   function vAutoStart() {
-    vAutoStop();
     if (view.length < 2) return;
     if (!$("#viewer").classList.contains("clean")) return;
-    var bar = $("#vprogBar"); if (!bar) return;
-    bar.style.transition = "none"; bar.style.width = "0%"; void bar.offsetWidth;
-    bar.style.transition = "width 10s linear"; bar.style.width = "100%";
-    VZ.autoT = setTimeout(function () { var nxt = viewIdx + 1; if (nxt >= view.length) nxt = 0; vSlideTo(nxt, true); }, 10000);
+    VZ.auto = true; VZ.autoT0 = Date.now();
+    if (VZ.autoI) return;
+    VZ.autoI = setInterval(function () {
+      if (!VZ.auto) return;
+      var el = Date.now() - VZ.autoT0, p = Math.min(1, el / 10000);
+      var bar = $("#vprogBar"); if (bar) bar.style.width = (p * 100) + "%";
+      if (p >= 1 && !VZ.autoBusy) {
+        VZ.autoBusy = true;
+        var nxt = viewIdx + 1; if (nxt >= view.length) nxt = 0;
+        vSlideTo(nxt, true);
+        setTimeout(function () { VZ.autoBusy = false; VZ.autoT0 = Date.now(); }, 600);
+      }
+    }, 100);
   }
 
   (function () {
