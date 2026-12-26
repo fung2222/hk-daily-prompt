@@ -791,3 +791,17 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - API：`cd cloudflare/worker && wrangler deploy`；migration：`wrangler d1 migrations apply musea-gallery --remote`。
 - 網站：`cd cloudflare/site && wrangler deploy`（assets 由 repo 根目錄 upload）。
 
+### 19.18 GPT 第二次審核 P1 修正（2026-12-26）
+- **舊 Origin 由 OAuth Token 接收清單移除**：`wrangler.toml` `ALLOWED_ORIGINS` 只剩 `https://musea-gallery.musea-gallery.workers.dev`；`SITE_ORIGIN` 預設改新網域；`htmlCallback()` 只向 `SITE_ORIGIN` 一個 origin postMessage（唔再廣播所有 allowed origins）；前端 `message` handler 改為 **必須** `event.source === window.__museaAuthPopup`（冇 popup 參照即拒收）。
+- **`.assetsignore` 受保護**：加入 `tools/guard.py` `PROTECTED`；`ProtectedBackendPathsTests.test_assetsignore_is_protected`（先見紅後綠；21 tests OK）；`.github/CODEOWNERS` 加 `/cloudflare/`、`/data/backend.json`、`/.assetsignore`。
+- **P2 快修**：`authStart()` 每次先 `DELETE FROM oauth_states WHERE expires_at < now-3600`；OAuth token revoke 改為就算 GitHub `/user` 解析失敗都會執行（`let user/userOk` + try）；Worker 檔頭註解 R2→KV（D1 members/items/oauth_states + KV ARTWORKS）。
+- **文件**：README 修正舊網址（`https://fung2222.github.io/musea-gallery/`）＋技術說明改新架構；AGENTS 更新加入流程（網站 OAuth 自動建立 D1 會員為主；Issue Form＋join.yml 保留作 repo 層備用）＋D1/KV 描述；HANDOVER.md 加歷史章節警告；`data/auto.json` 係 repo 公開檔（已公開，非外洩），日後如要私密需改前端讀 API。
+- **live 驗證（NAS 對外實測，2026-12-26）**：見 19.18 測試紀錄（/health、/api/gallery、無 token 401、壞 token 401、壞 state 400、靜態敏感路徑 404、/data/auto.json 200、新網域登入一次）。
+- 已知未修：JPEG 未完整 decode；KV 刪除失敗孤兒物；Session 無撤銷（12h）；排序 race；`pull_request_target` 政策未開。
+
+**19.18 live HTTP 測試紀錄（NAS，2026-12-26）**
+- `https://musea-gallery.musea-gallery.workers.dev/` 200；`/en.html` 307（→ clean URL）；`/manifest.json` 200；`/sw.js` `musea-v41`；`/data/auto.json` 200（刻意公開）；`/data/backend.json` 200；`/.git/config`、`/cloudflare/worker/src/index.js`、`/.assetsignore`、`/docs/...md`、`/tools/guard.py` 全部 **404**。
+- API：`/health` 200；`/api/gallery` 200；`/api/me` 無 token 401；`/api/me` 壞 token 401；`POST /api/upload` 無 token 401；`/auth/callback?state=bad&code=bad` 400。
+- CORS：`Origin: https://fung2222.github.io` → **冇** ACAO header；`Origin: https://musea-gallery.musea-gallery.workers.dev` → ACAO 正確。
+- 新網域 GitHub 登入（Chrome）：popup→Authorize→session `owner:roy`→「GitHub 登入成功，歡迎 Roy」（嚴查 `event.source` 版）。
+

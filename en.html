@@ -1437,7 +1437,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   }
   window.addEventListener("message", async function (event) {
     if (!apiReady() || event.origin !== new URL(API_BASE).origin || !event.data || event.data.type !== "MUSEA_AUTH" || typeof event.data.token !== "string") return;
-    if (window.__museaAuthPopup && event.source && event.source !== window.__museaAuthPopup) return;
+    if (event.source !== window.__museaAuthPopup) return;
     try {
       sessionStorage.setItem(SESSION_KEY, event.data.token);
       window.__museaAuthPopup = null;

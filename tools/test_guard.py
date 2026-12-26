@@ -145,6 +145,9 @@ class ProtectedBackendPathsTests(unittest.TestCase):
         self.assertTrue(is_protected("cloudflare/worker/migrations/0003_oauth_states.sql"))
         self.assertTrue(is_protected("data/backend.json"))
 
+    def test_assetsignore_is_protected(self):
+        self.assertTrue(is_protected(".assetsignore"))
+
     def test_member_data_stays_editable(self):
         self.assertFalse(is_protected("data/gallery.json"))
         self.assertFalse(is_protected("media/roy-20261226-01.jpg"))

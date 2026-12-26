@@ -13,7 +13,11 @@
 
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇挑戰或闖關；「每日自動」是選用的 AI 排程功能，不是網站任務。**
 
-## 新朋友點加入（GitHub 自助加入）
+## 新朋友點加入
+
+**主要流程（2026-12-26 起）：** 新朋友喺網站撳「新使用者？申請加入」→ GitHub OAuth 登入（scope `read:user`，唔使 Token）→ Worker 用 GitHub numeric ID 自動喺 D1 建立會員（owner_key 由 GitHub login slug 產生）→ 即刻可以上載。只需要 GitHub 帳號，唔使等主持批准。
+
+以下係 **repo 層面嘅加入途徑**（`join.yml`＋Issue Form，保留作備用／主持維護；同 D1 自動會員係兩條並存流程）：
 
 1. 網站「規則」頁撳「新使用者？申請加入」，會開啟 GitHub Issue Form。
 2. 朋友只需要用自己的 GitHub 帳號登入並提交；**不需要安裝 GitHub 手機 App**，瀏覽器登入已經可以。表格只提供一個可選的顯示名稱。
@@ -49,7 +53,7 @@
 ## 網站架構（2026-12-26 起）
 
 - 網站：`https://musea-gallery.musea-gallery.workers.dev/`（Cloudflare Workers Static Assets，由 repo 根目錄提供 `index.html`／`en.html`／`media/`／`data/`）。舊 `https://fung2222.github.io/musea-gallery/` 會自動轉址。
-- 後台 API：`https://musea-gallery-api.musea-gallery.workers.dev`（同一個 Cloudflare 帳戶）。D1 存 members／items；兩個 KV 存 OAuth state 同圖片 bytes（`ARTWORKS` binding；唔用 R2，因為要綁信用卡）。migrations 喺 `cloudflare/worker/migrations/`。
+- 後台 API：`https://musea-gallery-api.musea-gallery.workers.dev`（同一個 Cloudflare 帳戶）。D1 存 members／items／oauth_states；KV 存圖片 bytes（`ARTWORKS` binding；`OAUTH_KV` 係已停用嘅舊 binding；唔用 R2，因為要綁信用卡）。migrations 喺 `cloudflare/worker/migrations/`。
 - 會員登入：GitHub OAuth（`read:user`）→ 12 小時 HMAC session token（存 sessionStorage）；API 用 D1 `github_id` 核對身份；改／刪／排序別人的作品 → 403。
 - 上載限制：JPEG ≤2MB、長寬比接近 9:16（±0.06）、最少 300×500、prompt ≤2000 字、每會員每日最多 20 件、頭像 256×256 JPEG ≤512KB。
 - 主持／AI 經 repo 加 `data/gallery.json` item＋`media/` 圖 → API 每次讀 `/api/gallery` 會 `syncStaticGallery()` 自動匯入（只新增、唔覆蓋 D1 已有修改）。
