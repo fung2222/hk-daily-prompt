@@ -22,5 +22,7 @@ jobs:
           node-version: "22"
       - name: Worker JavaScript syntax
         run: node --check cloudflare/worker/src/index.js
+      - name: Bilingual inline JavaScript syntax
+        run: python3 tools/check_inline_js.py
       - name: D1 schema and security regression tests
         run: python3 -m unittest discover -s tools -p 'test_worker_schema.py' -v
