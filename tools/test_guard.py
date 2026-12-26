@@ -3,7 +3,7 @@
 """Regression tests for non-host MUSEA gallery permissions."""
 import unittest
 
-from guard import item_change_errors, members_avatar_only
+from guard import item_change_errors, join_bot_change_errors, members_avatar_only
 
 
 class GuardOwnershipTests(unittest.TestCase):
@@ -62,6 +62,51 @@ class GuardMemberTests(unittest.TestCase):
         new = {key: dict(value) for key, value in self.old.items()}
         new["intruder"] = {"name": "Intruder"}
         self.assertFalse(members_avatar_only(self.old, new, "friend"))
+
+
+
+
+class JoinBotGuardTests(unittest.TestCase):
+    def setUp(self):
+        self.old = {
+            "members": {"roy": {"name": "Roy", "github": "fung2222"}},
+            "items": [{"id": "roy-01", "owner": "roy"}],
+        }
+        self.new = {
+            "members": {
+                "roy": {"name": "Roy", "github": "fung2222"},
+                "friend": {"name": "Friend", "github": "friend-login"},
+            },
+            "items": [{"id": "roy-01", "owner": "roy"}],
+        }
+
+    def test_join_bot_can_add_exactly_one_new_member(self):
+        self.assertEqual([], join_bot_change_errors(["data/gallery.json"], self.old, self.new))
+
+    def test_join_bot_cannot_change_existing_member(self):
+        bad = {
+            "members": {
+                "roy": {"name": "Changed", "github": "fung2222"},
+                "friend": {"name": "Friend", "github": "friend-login"},
+            },
+            "items": [{"id": "roy-01", "owner": "roy"}],
+        }
+        self.assertTrue(join_bot_change_errors(["data/gallery.json"], self.old, bad))
+
+    def test_join_bot_cannot_change_artworks(self):
+        bad = dict(self.new)
+        bad["items"] = [{"id": "roy-01", "owner": "friend"}]
+        self.assertTrue(join_bot_change_errors(["data/gallery.json"], self.old, bad))
+
+    def test_join_bot_cannot_change_other_files(self):
+        self.assertTrue(join_bot_change_errors(["data/gallery.json", "README.md"], self.old, self.new))
+
+    def test_join_bot_cannot_add_multiple_members(self):
+        bad = {
+            "members": dict(self.new["members"], other={"name": "Other", "github": "other"}),
+            "items": self.new["items"],
+        }
+        self.assertTrue(join_bot_change_errors(["data/gallery.json"], self.old, bad))
 
 
 if __name__ == "__main__":
