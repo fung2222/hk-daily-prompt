@@ -704,3 +704,10 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Added Worker JavaScript syntax, bilingual inline JS, join/guard tests, gallery validation, architecture Guard and D1 seed tests in worker-validate.yml.
 - This is code and branch-level test work only. No Cloudflare account resources or secrets have been provisioned; data/backend.json deliberately has a placeholder URL. Owner setup instructions are in cloudflare/worker/README.md.
 - LAUNCH BLOCKER REMAINS: deploy Worker, update backend URL, test OAuth popup and all write paths, verify cross-account denial, then test Android Chrome/PWA and iPhone Safari. Main and live Pages remain unchanged.
+
+
+### 19.12 Preserve host AI uploads without weakening member isolation
+- Worker fetches protected main data/gallery.json (60-second cache, 2 MB maximum) and imports only new safe items whose owner already exists in D1. It validates owner-prefixed item IDs, media paths, timestamps and prompt length; D1 insert batches are capped at 50.
+- Existing D1 rows are never overwritten by static sync, so web edits and deletions remain authoritative. This keeps host Roy's existing AI/GitHub upload workflow compatible while ordinary members use the authenticated Worker API.
+- AI prompts and manuals are now owner-aware: host Roy may use the repo workflow only with actual write access; ordinary members never modify the repo or supply a token and upload via the site.
+- Existing Roy and Nyck accounts are seeded with immutable GitHub numeric IDs (228278311 and 352342935). No username-based legacy account claiming is allowed.
