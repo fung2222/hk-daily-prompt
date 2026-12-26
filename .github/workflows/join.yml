@@ -101,7 +101,7 @@ jobs:
           cat > /tmp/pr-body.md <<EOF
           Self-service membership request from issue #${N}.
 
-          Adds only the new member record `members.$KEY`. The join unit tests,
+          Adds only the new member record members.$KEY. The join unit tests,
           guard checks, inline JavaScript syntax check and full gallery validation
           all run before this pull request is created.
           EOF
@@ -111,8 +111,8 @@ jobs:
           cat > /tmp/join-success.md <<EOF
           ✅ 歡迎加入 MUSEA Gallery！
 
-          - GitHub 帳號：`$LOGIN`
-          - 你的 owner key：`$KEY`
+          - GitHub 帳號：$LOGIN
+          - 你的 owner key：$KEY
 
           **下一步**
           1. 返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
