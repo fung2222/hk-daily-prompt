@@ -1,3 +1,10 @@
+## 2026-12-26 — Join queue recovery and trusted validation dispatch
+
+- Join workflow 加入每 5 分鐘 scheduled sweep，按建立時間處理最舊開啟申請；全域 concurrency 只防重疊，scheduled sweep 負責補回被 GitHub 單一 pending concurrency slot 取代的事件。
+- 非法申請留言後關閉（可修正後 reopen）；已存在會員的重複申請回覆後關閉；技術失敗保留 Issue，交由排程重試。
+- Validate workflow 新增 workflow_dispatch(pr_number)：join workflow 用 GITHUB_TOKEN 建立 PR 後主動 dispatch main 上的 trusted validator，驗證 PR head worktree，並在 head SHA 發佈 musea/trusted-validate commit status；通過後才 merge。
+- 注意：workflow_dispatch／trusted pull_request_target 目前只存在 PR #19 分支，未合併前不會成為 main 的可信任 workflow；PR #19 bootstrap 驗證仍須主持人工檢查。
+
 ## 2026-12-26 — CI 修正補充
 
 - 移除舊的 pull_request trigger，只保留 pull_request_target 作 PR 驗證，避免不可信任 merge-ref workflow 與 trusted-base workflow 同時產生同名 validate check。
