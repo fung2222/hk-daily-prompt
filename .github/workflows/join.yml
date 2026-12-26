@@ -2,56 +2,27 @@ name: join
 
 on:
   issues:
-    types: [opened, labeled]
+    types: [opened, reopened]
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
 
+# Serialize repeat submissions from the same GitHub account. Different users
+# receive distinct deterministic keys; the processor also checks collisions.
 concurrency:
-  group: join-${{ github.event.issue.number }}
+  group: join-${{ github.event.issue.user.login }}
   cancel-in-progress: false
 
 jobs:
-  waiting:
-    # 有人開 join 申請但未批准 → 留言講「等緊主持撳 approved」
-    if: |
-      github.event.issue.state == 'open'
-      && contains(github.event.issue.labels.*.name, 'join')
-      && !contains(github.event.issue.labels.*.name, 'approved')
-      && github.event.action == 'opened'
-    runs-on: ubuntu-latest
-    steps:
-      - name: 留言等批准
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-        run: |
-          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "⏳ 收到申請！等主持喺呢條 issue 加 \`approved\` label 就會自動幫你加入（唔使你撳嘢）。"
-
-  autolabel:
-    # 手機 GitHub app 開 issue 有時會丟失 URL 的 labels=join → 依標題自動補返 join label
-    if: |
-      github.event.action == 'opened'
-      && !contains(github.event.issue.labels.*.name, 'join')
-      && startsWith(github.event.issue.title, '申請加入')
-    runs-on: ubuntu-latest
-    steps:
-      - name: 補 join label
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-        run: |
-          gh issue edit "$N" -R "${GITHUB_REPOSITORY}" --add-label join
-          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "⏳ 已自動加上 \`join\` label（手機 app 開 issue 時標籤會失）。等主持加 \`approved\` 就會自動加入。"
-
   join:
     if: |
       github.event.issue.state == 'open'
-      && contains(github.event.issue.labels.*.name, 'join')
-      && contains(github.event.issue.labels.*.name, 'approved')
+      && startsWith(github.event.issue.title, '加入 MUSEA Gallery')
+      && github.event.issue.user.type == 'User'
     runs-on: ubuntu-latest
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v5
         with:
@@ -61,99 +32,102 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: 處理申請
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 識別 GitHub 申請人並建立會員資料
         id: proc
         env:
           ISSUE_BODY: ${{ github.event.issue.body }}
           ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
         run: |
           set +e
-          python3 tools/join.py > /tmp/out.txt 2>&1
+          python3 tools/join.py > /tmp/join-output.txt 2>&1
           code=$?
-          cat /tmp/out.txt
-          echo "---" >> /tmp/out.txt
-          echo "code=$code" >> /tmp/out.txt
-          echo "exit=$code" >> $GITHUB_OUTPUT
-          ACT=$(grep -o 'MEMBER_ACTION=.*' /tmp/out.txt | cut -d= -f2)
-          echo "action=$ACT" >> $GITHUB_OUTPUT
+          cat /tmp/join-output.txt
+          echo "exit=$code" >> "$GITHUB_OUTPUT"
+          grep '^MEMBER_KEY=' /tmp/join-output.txt >> "$GITHUB_OUTPUT" || true
+          grep '^MEMBER_ACTION=' /tmp/join-output.txt >> "$GITHUB_OUTPUT" || true
+          grep '^FAIL ' /tmp/join-output.txt >> "$GITHUB_OUTPUT" || true
           exit 0
 
-      - name: 驗證
-        if: steps.proc.outputs.exit == '0'
-        run: python3 tools/validate.py
-
-      - name: Commit → 開 PR → 自動合併
-        if: steps.proc.outputs.exit == '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-          LOGIN: ${{ github.event.issue.user.login }}
-        run: |
-          set -e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/gallery.json
-          if git diff --cached --quiet; then echo "冇改動，跳過"; exit 0; fi
-          BR="join/${LOGIN}-${N}-${GITHUB_RUN_ID}"
-          git checkout -b "$BR"
-          git commit -m "join: ${LOGIN} (#${N})"
-          git push origin "$BR"
-          gh pr create --base main --head "$BR" --title "join: ${LOGIN}" \
-            --body "自動加入申請（issue #${N}）：加 ${LOGIN} 落 members。" --label join
-          gh pr merge "$BR" --auto --merge --delete-branch
-
-      - name: 自動邀請做協作者（只限新成員／如果有 JOIN_ADMIN_TOKEN）
-        if: steps.proc.outputs.exit == '0' && steps.proc.outputs.action == 'add'
-        env:
-          ADMIN_TOKEN: ${{ secrets.JOIN_ADMIN_TOKEN }}
-          LOGIN: ${{ github.event.issue.user.login }}
-        run: |
-          set +e
-          if [ -z "$ADMIN_TOKEN" ]; then
-            echo "冇設 JOIN_ADMIN_TOKEN，跳過自動邀請（主持要自己喺 Settings → Collaborators 加）"
-            exit 0
-          fi
-          CODE=$(curl -s -o /tmp/inv.json -w '%{http_code}' -X PUT \
-            -H "Authorization: Bearer $ADMIN_TOKEN" -H "Accept: application/vnd.github+json" \
-            -d '{"permission":"push"}' \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/collaborators/${LOGIN}")
-          echo "邀請 ${LOGIN} 做協作者 → HTTP ${CODE}"
-          cat /tmp/inv.json || true
-
-      - name: 留言（成功）
-        if: steps.proc.outputs.exit == '0'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-          AUTHOR: ${{ github.event.issue.user.login }}
-        run: |
-          KEY=$(grep -o 'MEMBER_KEY=.*' /tmp/out.txt | cut -d= -f2)
-          ACT=$(grep -o 'MEMBER_ACTION=.*' /tmp/out.txt | cut -d= -f2)
-          if [ "$ACT" = "update" ]; then
-            cat > /tmp/msg.md <<EOF
-          ✅ 已更新！你嘅資料改好（owner key 仍然係 \`$KEY\`）。多謝 @${AUTHOR}！
-          EOF
-          else
-            cat > /tmp/msg.md <<EOF
-          ✅ 已加入！你嘅 owner key 係 \`$KEY\`（約 1 分鐘後生效）。
-
-          **下一步**
-          1. 去 https://fung2222.github.io/musea-gallery/ → 撳「上載作品」→「進階：手機選相上載」（第一次要填一條 GitHub 鑰匙）
-          2. 想 AI 幫你：喺上載窗撳「請 AI 為我上載」，複製指示貼去你嘅 AI
-          3. 想每日自動出圖：撳「每日自動出圖」
-
-          多謝 @${AUTHOR}！— cc @fung2222（新成員加入）
-          EOF
-          fi
-          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body-file /tmp/msg.md
-          gh issue close "$N" -R "${GITHUB_REPOSITORY}"
-
-      - name: 留言（失敗）
+      - name: 申請資料不合規
         if: steps.proc.outputs.exit != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           N: ${{ github.event.issue.number }}
         run: |
-          REASON=$(grep '^FAIL' /tmp/out.txt | head -3 | tr '\n' ' ')
-          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "❌ 加唔到：$REASON — 改返啱之後可以再開一次，或者搵主持。"
-          gh issue close "$N" -R "${GITHUB_REPOSITORY}"
+          REASON=$(grep '^FAIL ' /tmp/join-output.txt | head -1 | cut -c6-)
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 暫時未能加入：${REASON:-系統未能處理申請}。請確認已登入 GitHub 後重新提交；如問題持續，請聯絡主持。此申請暫時保留，沒有修改會員資料。"
+
+      - name: 已經是會員
+        if: steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'already'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
+        run: |
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "👋 你已經是 MUSEA Gallery 會員！你的 owner key 是 $KEY，原有顯示名稱及作品都沒有改動。歡迎回來！"
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
+
+      - name: 驗證並自動加入
+        if: steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'add'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+          LOGIN: ${{ github.event.issue.user.login }}
+          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
+        run: |
+          set -e
+          python3 -m unittest discover -s tools -p 'test_join.py'
+          python3 -m unittest discover -s tools -p 'test_guard.py'
+          python3 tools/check_inline_js.py
+          python3 tools/validate.py
+
+          BASE_SHA=$(git rev-parse HEAD)
+          BR="join/${LOGIN}-${N}-${GITHUB_RUN_ID}"
+          git checkout -b "$BR"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/gallery.json
+          CHANGED=$(git diff --cached --name-only)
+          test "$CHANGED" = "data/gallery.json"
+          git commit -m "join: ${LOGIN} (#${N})"
+
+          GUARD_ACTOR=github-actions[bot] GUARD_BASE="$BASE_SHA" python3 tools/guard.py
+
+          git push origin "$BR"
+          cat > /tmp/pr-body.md <<EOF
+          Self-service membership request from issue #${N}.
+
+          Adds only the new member record `members.$KEY`. The join unit tests,
+          guard checks, inline JavaScript syntax check and full gallery validation
+          all run before this pull request is created.
+          EOF
+          gh pr create --base main --head "$BR" --title "join: ${LOGIN}" --body-file /tmp/pr-body.md
+          gh pr merge "$BR" --merge --delete-branch
+
+          cat > /tmp/join-success.md <<EOF
+          ✅ 歡迎加入 MUSEA Gallery！
+
+          - GitHub 帳號：`$LOGIN`
+          - 你的 owner key：`$KEY`
+
+          **下一步**
+          1. 返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
+          2. 你可以把創作及上載指示交給自己的 AI。
+          3. 手機直接上載需要自己的 GitHub Fine-grained token 及 Repository 寫入權限；加入會員本身不會授予整個 Repository 的寫入權限。
+
+          不需要安裝 GitHub 手機 App；使用瀏覽器登入 GitHub 即可。
+          EOF
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body-file /tmp/join-success.md
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
+
+      - name: 加入程序失敗時保留申請
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 自動加入程序遇到技術問題，申請仍然保留，沒有自動授予 Repository 權限。主持可查看本次 GitHub Actions run 的錯誤紀錄後重試。"
