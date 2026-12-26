@@ -711,3 +711,9 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Existing D1 rows are never overwritten by static sync, so web edits and deletions remain authoritative. This keeps host Roy's existing AI/GitHub upload workflow compatible while ordinary members use the authenticated Worker API.
 - AI prompts and manuals are now owner-aware: host Roy may use the repo workflow only with actual write access; ordinary members never modify the repo or supply a token and upload via the site.
 - Existing Roy and Nyck accounts are seeded with immutable GitHub numeric IDs (228278311 and 352342935). No username-based legacy account claiming is allowed.
+
+
+### 19.13 Final branch verification snapshot (2026-12-26)
+- Latest full Worker validation run checked: 51902675973. Worker JS syntax, join tests, Guard tests, bilingual inline JS, gallery validation, architecture Guard and D1 schema/security tests all passed; only runner cleanup remained at the time checked.
+- The site and Worker code are still on the PR branch only. No main merge, Pages deployment, Cloudflare deployment, OAuth live test or mobile device test has occurred.
+- Cloudflare resource creation, GitHub OAuth App, Worker secrets and final API URL remain mandatory before public rollout.
