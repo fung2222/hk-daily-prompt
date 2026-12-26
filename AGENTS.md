@@ -9,7 +9,7 @@
 4. `git log --oneline -20`（或 GitHub commits 頁：https://github.com/fung2222/musea-gallery/commits/main ）。
 5. 改完之後：**在同一個 commit 更新 `CHANGELOG.md` 最頂一行**，並講清楚改了什麼。
 6. **中英同步**：改 `index.html` 必須同時改 `en.html`（功能、文案、規則、按鈕一致）。
-7. 玩家只可改自己 `members[<me>].avatar`（必須係 `media/avatar-<me>.jpg`）；其他 members 欄位只有主持可改。
+7. 玩家只可改自己 `members[<me>].avatar`（必須係 `media/avatar-<me>.jpg`）；新增會員只可由主持或受限 join workflow 處理，玩家不可自行修改會員資料。
 
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇挑戰或闖關；「每日自動」是選用的 AI 排程功能，不是網站任務。**
 
