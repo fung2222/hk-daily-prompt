@@ -1877,7 +1877,7 @@ button:focus-visible,a:focus-visible{
   $("#tokGo").onclick = function () {
     var v = cleanToken($("#tokIn").value);
     if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("Enter a key first"); return; }
-    if (!tokenLooksOk(v)) { toast("Invalid key format (should start with github_pat_ or ghp_)"); return; }
+    if (!tokenLooksOk(v)) { toast("Invalid key format (only github_pat_ Fine-grained Tokens are accepted)"); return; }
     localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Key saved"); paintProfile();
   };
   $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Saved key cleared from this device"); paintProfile(); };
