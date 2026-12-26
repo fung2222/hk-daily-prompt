@@ -659,3 +659,14 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 這個 workflow_dispatch 路徑是為解決 GITHUB_TOKEN 建立 PR 不一定觸發 pull_request_target 的限制；不是依賴假設 PR event 一定會觸發。
 - Ruleset 日後可將 musea/trusted-validate 設為 required status check；但現行 main ruleset 尚未設定，須等可信任 run 真正產生後由主持手動選取。
 - **驗證界線：** 以上追加 workflow 尚未在 main 啟用；PR #19 未合併前，無法用 main 上的 pull_request_target／workflow_dispatch 定義驗證自己。此前 run 51897112362 是舊 pull_request workflow 的成功結果，不是 trusted-base 驗收。PR #19 的 bootstrap 變更須主持人工檢查；合併後要用測試 PR 或手動 dispatch 驗證 trusted workflow 及 join bot 路徑。
+
+
+### 19.7 本輪 CI 實際結果（2026-12-26）
+- PR #19：https://github.com/fung2222/musea-gallery/pull/19（以 GitHub PR 頁面顯示的最新 head 為準）。
+- PR smoke Validate runs 51897555306、51897625592、51897654929：completed / success。
+- 成功步驟包括 Join + Guard 單元測試、雙語 inline JavaScript syntax、gallery validation（成員 2、作品 17、prompt 齊全）及 Guard。
+- 這些 runs 係 PR 分支的 unprivileged pull_request smoke workflow；由於 main 尚未包含本輪 pull_request_target／workflow_dispatch 版本，**不可以當作 trusted-base 最終驗收**。
+- 較早 run 51897032637 失敗原因是 Guard 在定義 head 前使用 head（NameError）；已修正並由後續 smoke runs 通過。
+- 本輪最新增加的 workflow_dispatch base SHA 對齊檢查，仍須在 workflow 合併至 main 後，透過手動 dispatch／自助加入測試驗證。
+- main Validate 與 Pages deployment 尚未因本 PR 更新；live 網站仍然是 main 舊版，不可聲稱新 Guard／新 CI／musea-v38 已上線。
+
