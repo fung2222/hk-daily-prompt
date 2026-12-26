@@ -139,7 +139,7 @@ async function authStart(request, env) {
 async function authCallback(request, env) {
   const u = new URL(request.url), state = u.searchParams.get("state"), code = u.searchParams.get("code");
   const cookie = request.headers.get("Cookie") || "";
-  const cookieState = (cookie.match(/(?:^|;\\s*)musea_oauth_state=([a-f0-9]+)/) || [])[1] || "";
+  const cookieState = (cookie.match(/(?:^|;\s*)musea_oauth_state=([a-f0-9]+)/) || [])[1] || "";
   const stateValid = state && cookieState && state === cookieState && await env.OAUTH_KV.get("oauth:" + state);
   const clearState = "musea_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/auth/callback; Max-Age=0";
   if (!stateValid || !code) return new Response("登入驗證失敗，請返回網站重試。", { status: 400, headers: { "set-cookie": clearState } });
