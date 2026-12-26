@@ -1,3 +1,14 @@
+## 2026-12-26 — 安全審核修正（PR 待驗收）
+
+- Guard 新增作品媒體所有權檢查：作品 ID 必須以作者 owner key＋日期＋流水號組成，`media` 必須精確等於 `media/<item-id>.jpg`；不可藉新增作品引用其他會員圖片。
+- `validate.py` 同步檢查 owner key、作品 ID 與 media 路徑一致，並拒絕任意／穿越路徑。
+- Validate workflow 改用 `pull_request_target`，只 checkout PR base 的可信任 workflow／腳本；PR head 只作為獨立 worktree 的待檢查資料，可信任的 base 版本執行 JS syntax、gallery validation 及 Guard。PR 自己修改的 Guard／測試不會成為該次最終保護依據。
+- Guard、validate 及 inline JS checker 可由可信任 base script 指向 PR worktree；新增跨會員 media 引用及 item/media 不一致回歸測試。
+- Join workflow 改為全域序列化加入請求，並只接受精確 Issue Form 標題，減少不同會員同時更新 members JSON 的衝突。
+- 中英文 Token 格式只接受 `github_pat_` Fine-grained PAT；介面明確說明 Token 不會提升帳號 Repository 權限，以及 localStorage 的 XSS／擴充功能風險。
+- Service Worker 更新至 `musea-v38`。
+- **未完成／不可誤報：** 手機上載的安全伺服器代理尚未部署；目前靜態 Pages 無法安全代替普通會員寫入上游 Repository。GitHub Ruleset 的 required review／required status checks 尚未啟用（現有設定 approving review count=0、code owner review=false）；需主持在 GitHub Rulesets 設定。PR／Actions／Pages 結果待本 PR 實際執行後填寫；Android／iPhone 真機未驗證。
+
 ## 2026-12-26 — GitHub 自助加入流程簡化
 
 - 新會員只需使用自己的 GitHub 帳號登入並提交 Issue Form；不再要求手動輸入 GitHub login 或 owner key，顯示名稱可留空，系統自動產生不重複 owner key。
