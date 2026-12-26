@@ -694,3 +694,13 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - PR body 已同步目前限制及狀態。下一個真正閘口仍然係：人工檢視並合併 bootstrap PR #19，之後由 main 版 workflow 做獨立 test PR／workflow_dispatch 驗收。
 - Ruleset 不可盲目加全域 1 個 approval：目前 join bot 需要自動合併會員資料 PR，若要求所有 PR 一個 approval，會令新朋友加入卡住。先保留 PR 必須制；trusted status 在 main 驗收後再設 required。CODEOWNERS review 需另行考慮，因目前只有 repo owner 可審批自己以外的 PR。
 - 普通會員手機上載仍未完成；GitHub App／Cloudflare Worker、OAuth、secrets、部署及真機驗收都未做。未完成前不可以開放正式使用。
+
+
+### 19.11 Secure Cloudflare backend and OAuth integration (2026-12-26)
+- Added Worker backend at cloudflare/worker/: GitHub OAuth sign-in, one-time browser-bound OAuth state, signed 12-hour session, D1 member/work database, private R2 media/avatar storage.
+- D1 migrations create schema and seed the current 2 members and 17 existing works. Existing Pages media URLs and legacy avatar are retained; first OAuth login binds seeded records to immutable GitHub numeric IDs.
+- Both index.html and en.html now call the backend for new member sign-in, image upload, avatar upload, prompt editing, deletion and ordering. Browser PAT storage and direct GitHub Contents API mutation paths have been removed.
+- Server checks identity and ownership; upload restrictions: JPEG only, <=2 MB, minimum dimensions, near-9:16, prompt <=2,000 chars, <=20 works/member/rolling 24h. New works sort to top.
+- Added Worker JavaScript syntax, bilingual inline JS, join/guard tests, gallery validation, architecture Guard and D1 seed tests in worker-validate.yml.
+- This is code and branch-level test work only. No Cloudflare account resources or secrets have been provisioned; data/backend.json deliberately has a placeholder URL. Owner setup instructions are in cloudflare/worker/README.md.
+- LAUNCH BLOCKER REMAINS: deploy Worker, update backend URL, test OAuth popup and all write paths, verify cross-account denial, then test Android Chrome/PWA and iPhone Safari. Main and live Pages remain unchanged.
