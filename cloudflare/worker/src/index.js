@@ -107,8 +107,36 @@ function jpegDimensions(a) {
   }
   return null;
 }
+async function syncStaticGallery(env) {
+  // Preserve the existing owner-controlled AI/GitHub upload workflow: import only
+  // new, well-formed static items belonging to members already known in D1.
+  if (!env.STATIC_GALLERY_URL) return;
+  try {
+    const res = await fetch(env.STATIC_GALLERY_URL, { cf: { cacheTtl: 60, cacheEverything: true } });
+    if (!res.ok) return;
+    const source = await res.json();
+    if (!source || !Array.isArray(source.items)) return;
+    const known = await env.DB.prepare("SELECT owner_key FROM members").all();
+    const owners = new Set(known.results.map(x => x.owner_key));
+    const inserts = [];
+    for (const it of source.items.slice(0, 1000)) {
+      if (!it || typeof it.id !== "string" || typeof it.owner !== "string" || !owners.has(it.owner)) continue;
+      if (!it.id.startsWith(it.owner + "-") || it.id.length > 100) continue;
+      if (typeof it.media !== "string" || !/^media\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i.test(it.media) || it.media.includes("..")) continue;
+      if (typeof it.prompt !== "string" || !it.prompt.trim() || it.prompt.length > MAX_PROMPT) continue;
+      const at = typeof it.at === "string" ? it.at : new Date().toISOString();
+      const model = typeof it.model === "string" ? it.model.slice(0, 40) : null;
+      const ord = Number.isInteger(it.ord) ? it.ord : 0;
+      inserts.push(env.DB.prepare("INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES(?,?,?,?,?,?,?)")
+        .bind(it.id, it.owner, it.prompt.trim(), model, at, ord, it.media));
+    }
+    if (inserts.length) await env.DB.batch(inserts);
+  } catch (e) {
+    console.warn("Static gallery sync skipped", e?.message || e);
+  }
+}
 async function apiGallery(request, env) {
-  const [ms, its] = await Promise.all([
+  await syncStaticGallery(env);\n  const [ms, its] = await Promise.all([
     env.DB.prepare("SELECT owner_key,display_name,github_login,avatar_key,legacy_avatar FROM members ORDER BY created_at").all(),
     env.DB.prepare("SELECT id,owner_key,prompt,model,created_at,sort_order,legacy_media,object_key FROM items WHERE deleted_at IS NULL ORDER BY sort_order ASC,created_at DESC").all()
   ]);
