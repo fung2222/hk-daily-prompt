@@ -310,3 +310,12 @@ python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844
 ## 2026-12-25 hotfix — stray upload modal markup
 
 The Chinese and English pages contained a second, obsolete upload-dialog fragment immediately after the new `#upDlg` had already closed. Because that fragment was ordinary document markup (not inside a dialog), it rendered at the bottom of the Rules page on mobile. Removed the complete orphaned fragment from both `index.html` and `en.html`, leaving only the current upload dialog. Also bumped the service-worker cache key from `musea-v3` to `musea-v4` so installed PWAs fetch the corrected HTML. Verify that `#upDlg` occurs once per language page and that legacy upload labels/IDs (`上載作品` orphan, `Upload work` orphan, duplicate `aiShare`, `upPick`, `upFile`, `upBody`) do not occur outside the dialog. Automated Actions checks are expected after push; a real Android browser/PWA interaction pass is still required.
+
+
+## 2026-12-26 — Join queue race-condition fix
+
+Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (plus handover documentation commit `76e9f2827510893af39d97a6d6f0202f4aa86156`).
+- Join issue scan now uses paginated GitHub Issues API rather than a capped 1,000-issue list.
+- Join automation now waits for the exact PR head SHA to receive `musea/trusted-validate=success` from `github-actions[bot]`, rather than guessing the newest workflow_dispatch run (which could belong to a different PR).
+- Before merge it rechecks the PR remains open, targets main, and has not changed head SHA.
+- Still not production-accepted: trusted workflow must first be present on main and exercised; ordinary member uploads still require a deployed GitHub App + Cloudflare Worker gateway and owner-controlled secrets.
