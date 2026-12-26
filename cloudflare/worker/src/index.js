@@ -200,8 +200,8 @@ async function upload(request, env, member) {
   const now = new Date(), date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).format(now).replace(/-/g, "");
   const id = member.owner_key + "-" + date + "-" + randomHex(4), key = "artworks/" + id + ".jpg";
   await env.ARTWORKS.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { owner: member.owner_key } });
-  const max = await env.DB.prepare("SELECT COALESCE(MAX(sort_order),0) AS n FROM items WHERE owner_key=? AND deleted_at IS NULL").bind(member.owner_key).first();
-  const ord = Number(max?.n || 0) + 1, at = now.toISOString();
+  const max = await env.DB.prepare("SELECT COALESCE(MIN(sort_order),0) AS n FROM items WHERE owner_key=? AND deleted_at IS NULL").bind(member.owner_key).first();
+  const ord = Number(max?.n || 0) - 1, at = now.toISOString();
   try {
     await env.DB.prepare("INSERT INTO items(id,owner_key,prompt,model,created_at,sort_order,object_key) VALUES(?,?,?,?,?,?,?)")
       .bind(id, member.owner_key, prompt, model || null, at, ord, key).run();
