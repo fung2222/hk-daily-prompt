@@ -749,3 +749,45 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `manifest.json` `id` 改 `./`；`sw.js` `musea-v40`。**舊已安裝 PWA 要重新「加到主畫面」**（新 origin＝新 app）。
 - 目的：解決 GPT 審核指出「fung2222.github.io 同源可讀 session token」風險。
 
+### 19.17 最終狀態快照（2026-12-26，交 GPT 最後審核用）
+**Live**
+- 網站：`https://musea-gallery.musea-gallery.workers.dev/`（Cloudflare Workers Static Assets；`cloudflare/site/wrangler.toml`＋repo 根目錄 `.assetsignore`）
+- 舊網址 `https://fung2222.github.io/musea-gallery/`：`index.html`／`en.html` 開頭 script 偵測 `fung2222.github.io` → 清舊 SW → `location.replace` 去新網域（已實測）。
+- API：`https://musea-gallery-api.musea-gallery.workers.dev`（`/health` 200）；`data/backend.json` 指向它；前端只接受此 host。
+- `sw.js`：`musea-v40`；`manifest.json` `id: "./"`。
+
+**Cloudflare 資源（帳戶 `Fung22222@gmail.com's Account`／`0af2f3f75f4b47f9a9370996ff0caa90`）**
+- Worker 1：`musea-gallery`（靜態網站，workers.dev）。
+- Worker 2：`musea-gallery-api`（API：`ALLOWED_ORIGINS="https://musea-gallery.musea-gallery.workers.dev,https://fung2222.github.io"`；`GITHUB_CLIENT_ID=Ov23livu2nRr0ePBcQ8G`；secrets `GITHUB_CLIENT_SECRET`、`SESSION_SECRET` 只存 Cloudflare／NAS `/opt/data/.secrets/` 600）。
+- D1 `musea-gallery`（id `10a161f6-a1f6-40c3-b2bb-0f0e42d32353`）：migrations 0001／0002／0003 已 apply；members 2（roy 228278311、nyck 352342935）；items 17。
+- KV `musea-gallery-oauth`（`OAUTH_KV`，OAuth state 已改 D1，呢個 binding 而家冇用）、KV `musea-gallery-artworks`（`ARTWORKS` 存圖片 bytes，免費 1GB）。
+- R2：未啟用（要信用卡）；存圖用 KV adapter `artworks(env)`。
+- GitHub OAuth App：`MUSEA Gallery`（fung2222）／callback `https://musea-gallery-api.musea-gallery.workers.dev/auth/callback`／scope `read:user`／device flow off。
+
+**已驗證（2026-12-26 實測）**
+- 新網域：畫廊由 API 載入 17 件、成員 Roy／Nyck；`/en.html`、`manifest.json`、`/data/backend.json`、`/media/...jpg` 全部 200。
+- 新網域 GitHub 登入：popup → Authorize → session token（`owner:roy`）→「GitHub 登入成功，歡迎 Roy」（D1 `oauth_states` 原子消耗版）。
+- 舊網址轉址：實測由 `fung2222.github.io/musea-gallery` 轉去新網域。
+- 手機選相上載（live、Chrome）：9:16 JPEG →「上載成功」→ 畫廊 18 → 刪除 → 17。
+- API 直測：改 prompt／排序／頭像 200；nyck 改、刪、排 roy 作品 403；PNG 415；非 9:16 400；>2MB 413；空 prompt 400；每日上限 429；壞 state 400。
+- `validate` ✅、`worker-validate`（已加 main push）✅、Pages ✅（最新 main `90b9565` 之後嘅 commit 見 git log）。
+- GPT 審核 P1/P2 修正已合併（PR #21）：guard 保護 `cloudflare/`＋`data/backend.json`（`ProtectedBackendPathsTests`）；D1 oauth state；原子每日上限；128-bit ID；JPEG EOI；頭像 60s／作品 3600s 快取；revoke 一定執行＋檢查；前端 Worker host allowlist＋`event.source`；會員名 escHtml。
+
+**未做／已知限制（要誠實交底）**
+- 真 Android／iPhone 裝置未做最終驗收（用 headless Chrome＋NAS Chrome 模擬）。
+- Nyck 本人未試過新網域登入／上載。
+- 「AI 經 repo 加新作品 → `/api/gallery` static sync 自動匯入」未用新作品實測（邏輯已存在；下次每日任務會自然驗證）。
+- 已加到手機主畫面的舊 PWA（舊 host）要重新加；session 要重新登入。
+- `pull_request_target` 仍被 GitHub public-repo 預設政策擋 → PR 自動 trusted 驗證唔會自動跑（`workflow_dispatch` 手動跑已證 success）。
+- Session 12 小時無伺服器撤銷；`sort_order` 同時排序有 race；KV 免費 1GB（約 3,000 張）滿要再諗；`OAUTH_KV` unused；JPEG 未真正 decode 只驗結構／尺寸。
+- 舊 `HANDOVER.md` 舊段落保留歷史，最新以 docs 第 19 節為準。
+
+**回滾**
+- 前端：`git revert` 相應 merge commit；或 `wrangler delete --name musea-gallery`（舊 GitHub Pages 仍可轉址／直接用返 Pages 版本）。
+- API：`wrangler delete --name musea-gallery-api`；D1／KV 可用 migrations＋`data/gallery.json` 重建（未有任何只有雲端先有嘅作品）。
+- 網域：`data/backend.json` 改返 placeholder 即前端變「未部署」狀態。
+
+**重新部署指令（NAS，wrangler 喺 /tmp/musea-cf/cloudflare/worker/node_modules/.bin/wrangler）**
+- API：`cd cloudflare/worker && wrangler deploy`；migration：`wrangler d1 migrations apply musea-gallery --remote`。
+- 網站：`cd cloudflare/site && wrangler deploy`（assets 由 repo 根目錄 upload）。
+
