@@ -347,3 +347,13 @@
 - 「加到手機主畫面」：`manifest.json`、`sw.js`、`media/icon-180/192/512.png`。
 - 權限：`en.html`、`manifest.json`、`sw.js` 加入 guard 保護；`join.py` 同時接受英文欄位名。
 - Roy 五件作品依畫面補回豐富提示詞（`data/gallery.json`）。
+
+
+## 2026-12-26 — Secure member backend (Cloudflare Worker)
+- Replace browser-held GitHub PAT mutation paths in both Traditional Chinese and English pages with GitHub OAuth sign-in and short-lived session tokens held in sessionStorage.
+- Add Cloudflare Worker API, D1 schema and one-time seed for the current 2 members / 17 works; existing Pages media and avatar URLs are preserved.
+- New uploads and avatars are stored in a private R2 bucket. Members are mapped by immutable GitHub numeric ID; the server ignores client-supplied owner identity.
+- Server-side ownership checks now cover upload, avatar replacement, prompt edits, delete and reorder. New works appear at the top of the member gallery.
+- Add 2 MB JPEG / 9:16 / prompt length checks, 20 uploads per member per rolling 24 hours, single-use OAuth state cookie and 12-hour signed sessions.
+- Add Worker syntax, bilingual inline-JS, gallery validator, Guard and D1 seed regression tests.
+- Deployment remains pending: Cloudflare resources, GitHub OAuth App and Worker secrets must be created by the owner; then update data/backend.json with the actual Worker URL and run integration / real-device tests.
