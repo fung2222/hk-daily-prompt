@@ -57,10 +57,11 @@ After deployment:
 - OAuth state is single-use, browser-bound by an HttpOnly/Secure/SameSite=Lax cookie, and expires after 10 minutes in KV.
 - Identity is bound to the immutable GitHub numeric user ID and a server-side member row; client-supplied owner IDs are ignored.
 - Each member can only edit, delete, reorder or replace their own avatar.
+- The host's existing AI agent may still commit new work records and images to main; the Worker imports only new valid items for known members. Ordinary members use the secure website upload API.
 - Uploads accept JPEG only, <=2 MB, minimum dimensions, near-9:16 ratio, prompt <=2,000 characters, and at most 20 new works per member per rolling 24 hours.
 - R2 stays private; Worker streams only registered, non-deleted artwork and avatars.
 - Members need no repository write permission, PAT, or collaborator role.
-- Existing members are seeded with their immutable numeric GitHub IDs; mutable usernames are never used to claim an existing owner.
+- Existing members are seeded with their immutable numeric GitHub IDs; mutable usernames are never used to claim an existing owner. The STATIC_GALLERY_URL variable points to the raw main-branch gallery JSON; only new items with an already-registered owner are imported.
 
 ## Important deployment boundary
 
