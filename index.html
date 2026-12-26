@@ -1588,8 +1588,13 @@ button:focus-visible,a:focus-visible{
   };
   $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
   $("#apGo").onclick = function () {
-    $("#apMsg").textContent = "正在開啟 GitHub。請使用自己的帳號登入（如未登入），然後按 Create issue 提交；不需要安裝 GitHub App。";
-    window.open(joinIssueUrl(), "_blank", "noopener");
+    if (apiReady()) {
+      dlgClose($("#applyDlg"));
+      openDlg("#tokDlg"); startOAuth();
+    } else {
+      $("#apMsg").textContent = "安全登入服務尚未部署，暫時使用舊版 GitHub 申請流程。";
+      window.open(joinIssueUrl(), "_blank", "noopener");
+    }
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
