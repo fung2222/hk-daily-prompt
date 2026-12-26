@@ -69,24 +69,30 @@ function ownerSlug(login) {
   return s.slice(0, 20).replace(/[-_]+$/g, "") || "user";
 }
 async function identifyMember(db, user) {
-  const found = await db.prepare("SELECT owner_key, display_name, github_login FROM members WHERE github_id=?").bind(String(user.id)).first();
-  if (found) return found;
-  // Match seeded legacy members by login once, then bind the immutable numeric GitHub ID.
-  const legacy = await db.prepare("SELECT owner_key, display_name, github_login FROM members WHERE lower(github_login)=lower(?)").bind(user.login).first();
+  const numericId = String(user.id);
+  const display = String(user.name || user.login || "MUSEA member").replace(/[<>]/g, "").trim().slice(0, 40) || user.login;
+  const found = await db.prepare("SELECT owner_key,display_name,github_login FROM members WHERE github_id=?").bind(numericId).first();
+  if (found) {
+    await db.prepare("UPDATE members SET github_login=?,display_name=? WHERE owner_key=?").bind(user.login, display, found.owner_key).run();
+    return { owner_key: found.owner_key, display_name: display, github_login: user.login };
+  }
+  // Match seeded legacy records by login once, then bind the immutable numeric GitHub ID.
+  const legacy = await db.prepare("SELECT owner_key FROM members WHERE lower(github_login)=lower(?)").bind(user.login).first();
   if (legacy) {
-    await db.prepare("UPDATE members SET github_id=? WHERE owner_key=?").bind(String(user.id), legacy.owner_key).run();
-    return legacy;
+    await db.prepare("UPDATE members SET github_id=?,github_login=?,display_name=? WHERE owner_key=?")
+      .bind(numericId, user.login, display, legacy.owner_key).run();
+    return { owner_key: legacy.owner_key, display_name: display, github_login: user.login };
   }
   const base = ownerSlug(user.login);
-  let owner = base, suffix = 2;
-  while (await db.prepare("SELECT owner_key FROM members WHERE owner_key=?").bind(owner).first()) {
-    const tail = "-" + suffix++;
-    owner = base.slice(0, 20 - tail.length).replace(/[-_]+$/g, "") + tail;
+  for (let suffix = 1; suffix < 1000; suffix++) {
+    const tail = suffix === 1 ? "" : "-" + suffix;
+    const owner = base.slice(0, 20 - tail.length).replace(/[-_]+$/g, "") + tail;
+    await db.prepare("INSERT OR IGNORE INTO members(owner_key,github_id,github_login,display_name,created_at) VALUES(?,?,?,?,?)")
+      .bind(owner, numericId, user.login, display, new Date().toISOString()).run();
+    const inserted = await db.prepare("SELECT owner_key,display_name,github_login FROM members WHERE github_id=?").bind(numericId).first();
+    if (inserted) return inserted;
   }
-  const display = String(user.name || user.login || owner).replace(/[<>]/g, "").trim().slice(0, 40) || owner;
-  await db.prepare("INSERT INTO members(owner_key,github_id,github_login,display_name,created_at) VALUES(?,?,?,?,?)")
-    .bind(owner, String(user.id), user.login, display, new Date().toISOString()).run();
-  return { owner_key: owner, display_name: display, github_login: user.login };
+  throw new Error("Unable to allocate a unique gallery owner key");
 }
 async function requireMember(request, env) {
   const s = await readSession(request, env);
