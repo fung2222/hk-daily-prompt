@@ -636,7 +636,7 @@ button:focus-visible,a:focus-visible{
 <dialog id="tokDlg">
   <div class="dscroll">
     <div class="utitle">GitHub 金鑰</div>
-    <p class="upr">用作修改提示詞、更換頭像、推至最前、拖拉排序及手機直接上載。只儲存於你的手機。Fine-grained token：只選 fung2222/musea-gallery，權限 Contents: Read and write。</p>
+    <p class="upr">只接受 github_pat_ Fine-grained Token。注意：Token 只限制授權範圍，不會令普通會員自動取得 Repository 寫入權限；目前安全伺服器上載入口尚未啟用。Token 會存於 localStorage，並非加密保險箱；同源惡意 JavaScript 或瀏覽器擴充功能可能讀取，公用／共用裝置請勿保存，使用後清除。</p>
     <div class="uplabel">貼上金鑰</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
     <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">儲存金鑰</button><button type="button" class="ghost" id="tokClear">清除已保存金鑰</button><button type="button" class="ghost" id="tokCancel">取消</button></div>
@@ -1213,7 +1213,7 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
-  function tokenLooksOk(t) { return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(t) && t.length >= 20; }
+  function tokenLooksOk(t) { return /^github_pat_/.test(t) && t.length >= 20; }
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
@@ -1499,7 +1499,7 @@ button:focus-visible,a:focus-visible{
       var raw = (j && j.message) || ("HTTP " + res.status);
       var msg = raw;
       if (res.status === 401) msg = "金鑰無效或已過期，請重新輸入 GitHub 金鑰。";
-      else if (res.status === 403) msg = "金鑰權限不足或已達 GitHub 限額：請確認 token 有本 repo 的 Contents: Read and write 權限。（" + raw + "）";
+      else if (res.status === 403) msg = "此帳號可能沒有 Repository 寫入權限；Fine-grained Token 不會提升 GitHub 帳號權限，而且 main 受 PR 規則保護。普通會員請勿反覆建立 Token 或把 Token 交給 AI。（" + raw + "）";
       else if (res.status === 404) msg = "找不到資源：請確認金鑰已授權 fung2222/musea-gallery。（" + raw + "）";
       else if (res.status === 409 || res.status === 422) msg = "資料衝突，請重試。（" + raw + "）";
       var err = new Error(msg);
@@ -1623,7 +1623,7 @@ button:focus-visible,a:focus-visible{
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
       var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
-      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "金鑰格式不正確（應以 github_pat_ 或 ghp_ 開頭）"; return; }
+      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "金鑰格式不正確（只接受 github_pat_ Fine-grained Token）"; return; }
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
       if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "請先填寫 GitHub 金鑰"; return; }
       var pr = ($("#upPrompt").value || "").trim();
@@ -1875,7 +1875,7 @@ button:focus-visible,a:focus-visible{
   $("#tokGo").onclick = function () {
     var v = cleanToken($("#tokIn").value);
     if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("請輸入金鑰"); return; }
-    if (!tokenLooksOk(v)) { toast("金鑰格式不正確（應以 github_pat_ 或 ghp_ 開頭）"); return; }
+    if (!tokenLooksOk(v)) { toast("金鑰格式不正確（只接受 github_pat_ Fine-grained Token）"); return; }
     localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("金鑰已儲存"); paintProfile();
   };
   $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("已清除此裝置保存的金鑰"); paintProfile(); };
