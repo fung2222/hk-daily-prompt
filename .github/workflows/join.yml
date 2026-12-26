@@ -1,8 +1,6 @@
 name: join
 
 on:
-  push:
-    branches: [security/trusted-pr-validation-media-ownership]
   issues:
     types: [opened, reopened]
   schedule:
