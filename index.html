@@ -489,7 +489,7 @@ button:focus-visible,a:focus-visible{
       <p>從手機選擇圖片，預覽及自動裁切為 9:16，再填寫提示詞後上載。</p>
       <button class="uopt first" id="upPick" type="button"><b>選擇手機圖片</b><span>選相 → 預覽裁切 → 填寫提示詞 → 上載</span></button>
       <input type="file" id="upFile" accept="image/*" style="display:none">
-      <p class="upnote">目前普通會員尚未有安全上載通道。此直接上載只適用於主持具 main bypass 權限的帳號；Fine-grained Token 不會令普通會員取得 Repository 寫入權限。伺服器端上載代理啟用前，請勿為此建立 Token 或交給 AI。</p>
+      <p class="upnote">使用 GitHub 帳戶登入後，可透過安全伺服器上載作品；不需要 GitHub Token 或 Repository 寫入權限。若登入服務尚未啟用，請稍後再試。</p>
     </section>
     <section class="upload-choice">
       <div class="choice-kicker">03 · 先寫提示詞</div>
@@ -579,8 +579,8 @@ button:focus-visible,a:focus-visible{
 
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained Token；只限制授權範圍，不會令帳號取得 Repository 寫入權限。</p>
-      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以協助構思及創作提示詞；普通會員的圖片上載通道尚未啟用</li><li>加入：點按「新使用者？申請加入」，使用自己的 GitHub 帳號登入並提交；系統自動識別帳號、產生 owner key，無需安裝 GitHub App，通常約 1 分鐘加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>普通會員目前未能透過 AI 或手機直接上載作品；可以先用 AI 創作並保存提示詞。安全伺服器端上載代理啟用後才會開放。</li><li>如果 AI 未能完成上載：不要要求使用者提供 GitHub Token，也不要聲稱已上載；只交付最終提示詞，並說明普通會員上載代理尚未啟用</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+  <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝系統按帳號自動產生的畫廊身份；登入由安全伺服器處理，不需要提供 GitHub Token 或 Repository 權限。</p>
+      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以協助構思及創作提示詞；作品上載使用網站內的 GitHub 安全登入及伺服器通道</li><li>加入：點按「新使用者？申請加入」，使用自己的 GitHub 帳號登入；系統自動識別帳號及產生 owner key，無需安裝 GitHub App 或申請 Repository 權限</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>手機上載：先用 GitHub 帳戶登入，再選擇相片及填寫提示詞；系統由伺服器驗證身份及儲存作品，無需 Token。</li><li>AI 協助：不要要求使用者提供 GitHub Token。請使用者返回 MUSEA 網站登入並透過上載介面提交；若網站顯示服務尚未啟用，便如實說明，絕不可聲稱已上載</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：目前可分享提示詞；普通會員的圖片上載功能待安全伺服器端代理啟用。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
