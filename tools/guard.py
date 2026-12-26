@@ -17,7 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "fung2222"                      # 主持（唯一可以改架構）
-# 受信任嘅自動化（join workflow 用 GITHUB_TOKEN 推；workflow 本身受 CODEOWNERS 保護）
+# 自動化帳號不再享有全域信任；github-actions[bot] 只可通過 join_bot_change_errors() 專用限制。
 TRUSTED = {HOST.lower()}
 
 # 只有主持可以改嘅路徑（前綴／檔名）
