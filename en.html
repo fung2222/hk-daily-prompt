@@ -358,6 +358,9 @@ button:focus-visible,a:focus-visible{
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 
+.avacrop{display:flex;justify-content:center;margin:10px 0}
+.avacrop canvas{width:220px;height:220px;border-radius:50%;background:#000;border:1px solid var(--line);touch-action:none;cursor:grab}
+.avazoom{width:100%;accent-color:var(--acc2)}
 </style>
 </head>
 <body>
@@ -694,6 +697,16 @@ button:focus-visible,a:focus-visible{
   </div>
   <button class="dlgclose" id="whoClose" type="button">Close</button>
 </dialog>
+<dialog id="avaDlg">
+  <div class="dscroll">
+    <div class="utitle">Adjust avatar</div>
+    <p class="upr">Drag the photo to position it, use the slider to zoom.</p>
+    <div class="avacrop"><canvas id="avaCv" width="256" height="256"></canvas></div>
+    <input type="range" id="avaZoom" min="1" max="3" step="0.01" value="1" class="avazoom" aria-label="Zoom">
+    <div class="vrow" style="margin-top:14px"><button type="button" id="avaSave">Save avatar</button><button type="button" class="ghost" id="avaCancel">Cancel</button></div>
+  </div>
+</dialog>
+
 
 <div id="toast"></div>
 
@@ -1826,7 +1839,49 @@ button:focus-visible,a:focus-visible{
   };
   $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
   $("#profAvaBtn").onclick = function () { if (!me) { askWho(); return; } $("#profAvaFile").value = ""; $("#profAvaFile").click(); };
-  $("#profAvaFile").onchange = function () { var f = this.files && this.files[0]; if (f) saveAvatar(f); };
+
+  /* ---- 頭像裁切：拖動＋縮放 ---- */
+  var AVA = { img: null, url: "", zoom: 1, ox: 0, oy: 0, drag: null };
+  function avaDraw() {
+    var cv = $("#avaCv"); if (!cv || !AVA.img) return;
+    var ctx = cv.getContext("2d"); ctx.clearRect(0, 0, 256, 256);
+    var base = Math.max(256 / AVA.img.width, 256 / AVA.img.height);
+    var s = base * AVA.zoom, w = AVA.img.width * s, h = AVA.img.height * s;
+    var mx = Math.max(0, (w - 256) / 2), my = Math.max(0, (h - 256) / 2);
+    AVA.ox = Math.max(-mx, Math.min(mx, AVA.ox)); AVA.oy = Math.max(-my, Math.min(my, AVA.oy));
+    ctx.drawImage(AVA.img, 128 - w / 2 + AVA.ox, 128 - h / 2 + AVA.oy, w, h);
+  }
+  function avaOpen(file) {
+    if (!$("#avaDlg")) { saveAvatar(file); return; }
+    if (AVA.url) { try { URL.revokeObjectURL(AVA.url); } catch (e) {} }
+    AVA.url = URL.createObjectURL(file); AVA.zoom = 1; AVA.ox = 0; AVA.oy = 0;
+    var im = new Image();
+    im.onload = function () { AVA.img = im; if ($("#avaZoom")) $("#avaZoom").value = "1"; openDlg("#avaDlg"); avaDraw(); };
+    im.onerror = function () { toast("無法讀取相片"); };
+    im.src = AVA.url;
+  }
+  function avaBind() {
+    var cv = $("#avaCv"); if (!cv) return;
+    function pt(e) { var r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * 256 / r.width, y: (e.clientY - r.top) * 256 / r.height }; }
+    cv.addEventListener("pointerdown", function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} var p = pt(e); AVA.drag = { x: p.x, y: p.y }; });
+    cv.addEventListener("pointermove", function (e) { if (!AVA.drag) return; e.preventDefault(); var p = pt(e); AVA.ox += p.x - AVA.drag.x; AVA.oy += p.y - AVA.drag.y; AVA.drag = p; avaDraw(); });
+    var up = function () { AVA.drag = null; };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+    if ($("#avaZoom")) $("#avaZoom").oninput = function () { AVA.zoom = parseFloat(this.value) || 1; avaDraw(); };
+    if ($("#avaCancel")) $("#avaCancel").onclick = function () { dlgClose($("#avaDlg")); };
+    if ($("#avaSave")) $("#avaSave").onclick = function () {
+      var c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+      c2.getContext("2d").drawImage($("#avaCv"), 0, 0);
+      c2.toBlob(function (b) {
+        if (!b) { toast("無法壓縮頭像"); return; }
+        dlgClose($("#avaDlg"));
+        saveAvatar(new File([b], "avatar.jpg", { type: "image/jpeg" }));
+      }, "image/jpeg", 0.9);
+    };
+  }
+
+  avaBind();
+  $("#profAvaFile").onchange = function () { var f = this.files && this.files[0]; if (f) avaOpen(f); };
   $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };

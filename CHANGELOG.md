@@ -6,6 +6,8 @@
 
 - 2026-12-26 修 join 顯示名 bug：舊成員申請時顯示名留空會蓋走原名（roy name 被改 fung2222）→ 已還原 Roy；`join.py` 改成「留空＝不改名」、新成員留空才用 GitHub 名；申請提示加「手機彈去 GitHub app 按返回」；sw musea-v35。
 
+- 2026-12-26 頭像上載加裁切彈窗：選圖後可拖動移位＋滑桿縮放（1–3×），圓形預覽，儲存後照舊 256×256 圓頭像；中英同步；sw musea-v36。
+
 ## 2026-12-25 — Repo rename 後續安全修正
 - 英文版 GitHub API 錯誤提示與中文版同步，對 401／403／404／409／422 顯示可操作訊息，保留狀態碼供程式判斷。
 - Service Worker 啟用時只清理名稱以 `musea-` 開頭的舊快取，避免刪除同一個 `github.io` origin 下其他 GitHub Pages 專案的 Cache Storage。

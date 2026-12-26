@@ -553,3 +553,9 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 修正：`join.py` 分開 `raw_name`；舊成員只會在有填顯示名才改名；新成員留空才 fallback GitHub login。已還原 `roy.name = "Roy"`。
 - 申請提示加「手機彈去 GitHub app → 完成後按返回瀏覽器」。
 - 未解：`roypig` 未建立（同一 GitHub 帳號只能對應一個 key；要試新 key 要用另一個 GitHub 帳號）。
+
+### 18.11 頭像裁切（2026-12-26）
+- 新 dialog `#avaDlg`：`#avaCv` 256×256 圓形預覽 canvas（顯示 220px）、`#avaZoom` 滑桿 1–3×、pointer 拖動移位、`#avaSave`／`#avaCancel`。
+- `#profAvaFile.onchange` → `avaOpen(file)`；儲存時 canvas → JPEG → 舊 `saveAvatar()` 流程（256×256、GitHub 上載不變）。
+- 測試（390×844 headless）：DataTransfer 選檔 → 彈窗開、canvas 220px、拖動＋縮放 value 2 運作、取消關閉、無 JS error。
+- 未驗：真手機上載一次（需 token）。
