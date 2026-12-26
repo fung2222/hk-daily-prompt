@@ -587,7 +587,7 @@ button:focus-visible,a:focus-visible{
       <details class="sec"><summary>Ways to explore the gallery</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first. In “My Gallery”, new works without an <code>ord</code> value appear first by newest timestamp; works with an <code>ord</code> value keep their manual order. You can long-press to reorder or open your photo and tap “Move to top”. There is no permanent pin.</p></details>
-      <details class="sec"><summary>Rights</summary><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; <code>members</code> can only be changed by the host. Changes beyond your rights are blocked by the guard.</p></details>
+      <details class="sec"><summary>Rights</summary><p>Only your own works can be edited or deleted; others' works can only be viewed and their prompts copied. Each person may edit only their own items and files; new <code>members</code> may be added only by the host or the narrowly scoped join automation. Players cannot edit member records. Changes beyond your rights are blocked by the guard.</p></details>
       <details class="sec"><summary>Forbidden</summary><p>Editing others' works, changing architecture/layout, adding trackers/ads/external scripts, changing logo or colours, force-push, rewriting others' commits, deleting <code>.github/</code>.</p></details>
 
       </div></div>
@@ -986,7 +986,7 @@ button:focus-visible,a:focus-visible{
     var segs = '<div class="wleyebrow">MUSEA GALLERY · GETTING STARTED<span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div><div class="wlsegs">';
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
     segs += '</div>';
-    var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","Your details","One-tap join","Done"][WL_I] + '</div>';
+    var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","GitHub sign-in","One-tap join","Done"][WL_I] + '</div>';
     var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Tap “Continue with GitHub” to open the join form. Sign in with your own GitHub account and submit; your owner key is generated automatically. No GitHub mobile app or individual host approval is required.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep">' + TX[0] + '</div>';
