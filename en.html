@@ -594,7 +594,7 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a Fine-grained Token; it limits token scope but does not grant repository write access to the account.</p>
+  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your automatically assigned gallery identity. Sign-in and artwork management are handled by the secure server; no GitHub token or repository write access is required.</p>
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
       <details class="sec"><summary>How content is defined</summary><p>You (the user) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
       <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
@@ -606,7 +606,7 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbPromptClose" type="button">Close</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a Fine-grained Token; it limits token scope but does not grant repository write access to the account.</p>
+  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your automatically assigned gallery identity. Sign-in and artwork management are handled by the secure server; no GitHub token or repository write access is required.</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the user's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <details class="sec"><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>AI image format</b>: 9:16 portrait (recommended 1080×1920), JPG only, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>. Manual phone uploads may use PNG / JPG / WebP.<br>
@@ -801,7 +801,7 @@ button:focus-visible,a:focus-visible{
       + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\n"
       + "7. For multiple works use -01, -02, -03… and create a separate item for each.\n"
       + "Stop: when I ask to stop, disable my own enabled field and commit the change.\n"
-      + "If you cannot generate an image or write to GitHub, do not submit or fake anything. Do not ask for a GitHub token or direct upload from an ordinary member. Return only the final prompt and explain that the secure upload gateway is not enabled yet.\n"
+      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.\n"
       + "Do not modify index.html, CSS, tools/, members or other people's works.";
   }
   function autoOffText() {
@@ -1062,7 +1062,7 @@ button:focus-visible,a:focus-visible{
       + "3. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; ordinary members have no configured fork-to-PR upload flow; return the prompt only.\n"
       + "Do not modify index.html, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or write to GitHub, do not submit or fake anything. Do not ask for a GitHub token or direct upload from an ordinary member. Return only the final prompt and explain that the secure upload gateway is not enabled yet.";
+      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
@@ -1397,7 +1397,7 @@ button:focus-visible,a:focus-visible{
       + "5. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
       + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\n"
       + "Do not modify index.html, CSS, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or write to GitHub, do not submit or fake anything. Do not ask for a GitHub token or direct upload from an ordinary member. Return only the final prompt and explain that the secure upload gateway is not enabled yet.\n"
+      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.\n"
       + "Report only steps actually completed and the commit/PR; never claim success falsely.";
   }
 
