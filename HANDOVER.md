@@ -329,3 +329,15 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 - Temporary branch-only push triggers used for syntax/smoke validation have been removed.
 - Do not set a global 1-approval rule blindly: it blocks the automated membership PR unless a narrowly controlled exception is designed. Preserve PR-required protection; after main trusted validation is proven, require the `musea/trusted-validate` status.
 - Main and Pages are unchanged. The ordinary-member upload gateway is still not deployed; no friend should be told mobile upload is ready. Full production launch requires GitHub App + Cloudflare Worker setup, secrets, integration and real-device tests.
+
+
+## 2026-12-26 — Secure Cloudflare backend implementation
+
+- Added cloudflare/worker/src/index.js, D1 migrations, one-time seed and Wrangler config. Existing gallery is seeded (2 members, 17 works); legacy GitHub Pages media paths and the existing Roy avatar remain intact.
+- New members are auto-provisioned on first GitHub OAuth sign-in. Identity is bound to GitHub numeric user ID; login changes update the existing member row. No repo collaborator access or PAT is required.
+- D1 stores new work metadata and member identity; private R2 stores new JPEG works and avatars. Public gallery reads combine all members/items from D1.
+- Frontend index.html and en.html now use the Worker API for upload, avatar, prompt edit, delete and reorder. Browser-held GitHub PAT writer code was removed. OAuth session is stored in sessionStorage for 12 hours.
+- Worker validates JPEG, 2 MB max, minimum dimensions, near-9:16 ratio, prompt max 2,000 chars and max 20 uploads/member/24h. API verifies ownership server-side for every write.
+- Added .github/workflows/worker-validate.yml; latest full branch smoke run must be checked from Actions before accepting this branch.
+- NOT DEPLOYED: data/backend.json intentionally contains a placeholder Worker URL. Owner must create Cloudflare D1/R2/KV, create GitHub OAuth App, set GITHUB_CLIENT_SECRET and SESSION_SECRET as Worker secrets, apply migrations, deploy, then replace the placeholder URL. No secrets should be pasted into chat or committed.
+- Main and live Pages remain unchanged. Do not invite friends until Worker + Pages config are deployed and end-to-end tests (login, join, upload, edit, delete, reorder, avatar, cross-account denial) pass on mobile browsers.
