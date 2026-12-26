@@ -1,34 +1,20 @@
-name: 申請加入
-
-description: 想加入 MUSEA Gallery 玩？
-title: "申請加入："
-labels: ["join"]
+name: 加入 MUSEA Gallery
+description: 使用 GitHub 帳號登入後，一步申請加入共用畫廊。
+title: "加入 MUSEA Gallery"
 body:
   - type: markdown
     attributes:
       value: |
-        填下面三項就得。撳 **Submit** 之後等主持加 `approved` label；批准後大約 1 分鐘會自動加你入去，之後就可以上載相。
-  - type: input
-    id: github
-    attributes:
-      label: GitHub 登入名（唔記得可以留空）
-      description: 你嘅 GitHub username（唔係顯示名）；留空會自動用你開 issue 個 GitHub 帳號
-      placeholder: "example"
-    validations:
-      required: false
-  - type: input
-    id: key
-    attributes:
-      label: 想用嘅 owner key
-      description: 2–20 個字，細楷英文／數字／- _（例 roy、friend、abc123）。會記喺每張你上載嘅相
-      placeholder: "abc123"
-    validations:
-      required: true
+        只需使用你自己的 GitHub 帳號提交即可，不用安裝 GitHub 手機 App。
+        系統會自動識別你的 GitHub 登入帳號，並建立不重複的 owner key。
+        以下顯示名稱可以留空；一般申請會自動處理，不需要主持逐個批准。
+        ---
+        Submit with your own GitHub account. The system identifies your GitHub login and generates a unique owner key. Display name is optional.
   - type: input
     id: name
     attributes:
-      label: 顯示名（可以唔填）
-      description: 網站上作者名顯示呢個；唔填就用你 GitHub 名
-      placeholder: "阿明"
+      label: 顯示名稱 / Display name (optional)
+      description: 留空會使用你的 GitHub 帳號名稱。 / Leave blank to use your GitHub login.
+      placeholder: 例如：阿明 / e.g. Alex
     validations:
       required: false
