@@ -1372,19 +1372,14 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 上載 ---- */
   function aiPromptText() {
-    var o = me;
-    return "請為我創作並上載一件作品至 MUSEA Gallery。\n"
-      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md（最頂最新）及網站「規則」頁的 AI 手冊；需要提示詞寫作參考時才閱讀提示詞手冊。\n"
-      + "我的 owner：" + o + "\n"
-      + "1. 創作 9:16 直幅（1080×1920）手機桌布；題材按我的要求，未指定才由你自選。\n"
-      + "2. 撰寫完整提示詞（題材、構圖、光線、鏡頭、色調、畫風及比例），prompt 必填。\n"
-      + "3. 必須填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
-      + "4. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。id 為不含副檔名的檔名。\n"
-      + "5. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
-      + "6. 執行 python3 tools/validate.py 並確認 OK；git add → commit（gallery " + o + ": <提示詞首 20 字>）→ push。沒有寫入權限時 fork → Pull Request。\n"
-      + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
-      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。\n"
-      + "完成後只回報已實際完成的步驟及 commit／PR，不得虛報。";
+    var o = me || "roy", host = o === "roy";
+    return "請為我創作一件 9:16 手機桌布，並提供完整提示詞。\n"
+      + "我的 MUSEA owner：" + o + "\n"
+      + "題材及要求以我的對話為準；prompt 必須完整，model 必須填實際使用的大模型名稱。輸出 JPEG 1080×1920，≤2MB。\n"
+      + (host
+        ? "主持 Roy：若你確實有 GitHub Repository 寫入權限，可按 AI 手冊將新圖片及 item 寫入 main；Worker 會同步新作品。若沒有寫入權限，不要索取 Token，交付圖片及提示詞讓我經網站上載。\n"
+        : "普通會員：不要修改 GitHub Repository 或 data/gallery.json，不要要求 Token。請交付圖片及完整提示詞，讓我登入 MUSEA 網站自行上載。\n")
+      + "不得修改 index.html、CSS、tools/、members 或他人作品；不可虛報已上載。";
   }
 
   function markOpt(id) {
