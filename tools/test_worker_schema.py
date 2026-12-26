@@ -22,6 +22,8 @@ class WorkerSchemaTests(unittest.TestCase):
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM items").fetchone()[0], 17)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM items WHERE owner_key='roy'").fetchone()[0], 17)
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM items WHERE legacy_media IS NOT NULL").fetchone()[0], 17)
+        self.assertEqual(self.db.execute("SELECT github_id FROM members WHERE owner_key='roy'").fetchone()[0], "228278311")
+        self.assertEqual(self.db.execute("SELECT github_id FROM members WHERE owner_key='nyck'").fetchone()[0], "352342935")
 
     def test_existing_member_avatar_is_preserved(self):
         row = self.db.execute("SELECT legacy_avatar FROM members WHERE owner_key='roy'").fetchone()
