@@ -163,7 +163,7 @@ async function authCallback(request, env) {
   // Revoke the short-lived OAuth access token immediately after identity lookup.
   try {
     const basic = btoa(env.GITHUB_CLIENT_ID + ":" + env.GITHUB_CLIENT_SECRET);
-    await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/grant", {
+    await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/token", {
       method: "DELETE", headers: { authorization: "Basic " + basic, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "MUSEA-Gallery" },
       body: JSON.stringify({ access_token: td.access_token })
     });
