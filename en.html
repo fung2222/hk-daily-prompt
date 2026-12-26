@@ -412,7 +412,7 @@ button:focus-visible,a:focus-visible{
 
     <button class="joincard" id="btnApply" type="button">
       <b>New here? Apply to join<i>→</i></b>
-      <span>Enter your desired owner key (GitHub username can be left blank — your issue account is used); you are added about 1 minute after the host approves.</span>
+      <span>Sign in with your GitHub account and submit; your owner key is generated automatically. No GitHub mobile app is required.</span>
     </button>
     <div class="rules">
       <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
@@ -519,17 +519,10 @@ button:focus-visible,a:focus-visible{
 <!-- 申請加入 -->
 <dialog id="applyDlg">
   <div class="dscroll">
-    <div class="utitle">Apply to join MUSEA Gallery</div>
-    <p class="upr">Opens a GitHub issue (GitHub login required). After you submit, the host adds the <code>approved</code> label on the issue; about a minute after approval you are added and your owner key is replied on the issue.</p>
-    <div class="uplabel">GitHub login</div>
-    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="Your GitHub username">
-    <div class="uplabel">Desired owner key (2–20 chars, lowercase letters/digits/- _)</div>
-    <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="e.g. abc123">
-    <div class="uplabel">Display name (optional)</div>
-    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="Shown as the author name">
+    <div class="utitle">Join MUSEA Gallery</div>
+    <p class="upr">Continue to GitHub to sign in and submit the join form. Your GitHub account is detected automatically and your owner key is generated for you. Display name is optional. <b>No GitHub mobile app or individual host approval is required.</b></p>
     <div class="vrow" style="margin-top:16px">
-      <button type="button" id="apGo">Open GitHub application</button>
-      <button type="button" class="ghost" id="apCopy">Copy application text</button>
+      <button type="button" id="apGo">Continue with GitHub</button>
     </div>
     <div class="ucopied" id="apMsg"></div>
   </div>
@@ -590,7 +583,7 @@ button:focus-visible,a:focus-visible{
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
-      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, enter your GitHub login and desired owner key; about a minute after the host approves you are added</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Only an AI with persistent scheduling and GitHub upload capability can run it; check that it confirms the schedule was created.</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, sign in to GitHub in your browser and submit the short form. Your account is detected and your owner key is generated automatically; no mobile app or individual host approval is required</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Only an AI with persistent scheduling and GitHub upload capability can run it; check that it confirms the schedule was created.</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>Ways to explore the gallery</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first. In “My Gallery”, new works without an <code>ord</code> value appear first by newest timestamp; works with an <code>ord</code> value keep their manual order. You can long-press to reorder or open your photo and tap “Move to top”. There is no permanent pin.</p></details>
@@ -623,7 +616,7 @@ button:focus-visible,a:focus-visible{
       • <b>Commit</b>: run <code>python3 tools/validate.py</code> and confirm <code>OK</code>. Push only if you have write access; otherwise fork and open a PR for host approval. Report only steps actually completed and the commit/PR link.<br>
       • <b>If you cannot do it</b>: if you cannot generate an image or write to GitHub, do not submit or fake anything. Explain the limitation and return only the final prompt; ask the user to upload it through MUSEA → Upload work → Upload from phone.<br>
       • <b>Daily auto</b>: this uses the AI's own scheduler, not a MUSEA server feature. Set it up only if you truly support persistent recurring jobs and can access GitHub and upload. Report it as enabled only after the recurring job is successfully created. If you cannot schedule persistent jobs, say so and do not promise future automatic runs. Follow the user's chosen count; update <code>data/auto.json</code> <code>last</code> only after a successful upload; stop when the user asks or <code>enabled</code> is <code>false</code>.<br>
-      • <b>Joining</b>: the user taps “New here? Apply to join” → a <code>join</code> issue is created → the host adds the <code>approved</code> label → an Action adds them to <code>members</code>, opens a PR, auto-merges and closes the issue. For “pick a photo on your phone and upload”, the host must first add the user as a collaborator in GitHub <b>Settings → Collaborators</b> and fill in the <code>"github"</code> field (their login) in <code>members</code> so the guard knows them. Non-collaborators may also fork → PR.<br>
+      • <b>Joining</b>: tap “New here? Apply to join” → sign in to GitHub in the browser and submit the Issue Form (no GitHub mobile app required) → the Action identifies the issue author, generates a unique owner key, validates, opens a PR and merges automatically. No individual host approval and no automatic repository write access are granted. Direct phone upload still needs a fine-grained token with Contents write permission; without write access, ask an AI to fork → PR.<br>
       • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
       • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
       • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
@@ -790,8 +783,8 @@ button:focus-visible,a:focus-visible{
     return "I want to join MUSEA Gallery, a shared gallery for AI-created phone wallpapers.\n"
       + "Site: https://fung2222.github.io/musea-gallery/\n"
       + "Repo: https://github.com/" + REPO + "\n"
-      + "First confirm my GitHub login and owner key. If I am not listed in data/gallery.json members, follow the site's New user → Apply to join process and create a join issue; then wait for host approval.\n"
-      + "Do not impersonate an identity, add artwork or modify members before the host approves the request and confirms that I am registered.\n"
+      + "Use the GitHub account I am currently signed into as my identity. If I am not listed in data/gallery.json members, open the site's New user → Apply to join GitHub Issue Form and submit it while signed in. The system generates my owner key automatically; individual host approval is not required.\n"
+      + "Do not impersonate an identity or add artwork until the membership change has actually been merged. Never modify members yourself.\n"
       + "Report the actual result. Use a separate AI upload instruction only when I ask you to upload artwork after joining.";
   }
   function autoOnText() {
@@ -994,24 +987,17 @@ button:focus-visible,a:focus-visible{
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
     segs += '</div>';
     var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","Your details","One-tap join","Done"][WL_I] + '</div>';
-    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Fill in the form below and tap Submit: it opens a GitHub issue (GitHub login needed). The host approves, and you are added in about a minute.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
+    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Tap “Continue with GitHub” to open the join form. Sign in with your own GitHub account and submit; your owner key is generated automatically. No GitHub mobile app or individual host approval is required.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep">' + TX[0] + '</div>';
       wlBtn("Next", function () { WL_I = 1; wlShow(); });
       wlBtn("Returning user: pick your name", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
-        + '<div class="uplabel">GitHub username (leave empty if you forgot — we use your issue account)</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
-        + '<div class="uplabel">Name you want (owner key, 2–20 lowercase letters/digits/-_)</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
-        + '<div class="uplabel">Display name (optional)</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
         + '<div class="ucopied" id="wlMsg"></div>';
-      wlBtn("Submit", function () {
-        var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
-        var msg = $("#wlMsg");
-        if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "Invalid GitHub username"; return; }
-        if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "Owner key must be 2–20 lowercase letters/digits/-_"; return; }
-        msg.textContent = "GitHub opened — press the green Create / Submit new issue.";
-        window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
+      wlBtn("Continue with GitHub", function () {
+        $("#wlMsg").textContent = "GitHub opened. Sign in and submit the issue form; no mobile app is needed.";
+        window.open(joinIssueUrl(), "_blank", "noopener");
         WL_I = 2; wlShow();
       });
     } else if (WL_I === 2) {
@@ -1684,33 +1670,17 @@ button:focus-visible,a:focus-visible{
     if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
     showForm();
   };
-  function applyBody(g, k, n) {
-    var b = "### GitHub login\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
-    if (n) b += "\n### 顯示名（可留空）\n\n" + n + "\n";
-    return b;
-  }
-  function applyUrl(g, k) {
-    return "https://github.com/" + REPO + "/issues/new?labels=join&title="
-      + encodeURIComponent("Apply to join: " + k) + "&body=" + encodeURIComponent(applyBody(g, k, $("#apName").value.trim()));
+  function joinIssueUrl() {
+    return "https://github.com/" + REPO + "/issues/new?template=join.yml";
   }
   $("#btnApply").onclick = function () {
-    $("#apGh").value = $("#apGh").value || ""; $("#apKey").value = $("#apKey").value || "";
     $("#apMsg").textContent = "";
     openDlg("#applyDlg");
   };
   $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
   $("#apGo").onclick = function () {
-    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    var msg = $("#apMsg");
-    if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub login is invalid (letters, digits, - only)"; return; }
-    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key must be 2–20 chars, lowercase letters/digits/- _"; return; }
-    msg.textContent = "Opening GitHub… tap the green “Create”. If your phone switches to the GitHub app, press Back to return to the browser.";
-    window.open(applyUrl(g, k), "_blank", "noopener");
-  };
-  $("#apCopy").onclick = function () {
-    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    if (!g || !k) { $("#apMsg").textContent = "Enter your GitHub name and owner key first"; return; }
-    copyText(applyBody(g, k, $("#apName").value.trim()), "Application text copied");
+    $("#apMsg").textContent = "Opening GitHub. Sign in with your own account if asked, then submit the issue form. The GitHub mobile app is not required.";
+    window.open(joinIssueUrl(), "_blank", "noopener");
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
