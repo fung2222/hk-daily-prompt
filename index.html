@@ -780,39 +780,26 @@ button:focus-visible,a:focus-visible{
   function joinText() {
     return "我想加入 MUSEA Gallery（共用 AI 手機桌布畫廊）。\n"
       + "網站：https://fung2222.github.io/musea-gallery/\n"
-      + "Repo：https://github.com/" + REPO + "\n"
-      + "請以我目前登入的 GitHub 帳號作身份；若我尚未在 data/gallery.json 的 members 登記，請按網站「新使用者？申請加入」開啟 GitHub Issue Form，使用瀏覽器登入並提交。系統會自動產生 owner key，無需主持逐個批准。\n"
-      + "未確認會員資料已成功合併前，不得冒認身份、不得新增作品或修改 members。\n"
-      + "加入成功後，請回報實際結果；如我之後要求上載作品，才使用獨立的 AI 上載指示。";
+      + "請在網站按「新使用者？申請加入」，使用自己的 GitHub 帳戶完成 OAuth 登入。安全伺服器會按 GitHub 數字 ID 自動建立會員及 owner key；不需要 Issue Form、Token 或 Repository 寫入權限。\n"
+      + "登入完成後，請確認網站顯示自己的 owner key；不要冒認其他會員。";
   }
   function autoOnText() {
     var o = me || "roy";
+    if (o !== "roy") return "MUSEA 每日自動目前只支援主持 Roy 的 GitHub 排程流程。你可以每日生成圖片及提示詞，但普通會員不可直接修改 Repository 或 data/gallery.json；請把作品交給使用者，讓他登入 MUSEA 網站上載。不得要求 GitHub Token，也不可承諾自動上載。";
     return "請為我設定 MUSEA Gallery「每日自動」：由你自己的排程工具執行，不是 MUSEA 伺服器代為排程。\n"
-      + "開始前先確認你確實支援可持續執行的每日排程及 GitHub 上載；若不支援，請明確告知，不可聲稱已開啟或承諾日後執行。只有成功建立排程後才可回報已開啟。\n"
+      + "先確認你支援可持續執行的每日排程及此 GitHub Repository 的寫入權限；不支援就明確告知。\n"
       + "Repo：https://github.com/fung2222/musea-gallery；先閱讀 AGENTS.md、CHANGELOG.md、AI 手冊及 data/auto.json。\n"
-      + "我的 owner：" + o + "\n"
+      + "我的 owner：roy\n"
       + "排程時間：每日 __:__；每日數量：__ 張（預設 1）；題材：我指定優先，未指定才自行選擇。\n"
-      + "每次執行：\n"
-      + "1. 創作 9:16（1080×1920）桌布及完整提示詞，prompt 必填。\n"
-      + "2. 填寫實際使用的大模型名稱 model（≤40 字，不可留空或猜測）。\n"
-      + "3. 儲存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，≤2MB；id 為檔名去掉 .jpg。\n"
-      + "4. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
-      + "5. 在 data/auto.json 保留我的設定並更新 {\"" + o + "\": {\"enabled\": true, \"prompt\": \"題材／隨機方向\", \"at\": \"設定更新時間 ISO\", \"last\": \"本次成功上載時間 ISO\"}}。每次成功上載後必須更新 last；失敗時不可更新 last。\n"
-      + "6. 執行 python3 tools/validate.py，必須見到 OK；git add → commit → push。普通會員沒有已配置的 fork → Pull Request 上載流程；不可要求使用者提供 Token，不能聲稱已上載。\n"
-      + "7. 每日多張使用 -01、-02、-03…，每張作品都要有獨立 item。\n"
-      + "停止：我要求關閉時停止排程，將自己的 enabled 設為 false，並提交更新。\n"
-      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。\n"
-      + "不得修改 index.html、CSS、tools/、members 或他人作品。";
+      + "每次執行：生成 9:16 JPEG（1080×1920，≤2MB）及完整提示詞；model 填實際使用模型；新增 media/roy-<YYYYMMDD>-<NN>.jpg 及 data/gallery.json item，at 用 ISO +08:00，ord 設為現有最小值減 1；執行 tools/validate.py，成功後才 commit/push。\n"
+      + "Worker 會從 main 的 data/gallery.json 匯入新的有效作品到 D1；不要覆寫既有作品或他人資料。\n"
+      + "在 data/auto.json 更新我的設定及 last；只有成功 commit/push 後才更新 last。停止時將 enabled 設為 false 並提交。\n"
+      + "如果沒有 Repository 寫入權限，不要索取 Token；交付圖片及提示詞，讓我經 MUSEA 網站上載。";
   }
   function autoOffText() {
     var o = me || "roy";
-    return "請為我關閉 MUSEA 畫廊的「每日自動」。\n"
-      + "Repo：https://github.com/fung2222/musea-gallery\n"
-      + "我的 owner：" + o + "\n"
-      + "1. 停止每日出圖及上載的定時任務\n"
-      + "2. 在 data/auto.json 將我的（" + o + "）的 \"enabled\" 改為 false\n"
-      + "3. 執行 python3 tools/validate.py 見 OK → commit「disable auto " + o + "」→ push（主持）／開啟 PR\n"
-      + "不得修改 index.html／CSS／tools／members，不得修改他人作品。";
+    if (o !== "roy") return "每日自動目前只支援主持 Roy 的 GitHub 排程。普通會員不要修改 data/auto.json 或 Repository。";
+    return "請為我關閉 MUSEA Gallery 的每日自動。\nRepo：https://github.com/fung2222/musea-gallery\n在 data/auto.json 將 roy.enabled 設為 false，停止排程；執行驗證後提交。不得修改 index.html、CSS、tools/、members 或他人作品。";
   }
   function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function nameOf(owner) {
@@ -1052,17 +1039,16 @@ button:focus-visible,a:focus-visible{
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "已複製提示詞"); };
   function cpFullText() {
-    var o = me;
-    return "請用以下提示詞創作一張 9:16 手機桌布，並上載到 MUSEA Gallery。\n"
-      + "Repo：https://github.com/" + REPO + "；先閱讀 AGENTS.md、CHANGELOG.md（最頂最新）及網站「規則」頁的 AI 手冊；需要提示詞寫作參考時才閱讀提示詞手冊。\n"
-      + "我的 owner：" + o + "\n"
+    var o = me || "roy";
+    var host = o === "roy";
+    return "請用以下提示詞創作一張 9:16 手機桌布。\n"
+      + "我的 MUSEA owner：" + o + "\n"
       + "創作提示詞：" + cpPrompt() + "\n"
-      + "1. 生成 9:16（1080×1920）直幅圖片，存為 media/" + o + "-<YYYYMMDD>-<NN>.jpg，檔案 ≤2MB。\n"
-      + "2. model 必須填寫實際使用的大模型名稱（≤40 字）。\n"
-      + "3. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
-      + "4. 執行 python3 tools/validate.py 見 OK → git add → commit → push；沒有寫入權限則 fork → Pull Request。\n"
-      + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。";
+      + "輸出 JPEG 直幅 1080×1920，檔案不超過 2MB，並填寫實際使用的大模型名稱。\n"
+      + (host
+        ? "主持 Roy：如果你確實有此 Repository 的寫入權限，可按 AI 手冊把新圖片及 item 寫入 main；Worker 會把新作品同步至畫廊。若沒有寫入權限，不要索取 Token，請交付圖片及提示詞，讓我經 MUSEA 網站上載。\n"
+        : "普通會員：不要修改 GitHub Repository、data/gallery.json 或他人作品；不要要求 Token。請交付生成圖片及完整提示詞，讓我登入 MUSEA 網站並透過手機上載。\n")
+      + "絕不可虛報已上載；只有網站或 GitHub 實際確認成功後才可回報。";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
