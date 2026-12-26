@@ -13,6 +13,10 @@
 
 - 2026-12-26 GPT 二審 P1：舊 github.io origin 移出 OAuth token 接收清單（ALLOWED_ORIGINS／SITE_ORIGIN／htmlCallback 單一 origin／前端嚴查 event.source）；`.assetsignore` 加入 guard＋test＋CODEOWNERS；authStart 清過期 state；revoke 必定執行；文件同步；sw musea-v41。
 
+- 2026-12-26 新手指引 Step 2 改為 GitHub OAuth 登入（唔再開 Issue Form）；step 3 文案改「AI 幫你創作、你登入網站用手機上載」；中英同步；sw musea-v42。
+
+- 2026-12-26 修「登入後 refresh 變未登入」：`setMe()` 喺 `G`（畫廊資料）未載入時會 throw → startup catch 誤刪 session token。改為 G 未載入時 setMe 只記主人、唔 render；startup 將 apiRequest 同 setMe 分開 catch；中英同步；sw musea-v43。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
