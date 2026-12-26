@@ -36,7 +36,7 @@ class WorkerSchemaTests(unittest.TestCase):
             )
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute(
-                "INSERT INTO members(owner_key,github_id,github_login,display_name,created_at) VALUES('another','legacy:fung2222','other','Other','2026-01-01')"
+                "INSERT INTO members(owner_key,github_id,github_login,display_name,created_at) VALUES('another','228278311','other','Other','2026-01-01')"
             )
 
     def test_worker_has_required_security_controls(self):
