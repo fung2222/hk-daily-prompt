@@ -341,3 +341,11 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 - Added .github/workflows/worker-validate.yml; latest full branch smoke run must be checked from Actions before accepting this branch.
 - NOT DEPLOYED: data/backend.json intentionally contains a placeholder Worker URL. Owner must create Cloudflare D1/R2/KV, create GitHub OAuth App, set GITHUB_CLIENT_SECRET and SESSION_SECRET as Worker secrets, apply migrations, deploy, then replace the placeholder URL. No secrets should be pasted into chat or committed.
 - Main and live Pages remain unchanged. Do not invite friends until Worker + Pages config are deployed and end-to-end tests (login, join, upload, edit, delete, reorder, avatar, cross-account denial) pass on mobile browsers.
+
+
+## Latest complete branch verification — 2026-12-26
+
+- Current PR #19 head at handover: 20a0b0118e28ddf9215e14534fcca078422cb83b. PR remains open/unmerged; main and live Pages are unchanged.
+- Full branch run 51901818593 completed SUCCESS: Worker JS syntax, join tests, guard tests, bilingual inline JS syntax, gallery data validation, architecture Guard, D1 schema/seed/security tests.
+- This is repository branch CI only. It does not deploy Cloudflare, test real OAuth, test R2/D1 in a live account, or replace Android/iPhone device testing.
+- Deployment remains gated on owner-created Cloudflare D1/R2/KV resources, GitHub OAuth App, Worker secrets, final API URL in data/backend.json, then full end-to-end test before merge and friend invitations.
