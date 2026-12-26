@@ -698,7 +698,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 
 ### 19.11 Secure Cloudflare backend and OAuth integration (2026-12-26)
 - Added Worker backend at cloudflare/worker/: GitHub OAuth sign-in, one-time browser-bound OAuth state, signed 12-hour session, D1 member/work database, private R2 media/avatar storage.
-- D1 migrations create schema and seed the current 2 members and 17 existing works. Existing Pages media URLs and legacy avatar are retained; first OAuth login binds seeded records to immutable GitHub numeric IDs.
+- D1 migrations create schema and seed the current 2 members and 17 existing works. Existing Pages media URLs and legacy avatar are retained; seeded records already contain immutable GitHub numeric IDs (Roy 228278311; Nyck 352342935); mutable usernames are never used to claim a legacy owner.
 - Both index.html and en.html now call the backend for new member sign-in, image upload, avatar upload, prompt editing, deletion and ordering. Browser PAT storage and direct GitHub Contents API mutation paths have been removed.
 - Server checks identity and ownership; upload restrictions: JPEG only, <=2 MB, minimum dimensions, near-9:16, prompt <=2,000 chars, <=20 works/member/rolling 24h. New works sort to top.
 - Added Worker JavaScript syntax, bilingual inline JS, join/guard tests, gallery validation, architecture Guard and D1 seed tests in worker-validate.yml.
