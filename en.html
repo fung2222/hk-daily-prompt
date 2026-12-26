@@ -972,7 +972,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
     segs += '</div>';
     var prog = segs + '<div class="utitle" id="wlTitle">' + ["Welcome to MUSEA","GitHub sign-in","One-tap join","Done"][WL_I] + '</div>';
-    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Tap “Continue with GitHub” to open the join form. Sign in with your own GitHub account and submit; your owner key is generated automatically. No GitHub mobile app or individual host approval is required.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Just tap “Share with my AI” or “Copy” and paste it to your AI; it creates and uploads for you — you only browse and enjoy.", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
+    var TX = ["MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on one wall — read each other's prompts, borrow styles.", "Tap “Sign in with GitHub”. After you approve, the server creates your member record (owner key) automatically and you can upload within seconds. No form, no GitHub token, no host approval.", "Once you are in, the text below is <b>for your AI</b> (any model works: ChatGPT, Claude, Gemini, Kimi, Grok…). Paste it to your AI to brainstorm prompts and create the image; when it is ready, sign in to MUSEA and upload it from your phone (ordinary members cannot and must not modify the GitHub repo).", "Done! Check “My Gallery” for your works, “All” for everyone, and “Rules” for the three handbooks."];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep">' + TX[0] + '</div>';
       wlBtn("Next", function () { WL_I = 1; wlShow(); });
@@ -980,9 +980,9 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
         + '<div class="ucopied" id="wlMsg"></div>';
-      wlBtn("Continue with GitHub", function () {
-        $("#wlMsg").textContent = "GitHub opened. Sign in and submit the issue form; no mobile app is needed.";
-        window.open(joinIssueUrl(), "_blank", "noopener");
+      wlBtn("Sign in with GitHub", function () {
+        $("#wlMsg").textContent = "GitHub sign-in window opened. You will be signed in automatically after you approve.";
+        startOAuth();
         WL_I = 2; wlShow();
       });
     } else if (WL_I === 2) {
