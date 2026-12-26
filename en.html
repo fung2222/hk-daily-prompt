@@ -1590,8 +1590,13 @@ button:focus-visible,a:focus-visible{
   };
   $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
   $("#apGo").onclick = function () {
-    $("#apMsg").textContent = "Opening GitHub. Sign in with your own account if asked, then submit the issue form. The GitHub mobile app is not required.";
-    window.open(joinIssueUrl(), "_blank", "noopener");
+    if (apiReady()) {
+      dlgClose($("#applyDlg"));
+      openDlg("#tokDlg"); startOAuth();
+    } else {
+      $("#apMsg").textContent = "Secure sign-in is not deployed yet; using the legacy GitHub application form for now.";
+      window.open(joinIssueUrl(), "_blank", "noopener");
+    }
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
