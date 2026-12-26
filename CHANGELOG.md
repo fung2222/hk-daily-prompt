@@ -357,3 +357,7 @@
 - Add 2 MB JPEG / 9:16 / prompt length checks, 20 uploads per member per rolling 24 hours, single-use OAuth state cookie and 12-hour signed sessions.
 - Add Worker syntax, bilingual inline-JS, gallery validator, Guard and D1 seed regression tests.
 - Deployment remains pending: Cloudflare resources, GitHub OAuth App and Worker secrets must be created by the owner; then update data/backend.json with the actual Worker URL and run integration / real-device tests.
+
+
+- Compatibility bridge: Worker reads the protected main-branch gallery JSON (cached 60 seconds) and imports only new, validated items for members already present in D1. This preserves the host Roy's existing AI/GitHub upload and Daily Auto workflow while ordinary members use the secure website API. Existing D1 edits/deletions are never overwritten.
+- Existing member identities are seeded with immutable GitHub numeric IDs (Roy 228278311; Nyck 352342935); mutable username reuse cannot claim their historical works.
