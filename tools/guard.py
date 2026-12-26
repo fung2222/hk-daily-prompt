@@ -18,7 +18,6 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "fung2222"                      # 主持（唯一可以改架構）
 # 自動化帳號不再享有全域信任；github-actions[bot] 只可通過 join_bot_change_errors() 專用限制。
-TRUSTED = {HOST.lower()}
 
 # 只有主持可以改嘅路徑（前綴／檔名）
 PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js", "en.html"]
