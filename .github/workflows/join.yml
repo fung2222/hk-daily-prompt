@@ -12,8 +12,8 @@ permissions:
   pull-requests: write
   actions: write
 
-# This lock reduces overlapping writers. GitHub retains only one pending run,
-# so the scheduled sweep below is the durable recovery path for missed events.
+# Serializes membership writers. GitHub keeps only one pending run, so the
+# scheduled full sweep below is the recovery mechanism for missed events.
 concurrency:
   group: musea-membership-queue
   cancel-in-progress: false
@@ -28,7 +28,7 @@ jobs:
         && github.event.issue.user.type == 'User'
       )
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -45,11 +45,10 @@ jobs:
       - name: Select oldest pending application
         id: pick
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${ github.token }}
         run: |
           set -euo pipefail
-          # Paginate the complete open-issue collection. gh issue list --limit
-          # 1000 is capped and may silently miss older pending applications.
+          # Paginate every open issue; the CLI list limit is capped.
           gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
             --jq '.[] | select(.pull_request == null) | select(.title == "加入 MUSEA Gallery") | select(.user.type == "User") | {number, title, createdAt: .created_at, body, author: {login: .user.login}}' \
             > /tmp/pending-joins.ndjson
@@ -68,7 +67,7 @@ jobs:
         id: proc
         if: steps.pick.outputs.found == 'true'
         env:
-          LOGIN: ${{ steps.pick.outputs.login }}
+          LOGIN: ${ steps.pick.outputs.login }}
         run: |
           set +e
           ISSUE_BODY="$(cat /tmp/join-body.md)" ISSUE_AUTHOR="$LOGIN" python3 tools/join.py > /tmp/join-output.txt 2>&1
@@ -83,19 +82,20 @@ jobs:
       - name: Invalid application
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit != '0'
         env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ steps.pick.outputs.number }}
+          GH_TOKEN: ${ github.token }}
+          N: ${ steps.pick.outputs.number }}
         run: |
           REASON=$(grep '^FAIL ' /tmp/join-output.txt | head -1 | cut -c6-)
-          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 暫時未能加入：${REASON:-系統未能處理申請}。請修正資料後重新開啟申請；此申請沒有修改會員資料。"
+          if [[ -z "$REASON" ]]; then REASON="系統未能處理申請"; fi
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 暫時未能加入：$REASON。請修正資料後重新開啟申請；此申請沒有修改會員資料。"
           gh issue close "$N" -R "$GITHUB_REPOSITORY"
 
       - name: Already a member
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'already'
         env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ steps.pick.outputs.number }}
-          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
+          GH_TOKEN: ${ github.token }}
+          N: ${ steps.pick.outputs.number }}
+          KEY: ${ steps.proc.outputs.MEMBER_KEY }}
         run: |
           gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "👋 你已經是 MUSEA Gallery 會員！你的 owner key 是 $KEY，原有顯示名稱及作品都沒有改動。歡迎回來！"
           gh issue close "$N" -R "$GITHUB_REPOSITORY"
@@ -104,10 +104,10 @@ jobs:
         id: submit
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'add'
         env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ steps.pick.outputs.number }}
-          LOGIN: ${{ steps.pick.outputs.login }}
-          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
+          GH_TOKEN: ${ github.token }}
+          N: ${ steps.pick.outputs.number }}
+          LOGIN: ${ steps.pick.outputs.login }}
+          KEY: ${ steps.proc.outputs.MEMBER_KEY }}
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tools -p 'test_join.py'
@@ -116,70 +116,44 @@ jobs:
           python3 tools/validate.py
 
           BASE_SHA=$(git rev-parse HEAD)
-          BR="join/${LOGIN}-${N}-${GITHUB_RUN_ID}"
+          BR="join/$LOGIN-$N-$GITHUB_RUN_ID"
           git checkout -b "$BR"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/gallery.json
           test "$(git diff --cached --name-only)" = "data/gallery.json"
-          git commit -m "join: ${LOGIN} (#${N})"
+          git commit -m "join: $LOGIN (#$N)"
           GUARD_ACTOR=github-actions[bot] GUARD_BASE="$BASE_SHA" GUARD_HEAD=HEAD python3 tools/guard.py
           git push origin "$BR"
 
           cat > /tmp/pr-body.md <<EOF
-          Self-service membership request from issue #${N}.
+          Self-service membership request from issue #$N.
           Adds only the new member record members.$KEY.
           The join unit tests and initial validation ran in the trusted join workflow.
           A second trusted validation workflow is dispatched against this PR head before merge.
           EOF
-          gh pr create --base main --head "$BR" --title "join: ${LOGIN}" --body-file /tmp/pr-body.md
+          gh pr create --base main --head "$BR" --title "join: $LOGIN" --body-file /tmp/pr-body.md
           PR_NUMBER=$(gh pr view "$BR" --json number --jq .number)
           echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
 
           # GITHUB_TOKEN-created PRs do not reliably trigger pull_request_target.
-          # workflow_dispatch is explicitly allowed and loads the workflow from main.
+          # Dispatch the trusted workflow defined on main explicitly.
           PR_HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
           gh workflow run validate.yml --ref main -f pr_number="$PR_NUMBER"
 
-          # Do not select "the newest workflow_dispatch run": another manual
-          # dispatch could race and make us watch the wrong PR. This PR branch
-          # has a fresh, unique head SHA, so wait for its exact trusted status.
+          # Match the validation status to this exact new PR head SHA. Do not
+          # guess the newest workflow_dispatch run; a different PR may race.
           VALIDATION_STATE=""
           for attempt in {1..120}; do
-            CURRENT_HEAD=$(gh pr view "$PR_NUMBER" --json headRefOid,state,baseRefName --jq '[.headRefOid,.state,.baseRefName] | @tsv')
-            IFS=
-          gh pr view "$PR_NUMBER" --json state --jq 'select(.state == "MERGED")' >/dev/null
-
-          cat > /tmp/join-success.md <<EOF
-          ✅ 歡迎加入 MUSEA Gallery！
-          - GitHub 帳號：$LOGIN
-          - 你的 owner key：$KEY
-
-          返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
-          不需要安裝 GitHub 手機 App；使用瀏覽器登入 GitHub 即可。
-          會員登記不會授予 Repository 寫入權限；普通會員手機上載代理尚待部署。
-          EOF
-          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body-file /tmp/join-success.md
-          gh issue close "$N" -R "$GITHUB_REPOSITORY"
-
-      - name: Failed processing — keep application for retry
-        if: failure() && steps.pick.outputs.found == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ steps.pick.outputs.number }}
-          PR_NUMBER: ${{ steps.submit.outputs.pr_number }}
-        run: |
-          if [[ -n "$PR_NUMBER" ]]; then
-            gh pr close "$PR_NUMBER" --delete-branch || true
-          fi
-          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 自動加入程序遇到技術問題，申請仍然保留，系統會定時重試。主持可查看 GitHub Actions run 的錯誤紀錄。"
-\t' read -r CURRENT_SHA CURRENT_STATE CURRENT_BASE <<< "$CURRENT_HEAD"
+            CURRENT_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+            CURRENT_STATE=$(gh pr view "$PR_NUMBER" --json state --jq .state)
+            CURRENT_BASE=$(gh pr view "$PR_NUMBER" --json baseRefName --jq .baseRefName)
             test "$CURRENT_STATE" = "OPEN"
             test "$CURRENT_BASE" = "main"
             test "$CURRENT_SHA" = "$PR_HEAD_SHA"
 
             STATUS_JSON=$(gh api "repos/$GITHUB_REPOSITORY/commits/$PR_HEAD_SHA/status")
-            VALIDATION_STATE=$(jq -r '[.statuses[] | select(.context == "musea/trusted-validate" and .creator.login == "github-actions[bot]")] | sort_by(.created_at) | last | .state // empty' <<< "$STATUS_JSON")
+            VALIDATION_STATE=$(jq -r '[.statuses[] | select(.context == "musea/trusted-validate" and .creator.login == "github-actions[bot]")] | sort_by(.created_at) | last | .state // ""' <<< "$STATUS_JSON")
             if [[ "$VALIDATION_STATE" == "success" ]]; then break; fi
             if [[ "$VALIDATION_STATE" == "failure" || "$VALIDATION_STATE" == "error" ]]; then
               echo "Trusted validation failed for $PR_HEAD_SHA"
@@ -189,8 +163,8 @@ jobs:
           done
           test "$VALIDATION_STATE" = "success"
 
-          CURRENT_HEAD=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
-          test "$CURRENT_HEAD" = "$PR_HEAD_SHA"
+          CURRENT_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+          test "$CURRENT_SHA" = "$PR_HEAD_SHA"
 
           gh pr merge "$PR_NUMBER" --merge --delete-branch
           gh pr view "$PR_NUMBER" --json state --jq 'select(.state == "MERGED")' >/dev/null
@@ -210,9 +184,9 @@ jobs:
       - name: Failed processing — keep application for retry
         if: failure() && steps.pick.outputs.found == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
-          N: ${{ steps.pick.outputs.number }}
-          PR_NUMBER: ${{ steps.submit.outputs.pr_number }}
+          GH_TOKEN: ${ github.token }}
+          N: ${ steps.pick.outputs.number }}
+          PR_NUMBER: ${ steps.submit.outputs.pr_number }}
         run: |
           if [[ -n "$PR_NUMBER" ]]; then
             gh pr close "$PR_NUMBER" --delete-branch || true
