@@ -3,6 +3,8 @@ name: validate
 on:
   push:
     branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
 
@@ -19,7 +21,7 @@ jobs:
       # the PR merge ref. The scripts below therefore cannot be replaced by PR code.
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
 
       - name: Fetch PR head as data only
@@ -50,6 +52,11 @@ jobs:
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "pull_request_target" ]]; then
             echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
+            echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+            echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+            echo "actor=${{ github.event.pull_request.user.login }}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            echo "root=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
             echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
             echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
             echo "actor=${{ github.event.pull_request.user.login }}" >> "$GITHUB_OUTPUT"
