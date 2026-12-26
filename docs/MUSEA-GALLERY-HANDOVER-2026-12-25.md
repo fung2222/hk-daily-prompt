@@ -732,3 +732,4 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 未驗／待做：真手機（Android）登入＋上載；GitHub Pages（main）仍然係舊版（PR #19 未合併）；合併後要喺 live site 再驗一次 OAuth 彈窗流程。
 - 回滾：`data/backend.json` 喺 main 仍係 placeholder → 合併前主站不受影響；要撤回 Worker 就 `wrangler delete` 或留空；D1／KV 資料可由 `data/gallery.json` 重建。
 
+
