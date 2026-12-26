@@ -23,6 +23,8 @@
 
 - 2026-12-26 登入改「記住 30 日」：token 由 sessionStorage 改 localStorage（`tokGet/tokSet/tokDel`）；Worker `SESSION_SECONDS = 30 日`；FAQ「登入幾久」改 30 日說明；中英同步；sw musea-v46。
 
+- 2026-12-26 修：AI 經 repo 新增嘅作品喺新網域顯示破圖（新網域 static assets 冇新圖）。Worker `/api/gallery` 將 legacy media 改為絕對 URL `https://raw.githubusercontent.com/fung2222/musea-gallery/main/<media>`（新 var `STATIC_MEDIA_BASE`），即時見到新圖、唔使重新 deploy 網站。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。

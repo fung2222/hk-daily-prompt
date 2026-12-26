@@ -830,3 +830,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 實測：登入後 localStorage token 203 字、payload exp＝30.0 日；reload 後仍在；同一 Chrome context 開新 tab 已顯示「已登入」。
 - 風險取捨：localStorage 比 sessionStorage 長壽，但網站已搬獨立 Cloudflare 網域（冇第三方 script、冇同源其他專案）；如要收緊可改回短有效期或加撤銷。
 
+### 19.23 修正：AI 新作品於新網域破圖（2026-12-26）
+- 現象：Muse 經 repo 上載 `roy-20261226-03` 成功（D1/API 有第 18 件），但新網域 `/media/roy-20261226-03.jpg` 404（Cloudflare static assets 係 deploy 時嘅快照，未包含新 commit 嘅圖）→ 畫廊／viewer 顯示破圖。
+- 修正：Worker `apiGallery` 將 `legacy_media` 轉絕對 URL：`STATIC_MEDIA_BASE`（預設 `https://raw.githubusercontent.com/fung2222/musea-gallery/main/`）＋原本相對 media 路徑；已 deploy。實測 `roy-20261226-03` media URL 200（476934 bytes），headless 畫廊所有作品圖 loaded（bad img 只剩空 src placeholder）。
+- 之後 AI 新圖即時顯示，唔使重新 deploy 網站 assets。舊有 static `data/gallery.json` 仍作 fallback（會滯後，API 正常時不用）。
+

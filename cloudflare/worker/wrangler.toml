@@ -7,6 +7,7 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://musea-gallery.musea-gallery.workers.dev"
 GITHUB_CLIENT_ID = "Ov23livu2nRr0ePBcQ8G"
 STATIC_GALLERY_URL = "https://raw.githubusercontent.com/fung2222/musea-gallery/main/data/gallery.json"
+STATIC_MEDIA_BASE = "https://raw.githubusercontent.com/fung2222/musea-gallery/main/"
 
 [[d1_databases]]
 binding = "DB"

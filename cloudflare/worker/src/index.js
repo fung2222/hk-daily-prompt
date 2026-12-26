@@ -152,9 +152,10 @@ async function apiGallery(request, env) {
   const members = {};
   for (const m of ms.results) members[m.owner_key] = { name: m.display_name, github: m.github_login, ...(m.avatar_key ? { avatar: new URL("/media/avatar/" + encodeURIComponent(m.owner_key), request.url).toString() } : m.legacy_avatar ? { avatar: m.legacy_avatar } : {}) };
   const origin = new URL(request.url).origin;
+  const legacyBase = (env.STATIC_MEDIA_BASE || "https://raw.githubusercontent.com/fung2222/musea-gallery/main/").replace(/\/$/, "") + "/";
   const items = its.results.map(it => ({
     id: it.id, owner: it.owner_key,
-    media: it.object_key ? origin + "/media/" + encodeURIComponent(it.id) : it.legacy_media,
+    media: it.object_key ? origin + "/media/" + encodeURIComponent(it.id) : legacyBase + it.legacy_media,
     prompt: it.prompt, ...(it.model ? { model: it.model } : {}), at: it.created_at, ord: it.sort_order
   }));
   return response(request, env, { title: "MUSEA", members, items });
