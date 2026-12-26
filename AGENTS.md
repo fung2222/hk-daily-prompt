@@ -13,41 +13,23 @@
 
 呢個 repo 係一個**共用畫廊**：每個人用自己嘅 AI 出 **9:16 手機桌布**放上去；網站有三頁 —— **我的畫廊 / 全部 / 規則**。撳開張相可以睇**提示詞**，朋友就係靠你條提示詞出同一個風格。**冇分數、冇挑戰或闖關；「每日自動」是選用的 AI 排程功能，不是網站任務。**
 
-## 邀請朋友做協作者（只有主持 Roy 做）
+## 新朋友點加入（GitHub 自助加入）
 
-新玩家想用「手機揀相直接上載」或者叫 AI 幫手推，先要係 repo 協作者：
+1. 網站「規則」頁撳「新使用者？申請加入」，會開啟 GitHub Issue Form。
+2. 朋友只需要用自己的 GitHub 帳號登入並提交；**不需要安裝 GitHub 手機 App**，瀏覽器登入已經可以。表格只提供一個可選的顯示名稱。
+3. 系統直接使用 Issue 作者的 GitHub login 作身份，不接受申請人自行填寫的 login；owner key 由 \`tools/join.py\` 自動產生，並處理長帳號及重複 key。
+4. \`.github/workflows/join.yml\` 在符合標題的 Issue 開啟／重新開啟時自動執行：檢查作者、重複會員、顯示名稱及資料格式；執行 join／guard 回歸測試、Inline JS 檢查及 \`tools/validate.py\`；只新增一筆 \`members\` 記錄，建立 PR 並合併。
+5. **不再需要 \`join\`／\`approved\` label，也不需要主持逐個批准。** 同一 GitHub 帳號重複申請只會收到「已經是會員」通知，不會改名或覆蓋原有資料。
+6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 \`push\`。** 手機直接上載仍需要使用者自己的 Fine-grained token 及 Repository Contents 寫入權限；沒有寫入權限時，AI 可按 fork → PR 流程提交作品。主持如有特別需要，才個別邀請協作者。
+7. 申請失敗時 Issue 會保留，系統留言說明原因；不要叫朋友反覆建立大量 Issue。主持應先查看對應 GitHub Actions run。
 
-1. **GitHub 網頁**：repo → Settings → **Collaborators** → Add people → 打佢 GitHub 登入名 → 佢接受邀請。
-2. **或者用 API（主持嘅 AI 可以用 admin token 做）**：
-   `PUT https://api.github.com/repos/fung2222/musea-gallery/collaborators/<login>`（permission：`push`）
-3. 加完要喺 `data/gallery.json` 嘅 `members` 幫佢加／補 `"github": "<login>"`（`join` workflow 或主持先可以改）。冇呢個對應，guard 唔知佢係邊個 → 佢只可以新增加，唔可以改自己舊作品。
-4. **未做協作者都玩得**：fork → 改 → 開 Pull Request，等主持批。或者用 `join` issue 先加入 `members`。
+## 加入程序安全界線
 
-⚠ 唔好自己改 collaborator（要 admin 權限）；AI 讀到呢節，如果用戶叫你去加人，先確認你手上係咪主持嘅 admin token。
-
-## 新玩家點加入（自動化）
-
-1. 網站「規則」頁撳「**新玩家？申請加入**」→ 填 **GitHub 登入名**、**想用嘅 owner key**（2–20 字，細楷英數／- _）、顯示名（可留空）。
-2. 會開一個 `join` label 嘅 GitHub issue。**要主持（fung2222）喺 issue 加 `approved` label 才會處理**（防止陌生人自助加入）。未加 label 之前，Action 會留言講「等緊批准」。
-3. 加咗 `approved` 之後，`.github/workflows/join.yml` 自動跑 `tools/join.py`：加你落 `data/gallery.json` → `members`（`{"<key>": {"name": "...", "github": "<login>"}}`）、開 PR、自動合併、邀請你做 collaborator（如果 repo secret `JOIN_ADMIN_TOKEN` 有設）、留言（附下一步）並關 issue。約 1 分鐘。
-   - **裝 déjà 成員**（同一個 GitHub 帳號）再開申請 = **改名**（更新顯示名），唔會報錯。
-   - 表單填嘅 GitHub 登入名一定要同開 issue 嗰個帳號一樣。
-4. AI 幫手開 issue 都得，body 格式（記得叫主持加 `approved` label）：
-   ```
-   ### GitHub 登入名
-
-   <login>
-
-   ### 想用嘅 owner key
-
-   <key>
-
-   ### 顯示名（可以唔填）
-
-   <name>
-   ```
-5. 加咗之後：可以用「手機揀相直接上載」（要自己一條 GitHub token，只限呢個 repo，Contents: read & write），或者叫你自己嘅 AI 幫你上載（未係 collaborator 就 fork → PR，等主持批）。
-6. **唔准自己改 `members`**（加人／改名只有主持或者 `join` workflow 可以做）。
+- \`ISSUE_AUTHOR\` 是唯一身份來源；不使用 Issue body 自行填寫的 GitHub login。
+- Join workflow 只可新增一個新會員記錄；不可修改既有會員、作品、其他 gallery 欄位或任何其他檔案。
+- \`github-actions[bot]\` 在 \`tools/guard.py\` 不再享有全域信任；只可通過「單一新會員加入」專用檢查。
+- 加入任務完成本地 join tests、guard tests、Inline JS check 及全畫廊 validate 後才建立 PR。
+- \`JOIN_ADMIN_TOKEN\` 不再由加入程序使用；不要重新加入自動 collaborator 邀請功能。
 
 ## 先搞清楚：邊個可以改咩
 
@@ -55,7 +37,7 @@
 |---|---|
 | `index.html`、CSS／版面、`tools/`、`.github/`、`AGENTS.md`、`README.md` | **只有主持 Roy（fung2222）** |
 | **網站設計／版面／UX 決定** | **項目經理（Roy 嘅 Apps 專員）— 2026-12-25 起由佢負責**，經主持個 GitHub 執行 |
-| `data/gallery.json` 嘅 `members`（加人、改名） | **只有主持** |
+| `data/gallery.json` 嘅 `members`（加人） | **主持或受限 join workflow**；玩家不可自行修改會員資料 |
 | `data/gallery.json` 內**自己 owner** 嘅 item | 每個人自己 |
 | `media/<自己名字>-*` 嘅檔 | 每個人自己 |
 
