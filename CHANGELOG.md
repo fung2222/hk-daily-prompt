@@ -7,6 +7,8 @@
 
 - 2026-12-26 安全修正（GPT 獨立審核 P1/P2）：`guard.py` 保護 `cloudflare/`＋`data/backend.json`（附回歸測試）；OAuth state 改 D1 原子一次性消耗（migration 0003）；上載每日上限改原子 INSERT…SELECT、ID 隨機位加至 128-bit、JPEG 要完整 EOI；頭像快取 60s／作品 3600s（唔再一年 immutable）；revoke 一定執行並檢查回應；前端只信官方 Worker 網域＋popup `event.source` 核對；會員名輸出 escHtml；`worker-validate` 加 main push；sw musea-v39。
 
+- 2026-12-26 網站搬去自己 Cloudflare 網域 `https://musea-gallery.musea-gallery.workers.dev/`（Workers Static Assets，同 API 同一個帳戶 subdomain）；舊 GitHub Pages 自動轉址＋清舊 SW；`manifest.id` 改 `./`；API `ALLOWED_ORIGINS` 加新網域、popup postMessage 支援多個允許網域；sw musea-v40；解決 GitHub Pages 同源 token 風險。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。

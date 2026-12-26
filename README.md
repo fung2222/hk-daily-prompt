@@ -4,7 +4,7 @@
 
 MUSEA is a shared AI art gallery with no fixed number of members — one person, two, or ten; anyone who wants to join can join. Each member creates vertical 9:16 phone wallpapers with their preferred AI, shares the image and prompt, and lets others explore or reuse the prompt as inspiration.
 
-- Website: https://fung2222.github.io/musea-gallery/
+- Website: https://musea-gallery.musea-gallery.workers.dev/ （舊網址 https://fung2222.github.io/musea-gallery/ 自動轉址）
 - Repository: https://github.com/fung2222/musea-gallery
 - Product direction: shared AI artwork gallery (any number of members). No daily challenges, points, leaderboard or game mechanics.
 - Visual identity: a quiet, editorial digital art gallery — charcoal-black canvas, warm champagne/brass accents, geometric diamond mark, close-set 9:16 artwork wall, restrained motion and clear prompt-first viewing.

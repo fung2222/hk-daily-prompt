@@ -1,0 +1,11 @@
+.git
+.github
+cloudflare
+docs
+tools
+AGENTS.md
+CHANGELOG.md
+HANDOVER.md
+README.md
+.gitignore
+.assetsignore

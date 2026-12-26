@@ -1,0 +1,7 @@
+name = "musea-gallery"
+compatibility_date = "2026-12-26"
+workers_dev = true
+
+# 靜態網站：直接由 repo 根目錄提供（index.html、en.html、media/、data/…）
+[assets]
+directory = "../.."

@@ -742,3 +742,10 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 未修／待決定：同源（`fung2222.github.io` 其他路徑共用 origin）→ 最徹底係搬獨立網域（要買 domain／配置）；session 12 小時無伺服器撤銷；`OAUTH_KV` binding 已冇用（可日後刪）；sort_order 併發。`pull_request_target` 仍被 GitHub public-repo 預設政策擋（未開 policy）。
 - 部署：Worker 需再 `wrangler deploy`＋`d1 migrations apply --remote`（0003）；sw musea-v39。
 
+### 19.16 搬去獨立 Cloudflare 網域（2026-12-26）
+- 新網站：`https://musea-gallery.musea-gallery.workers.dev/`（Worker `musea-gallery`，`cloudflare/site/wrangler.toml`＋`[assets] directory="../.."`，`.assetsignore` 排除 .git/.github/cloudflare/docs/tools/*.md）。
+- 舊 GitHub Pages URL 由 `index.html`／`en.html` 頭部 script 自動 `location.replace` 去新網域（並嘗試 unregister 舊 SW）。
+- API Worker：`ALLOWED_ORIGINS` 加新 site origin（保留舊 github.io 過渡）；`htmlCallback` 改為向所有 allowed origins postMessage。
+- `manifest.json` `id` 改 `./`；`sw.js` `musea-v40`。**舊已安裝 PWA 要重新「加到主畫面」**（新 origin＝新 app）。
+- 目的：解決 GPT 審核指出「fung2222.github.io 同源可讀 session token」風險。
+
