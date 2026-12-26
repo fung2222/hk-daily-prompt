@@ -584,3 +584,65 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - **GitHub Pages：** deployment run `51895004756` 已 success（2026-12-26）；網站已部署合併版本。
 - **仍待驗收：** Android 真手機完整加入流程未實測；GitHub Issue Form 瀏覽器登入不需要安裝 GitHub 手機 App。
 
+
+
+## 19. 安全審核修正及目前交接狀態（2026-12-26）
+
+### 19.1 本輪核對基線
+- 本輪重新讀取 GitHub main：36f8d01428265cfc0e6f420cc2b00d79568b7a2b（與交接要求提供的 SHA 相同）。
+- Service Worker：musea-v37（本修正分支更新至 musea-v38）。
+- Repository ruleset ID：30440220，目標 refs/heads/main，仍要求 PR，禁止刪除及 force push。
+- 現行 Ruleset 仍未要求任何 approving review（count=0），亦未啟用 CODEOWNERS review；沒有 required status checks。CODEOWNERS 雖已有重要路徑規則，但未啟用 code owner review 前並非有效審批閘門。
+- 本輪發現舊開啟 PR #12（Roy 排序修改）；新安全修正另開獨立 PR，不覆蓋或擅自關閉 #12。
+
+### 19.2 本修正分支已實作
+分支：security/trusted-pr-validation-media-ownership
+
+- tools/guard.py：新增 item_media_errors()；新增／修改作品 ID 必須符合 owner key＋日期＋流水號，media 必須精確等於 media/<item-id>.jpg；修改 media 路徑時必須有自己名下作品引用，禁止引用其他會員圖片。支援 MUSEA_WORKTREE、GUARD_BASE、GUARD_HEAD。
+- tools/validate.py：驗證 owner key 格式、作品 ID owner 前綴、media 路徑與 item ID 一致；拒絕非預期路徑及 .. 路徑穿越；支援 MUSEA_WORKTREE。
+- tools/test_guard.py：新增跨 owner 圖片引用、media 與 item ID 不一致、正確自有 media 三項回歸測試。
+- tools/check_inline_js.py：支援指定 PR worktree。
+- .github/workflows/validate.yml：PR 驗證改用 pull_request_target；checkout base SHA；PR head 只 fetch 成獨立 worktree，不執行 PR 提交的 Python、workflow 或測試程式。可信任 base 版本執行回歸測試、JS parser、gallery validator 及 Guard。驗證工作只有 contents/read 及 pull-requests/read 權限。
+- .github/workflows/join.yml：加入工作改為全域 concurrency queue，只接受精確 Issue Form 標題「加入 MUSEA Gallery」，減少多人同時更新 members JSON 的衝突。
+- index.html、en.html：只接受 github_pat_ Fine-grained PAT；明確提示 Token 不會提升帳號 Repository 權限，以及 localStorage 非加密儲存、XSS／瀏覽器擴充功能風險。
+- sw.js：cache 更新至 musea-v38。
+- CHANGELOG.md：記錄本輪修改及未完成事項。
+
+### 19.3 手機上載：目前不能聲稱已修好
+現有前端 doUpload() 仍然嘗試直接把圖片及 data/gallery.json 寫入上游 main，沒有完整 fork／PR 上載流程。普通會員加入畫廊只會登記 owner key，不會取得 Repository push 權限；Fine-grained PAT 亦不能把沒有寫入角色的 GitHub 帳號提升成 collaborator。Main ruleset 又要求 PR，因此目前不能把「輸入自己的 token」當作普通會員可用的上載方案。
+
+建議正式方案：GitHub App + Cloudflare Worker（或同等可信任 serverless API）。
+1. 主持建立 GitHub App，只安裝於 fung2222/musea-gallery，授權 Contents: Read and write、Pull requests: Read and write、Metadata: Read；App private key 只存 Worker Secret。
+2. Worker 使用 GitHub OAuth App 完成登入，從 GitHub /user 取得真實 login；讀取 gallery members，確認 members[owner].github 與登入帳號完全對應。
+3. 上載端只接受 session 綁定會員身份，不接受前端自行指定 owner；限制 JPEG、9:16、≤2MB、prompt 長度及 rate limit。
+4. 每次上載以 UUID 建立獨立 branch；從最新 main 讀取 gallery.json，計算不重複 ID；用 Git Data API 將圖片及 JSON 一次建立成同一個 commit，避免先上圖後寫 JSON 留下無主圖片。
+5. Worker 建立 PR；不自動寫 main、不自動繞過 ruleset。回傳 PR number、commit SHA、圖片路徑；再 GET 驗證 PR／commit／檔案存在後才向手機回報成功。
+6. 以 KV／Durable Object 做 idempotency、每會員節流及 gallery JSON 更新鎖；失敗時刪除未合併 branch，或留下可追蹤狀態供重試。
+7. AI 上載使用已登入網站 session 或一次性短效上載流程；不得要求使用者把 GitHub PAT／App private key 貼入 AI 對話或文件。
+
+方案比較：
+- Fork + PR：不需要 upstream collaborator，但每位朋友要建立／維護自己的 fork、建立 Fine-grained token、同步 upstream；手機操作及 JSON 衝突管理較繁瑣，適合作為臨時人工方案，不是最佳產品體驗。
+- 伺服器端代理：最符合目前靜態 Pages 架構及手機流程，但必須有可信任登入、會員身份核對、伺服器端 Secret、節流及 PR；不可把 App private key 或主持 PAT 放入前端。
+- 只改前端：無法安全取得上游寫入權限，不能解決。
+
+部署限制：本輪 GitHub repository 工具沒有 Cloudflare 帳戶／Worker Secret／GitHub App 建立權限；因此只完成設計，尚未部署代理。未完成前，普通會員手機上載仍屬未解決。
+
+### 19.4 Ruleset 必須由主持完成的設定
+目前 ruleset：required_approving_review_count=0、require_code_owner_review=false、無 required status checks。主持須到 Repository → Settings → Rules → main 保護規則：
+1. 設定至少 1 個 approving review；啟用 Require review from Code Owners。
+2. 本 PR 成功跑出 Validate check 後，核對實際 check name，再設為 required status check。
+3. 確認自助加入 PR 仍可由 join workflow 執行可信任測試後合併；不可取消 PR 保護作 workaround。
+4. 確認只有主持／指定自動化角色有必要 bypass 權限；一般會員不得 bypass。
+5. 不可單憑 CODEOWNERS 檔案存在就宣稱審批保護已生效。
+
+### 19.5 必須留待 PR／部署驗證
+- [ ] 本安全 PR 的 Validate workflow 成功；確認 pull_request_target base workflow、PR worktree、trusted base Guard、trusted validator 全部正確。
+- [ ] 測試 PR 修改 Guard／測試程式不能令 PR 自我放行。
+- [ ] 測試 PR 引用其他 owner 的 media 必須失敗。
+- [ ] 現有 gallery 全部圖片通過新 validator。
+- [ ] Join workflow 全域序列化後，新會員加入及重複申請正常；以實際 run 驗證 GITHUB_TOKEN 觸發限制，不可猜測。
+- [ ] Ruleset 的 approving review、CODEOWNERS review、required status checks 尚未由工具設定。
+- [ ] 手機上載代理未部署；Android Chrome／PWA／iPhone Safari 真機上載未驗證。
+- [ ] musea-v38 尚未在真機確認 activated。
+
+交接原則：以上分支改動未合併前，不可當成 main／live 已修復。不可聲稱手機上載已解決；不可索取、輸出或將主持 Token 放入程式碼。保留原有三分頁、深色畫廊、9:16 作品及會員自助加入體驗。
