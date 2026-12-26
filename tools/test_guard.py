@@ -3,7 +3,7 @@
 """Regression tests for non-host MUSEA gallery permissions."""
 import unittest
 
-from guard import item_change_errors, item_media_errors, join_bot_change_errors, members_avatar_only
+from guard import is_protected, item_change_errors, item_media_errors, join_bot_change_errors, members_avatar_only
 
 
 class GuardOwnershipTests(unittest.TestCase):
@@ -134,6 +134,20 @@ class JoinBotGuardTests(unittest.TestCase):
             "items": self.new["items"],
         }
         self.assertTrue(join_bot_change_errors(["data/gallery.json"], self.old, bad))
+
+
+class ProtectedBackendPathsTests(unittest.TestCase):
+    """雲端後台程式同 API 設定只可由主持改（GPT 審核 P1）。"""
+
+    def test_worker_backend_is_protected(self):
+        self.assertTrue(is_protected("cloudflare/worker/src/index.js"))
+        self.assertTrue(is_protected("cloudflare/worker/wrangler.toml"))
+        self.assertTrue(is_protected("cloudflare/worker/migrations/0003_oauth_states.sql"))
+        self.assertTrue(is_protected("data/backend.json"))
+
+    def test_member_data_stays_editable(self):
+        self.assertFalse(is_protected("data/gallery.json"))
+        self.assertFalse(is_protected("media/roy-20261226-01.jpg"))
 
 
 if __name__ == "__main__":

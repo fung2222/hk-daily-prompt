@@ -1429,12 +1429,15 @@ button:focus-visible,a:focus-visible{
   function startOAuth() {
     if (!apiReady()) { toast("安全登入服務尚未部署，請勿輸入或建立 GitHub Token。"); return; }
     var w = window.open(API_BASE + "/auth/start", "musea-github-login", "popup,width=520,height=700");
+    if (w) window.__museaAuthPopup = w;
     if (!w) toast("請允許此網站開啟登入彈出視窗，再按一次登入。");
   }
   window.addEventListener("message", async function (event) {
     if (!apiReady() || event.origin !== new URL(API_BASE).origin || !event.data || event.data.type !== "MUSEA_AUTH" || typeof event.data.token !== "string") return;
+    if (window.__museaAuthPopup && event.source && event.source !== window.__museaAuthPopup) return;
     try {
       sessionStorage.setItem(SESSION_KEY, event.data.token);
+      window.__museaAuthPopup = null;
       var who = await apiRequest("/api/me");
       setMe(who.owner);
       await loadGallery();
@@ -1865,7 +1868,9 @@ button:focus-visible,a:focus-visible{
       });
   }
   fetch("data/backend.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(async function (cfg) {
-    API_BASE = String((cfg && cfg.apiBase) || "").replace(/\/$/, "");
+    var apiUrl = null; try { apiUrl = new URL(String((cfg && cfg.apiBase) || "")); } catch (e) {}
+    // 只接受官方 Worker（避免 backend.json 被改指去假 API 偷 session token）
+    API_BASE = (apiUrl && apiUrl.protocol === "https:" && apiUrl.hostname === "musea-gallery-api.musea-gallery.workers.dev") ? apiUrl.origin : "";
     if (apiReady() && sessionStorage.getItem(SESSION_KEY)) {
       try { var who = await apiRequest("/api/me"); setMe(who.owner); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
     }

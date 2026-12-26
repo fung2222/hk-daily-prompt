@@ -2,7 +2,7 @@ name: worker-validate
 
 on:
   push:
-    branches: [security/trusted-pr-validation-media-ownership]
+    branches: [main, security/trusted-pr-validation-media-ownership]
   workflow_dispatch:
 
 permissions:
