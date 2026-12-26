@@ -850,3 +850,10 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Roy 真手機／加到主畫面 app 流程測試完成：登入、App 內操作正常；新作品（`roy-20261226-03`，Muse 經 repo 上載）修正 raw image URL 後正常顯示。
 - 結論：項目正式完工，可以開始邀請朋友使用。
 
+### 19.26 修：手冊彈窗排版變返「有層次」（2026-12-26，Roy 回報）
+- 現象：打開手冊彈窗全部字白色、同大細、冇色分（對比以前有淡金小標題＋圓圈＋／－＋菱形點）。
+- 原因：`.rules details.sec` 相關 CSS（f1e22d8／3aa7ac7／bd06c5a 加嘅 accordion 樣式）、`.rules ul/li`、`.gloss` 喺現時 main 唔見咗（被後續 commit 流失）。
+- 修正：喺 index.html／en.html 補回：金色 12px letter-spacing 標題、右邊圓圈 ＋／－、展開金色、list 菱形點、名詞 gloss 底框（`.rules .gloss` 提權覆蓋 `.rules p` 字級，12px）。sw musea-v47。
+- 守門：`tools/validate.py` 加檢查 index.html／en.html 必須含 `.rules details.sec`（少咗即 FAIL）。
+- 實測（390×844）：computed summary color rgb(242,216,155)（展開）／12px、li 16px、gloss 12px；截圖 vision 睇過層次正常；FAQ 彈窗用同一套樣式。
+
