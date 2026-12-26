@@ -778,41 +778,25 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "I want to join MUSEA Gallery, a shared gallery for AI-created phone wallpapers.\n"
-      + "Site: https://fung2222.github.io/musea-gallery/\n"
-      + "Repo: https://github.com/" + REPO + "\n"
-      + "Use the GitHub account I am currently signed into as my identity. If I am not listed in data/gallery.json members, open the site's New user → Apply to join GitHub Issue Form and submit it while signed in. The system generates my owner key automatically; individual host approval is not required.\n"
-      + "Do not impersonate an identity or add artwork until the membership change has actually been merged. Never modify members yourself.\n"
-      + "Report the actual result. Use a separate AI upload instruction only when I ask you to upload artwork after joining.";
+    return "I want to join MUSEA Gallery (the shared AI wallpaper gallery).\n"
+      + "Open the MUSEA website and tap “New here? Apply to join”, then sign in with your own GitHub account using OAuth. The secure server creates your member record and owner key from your immutable GitHub numeric ID. No issue form, token or repository write permission is needed.\n"
+      + "After sign-in, confirm the owner key shown by the site. Never impersonate another member.";
   }
   function autoOnText() {
     var o = me || "roy";
-    return "Set up MUSEA Gallery Daily auto using your own scheduling tool; MUSEA itself does not run scheduled jobs.\n"
-      + "First confirm that you truly support persistent recurring jobs and GitHub uploads. If not, say so; do not claim it is enabled or promise future runs. Report it as enabled only after the recurring job is successfully created.\n"
-      + "Repo: https://github.com/fung2222/musea-gallery; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\n"
-      + "My owner: " + o + "\n"
-      + "Schedule: daily at __:__; count: __ images per day (default 1); use my requested subject, otherwise choose one yourself.\n"
-      + "For each run: \n"
-      + "1. Create a 9:16 (1080×1920) wallpaper and a complete required prompt.\n"
-      + "2. Fill model with the actual AI model used (≤40 characters); never leave it blank or guess.\n"
-      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB; id is the filename without .jpg.\n"
-      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "5. Preserve my data/auto.json settings and update {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random direction\", \"at\": \"settings update ISO time\", \"last\": \"last successful upload ISO time\"}}. Update last only after a successful upload; never advance it on failure.\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\n"
-      + "7. For multiple works use -01, -02, -03… and create a separate item for each.\n"
-      + "Stop: when I ask to stop, disable my own enabled field and commit the change.\n"
-      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.\n"
-      + "Do not modify index.html, CSS, tools/, members or other people's works.";
+    if (o !== "roy") return "MUSEA Daily Auto is currently supported only for host Roy's GitHub scheduling workflow. You may generate daily images and prompts, but ordinary members must not write to the repository or data/gallery.json. Return the artwork to the user so they can sign in to MUSEA and upload it. Never ask for a GitHub token or promise automatic uploads.";
+    return "Set up MUSEA Gallery Daily Auto using your own persistent scheduler, not a MUSEA server schedule.\n"
+      + "First confirm you can run a persistent daily schedule and have write access to this GitHub repository. If not, say so clearly.\n"
+      + "Repo: https://github.com/fung2222/musea-gallery. Read AGENTS.md, CHANGELOG.md, the AI manual and data/auto.json first.\n"
+      + "My owner: roy. Schedule: daily __:__; quantity: __ (default 1); use my requested topic first.\n"
+      + "Each run: generate 9:16 JPEG (1080x1920, <=2MB) with full prompt and actual model name; add media/roy-<YYYYMMDD>-<NN>.jpg and a new data/gallery.json item; use ISO +08:00 and ord one less than the current minimum. Run tools/validate.py, then commit and push only if successful.\n"
+      + "The Worker imports new valid items from main data/gallery.json into D1. Never overwrite existing works or another member's data. Update data/auto.json and last only after a successful push. Stop by setting roy.enabled=false and committing.\n"
+      + "If you lack repository write access, do not ask for a token; return the image and prompt for manual upload through MUSEA.";
   }
   function autoOffText() {
     var o = me || "roy";
-    return "Turn off MUSEA Gallery “Daily auto” for me.\n"
-      + "Repo：https://github.com/fung2222/musea-gallery\n"
-      + "My owner: " + o + "\n"
-      + "1. Stop the daily create-and-upload schedule\n"
-      + "2. In data/auto.json set my (" + o + " ) \"enabled\" to false\n"
-      + "3. Run python3 tools/validate.py, see OK → commit “disable auto " + o + "” → push (host) / open PR\n"
-      + "Do not modify index.html/CSS/tools/members or others’ works.";
+    if (o !== "roy") return "Daily Auto is currently supported only for host Roy's GitHub scheduler. Ordinary members must not edit data/auto.json or the repository.";
+    return "Turn off MUSEA Gallery Daily Auto for Roy. In data/auto.json set roy.enabled=false and stop the scheduled task. Validate and commit. Do not change index.html, CSS, tools/, members or anyone else's work.";
   }
   function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function nameOf(owner) {
@@ -1052,17 +1036,15 @@ button:focus-visible,a:focus-visible{
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
   function cpFullText() {
-    var o = me;
-    return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
-      + "My owner: " + o + "\n"
-      + "Creation prompt: " + cpPrompt() + "\n"
-      + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\n"
-      + "2. Fill model with the actual AI model used (≤40 characters).\n"
-      + "3. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; ordinary members have no configured fork-to-PR upload flow; return the prompt only.\n"
-      + "Do not modify index.html, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.";
+    var o = me || "roy", host = o === "roy";
+    return "Create a 9:16 mobile wallpaper using this prompt.\n"
+      + "My MUSEA owner: " + o + "\n"
+      + "Prompt: " + cpPrompt() + "\n"
+      + "Output a 1080x1920 portrait JPEG <=2 MB and state the actual AI model used.\n"
+      + (host
+        ? "Host Roy: if you truly have write access to this repository, follow the AI manual to add the image and item to main; the Worker will sync new works into the gallery. If you lack write access, do not request a token; return the image and prompt for me to upload through MUSEA.\n"
+        : "Ordinary member: do not modify the GitHub repository, data/gallery.json or anyone else's work; never request a token. Return the generated image and complete prompt so I can sign in to MUSEA and upload from my phone.\n")
+      + "Never claim an upload succeeded unless GitHub or the website confirms it.";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
