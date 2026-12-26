@@ -1656,22 +1656,14 @@ button:focus-visible,a:focus-visible{
     if (!file) return;
     var msg = $("#profAvaMsg");
     function say(t) { if (msg) msg.textContent = t; }
-    if (!lsGet(TOKEN_KEY)) { say("Enter a GitHub key first: My profile → Upload work → Advanced"); return; }
-    say("Uploading photo…");
+    if (!sessionStorage.getItem(SESSION_KEY)) { say("Sign in with GitHub, then choose your avatar again."); openDlg("#tokDlg"); return; }
+    say("Uploading avatar securely…");
     try {
-      var bmp = await compressAvatar(file);
-      var b64 = b64FromBuf(await bmp.arrayBuffer());
-      var path = "media/avatar-" + me + "-" + Date.now() + ".jpg";
-      var sha = null;
-      try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
-      await ghPut(path, b64, "avatar " + me, "main", sha);
-      var r = await saveGalleryEdit(function (d) {
-        if (!d.members) d.members = {};
-        if (!d.members[me]) d.members[me] = {};
-        d.members[me].avatar = path;
-      }, "gallery " + me + ": avatar");
-      if (G && G.members && G.members[me]) G.members[me].avatar = path;
-      paintProfile(); say(r.mode === "pr" ? "Submitted — waiting for host approval." : "Photo updated");
+      var bmp = await compressAvatar(file), form = new FormData();
+      form.append("image", new File([bmp], "musea-avatar.jpg", { type: "image/jpeg" }));
+      var result = await apiRequest("/api/avatar", { method: "POST", body: form });
+      if (G && G.members && G.members[me]) G.members[me].avatar = result.avatar;
+      paintProfile(); renderAll(); say("Avatar updated");
     } catch (e) { say("Failed: " + ((e && e.message) || e)); }
   }
   function compressAvatar(file){
