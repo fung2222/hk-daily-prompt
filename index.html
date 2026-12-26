@@ -1753,9 +1753,14 @@ button:focus-visible,a:focus-visible{
 
   avaBind();
   $("#profAvaFile").onchange = function () { var f = this.files && this.files[0]; if (f) avaOpen(f); };
-  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
+  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { if (apiReady()) { openDlg("#tokDlg"); startOAuth(); } else askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
-  $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
+  $("#profSwitch").onclick = function () {
+    dlgClose($("#profDlg"));
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    setMe("");
+    if (apiReady()) openDlg("#tokDlg"); else askWho();
+  };
   var INSTALL_EVT = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
   $("#profInstall").onclick = function () {
