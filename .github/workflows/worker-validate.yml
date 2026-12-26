@@ -1,0 +1,26 @@
+name: worker-validate
+
+on:
+  push:
+    branches: [security/trusted-pr-validation-media-ownership]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Worker JavaScript syntax
+        run: node --check cloudflare/worker/src/index.js
+      - name: D1 schema and security regression tests
+        run: python3 -m unittest discover -s tools -p 'test_worker_schema.py' -v
