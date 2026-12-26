@@ -1,3 +1,5 @@
+- 新增 Roy 作品 `roy-20261226-03`：K11 氣質藝術風格天燈節，數百盞暖琥珀天燈升上深靛藍夜空，金光倒映山湖，木碼頭放燈剪影，暖金對冷藍大膽對比，9:16 直幅手機桌布，無文字；model: Muse；ord: -2（排第一）。
+
 ## 2026-12-26 — Validate token boundary
 
 - 移除 privileged Validate workflow 的 pull_request trigger；保留 pull_request_target 與 workflow_dispatch，避免 PR 修改 merge-ref workflow 後接觸 statuses:write token。
