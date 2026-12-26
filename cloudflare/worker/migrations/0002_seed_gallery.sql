@@ -1,6 +1,6 @@
 -- One-time seed generated from the current data/gallery.json.
-INSERT OR IGNORE INTO members(owner_key,github_id,github_login,display_name,created_at,legacy_avatar) VALUES('roy','legacy:fung2222','fung2222','Roy','2026-12-26T00:00:00.000Z','media/avatar-roy-1798204780785.jpg');
-INSERT OR IGNORE INTO members(owner_key,github_id,github_login,display_name,created_at,legacy_avatar) VALUES('nyck','legacy:nyckccs','Nyckccs','Nyck','2026-12-26T00:00:00.000Z',NULL);
+INSERT OR IGNORE INTO members(owner_key,github_id,github_login,display_name,created_at,legacy_avatar) VALUES('roy','228278311','fung2222','Roy','2026-12-26T00:00:00.000Z','media/avatar-roy-1798204780785.jpg');
+INSERT OR IGNORE INTO members(owner_key,github_id,github_login,display_name,created_at,legacy_avatar) VALUES('nyck','352342935','Nyckccs','Nyck','2026-12-26T00:00:00.000Z',NULL);
 INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES('roy-20261225-01','roy','擬人貓狗圍坐英式老酒館木桌打撲克，叼着煙斗、煙霧繚繞，桌上有黑啤與烈酒；暖黃鎢絲燈側逆光，琥珀棕調；中景平視、淺景深、背景磚牆吧檯虛化；超寫實電影感插畫，9:16，無文字。',NULL,'2026-12-25T00:28:00+08:00',10,'media/roy-20261225-01.jpg');
 INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES('roy-20261225-02','roy','漆黑鏡面立方矩陣，中央懸浮巨型全息能量球，絲狀光紋流轉，周圍小球縱向對稱排列；霓虹青藍與紫紅自發光，高反差暗調；未來科幻 3D 數碼畫風，細緻玻璃反射，9:16，無文字。',NULL,'2026-12-25T00:35:00+08:00',14,'media/roy-20261225-02.jpg');
 INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES('roy-20261225-03','roy','灰藍色飛碟低伏於粉紫冰原，圓頂駕駛艙與碟身線條簡潔；晨昏柔和逆光，低飽和粉橘、淡紫與冷灰；左偏構圖、大片天空留白，三層水平線；寫實電影感科幻極簡畫風，9:16，無文字。',NULL,'2026-12-25T01:58:00+08:00',5,'media/roy-20261225-03.jpg');
