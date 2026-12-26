@@ -733,3 +733,4 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 回滾：`data/backend.json` 喺 main 仍係 placeholder → 合併前主站不受影響；要撤回 Worker 就 `wrangler delete` 或留空；D1／KV 資料可由 `data/gallery.json` 重建。
 
 
+
