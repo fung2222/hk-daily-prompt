@@ -175,7 +175,7 @@ def main():
         print(f"guard: 搵唔到 base {base!r} — 跳過（例如首次 commit）")
         return 0
 
-    changed = [p for p in git("diff", "--name-only", f"{base}..HEAD").stdout.splitlines() if p.strip()]
+    changed = [p for p in git("diff", "--name-only", f"{base}..{head}").stdout.splitlines() if p.strip()]
     if not actor:
         if os.environ.get("GUARD_ALLOW_LOCAL") == "1":
             pass
@@ -197,7 +197,7 @@ def main():
                     errs.append(f"{actor} 唔可以改架構檔：{p}（只有 {HOST} 可以改）")
 
         old = show_json(base, "data/gallery.json")
-        new = show_json("HEAD", "data/gallery.json")
+        new = show_json(head, "data/gallery.json")
         mine = None
         if isinstance(new, dict):
             for k, v in (new.get("members") or {}).items():
