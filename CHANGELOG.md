@@ -1,3 +1,12 @@
+## 2026-12-26 — GitHub 自助加入流程簡化
+
+- 新會員只需使用自己的 GitHub 帳號登入並提交 Issue Form；不再要求手動輸入 GitHub login 或 owner key，顯示名稱可留空，系統自動產生不重複 owner key。
+- 移除 `join`／`approved` label 及主持逐個批准；加入 workflow 以 Issue 作者作唯一身份來源，重複申請只會回覆已是會員，不會覆蓋原資料。
+- 移除加入後自動邀請 `push` collaborator 的 `JOIN_ADMIN_TOKEN` 步驟；會員登記與 Repository 寫入權限分離。
+- Join Bot 不再享有 Guard 全域信任，只可新增一筆格式正確的新會員；加入程序增加 join／guard 測試、Inline JS 檢查及完整 gallery validate。
+- 中英文網站加入彈窗、規則卡、使用者手冊及新手指引同步簡化；GitHub 手機 App 非必要，瀏覽器登入即可；Service Worker cache 更新至 `musea-v37`。
+- 本次程式碼待 PR CI／Pages deployment 完成後再記錄實際驗證結果；未把自動化檢查當作真手機驗收。
+
 - 新增 Roy 作品 `roy-20261226-02`：K11 氣質藝術風格冰川冰洞，半透明寶藍冰拱配金色夕陽洞口，細小旅人剪影，暖金對冷藍大膽對比，9:16 直幅手機桌布，無文字；model: Muse；ord: -1（排第一）。
 
 - 新增 Roy 作品 `roy-20261226-01`：K11 氣質藝術風格深海珊瑚宮殿，發光珊瑚配懸浮琥珀金環，暖金光柱對冷藍綠深海，大膽對比，震撼視覺，9:16 直幅手機桌布，無文字；model: Muse；ord: 0（排第一）。
