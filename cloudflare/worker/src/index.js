@@ -73,8 +73,9 @@ async function identifyMember(db, user) {
   const display = String(user.name || user.login || "MUSEA member").replace(/[<>]/g, "").trim().slice(0, 40) || user.login;
   const found = await db.prepare("SELECT owner_key,display_name,github_login FROM members WHERE github_id=?").bind(numericId).first();
   if (found) {
-    await db.prepare("UPDATE members SET github_login=?,display_name=? WHERE owner_key=?").bind(user.login, display, found.owner_key).run();
-    return { owner_key: found.owner_key, display_name: display, github_login: user.login };
+    // 登入只更新 GitHub 帳號名；顯示名由會員自己控制（唔好每次登入蓋走）
+    await db.prepare("UPDATE members SET github_login=? WHERE owner_key=?").bind(user.login, found.owner_key).run();
+    return { owner_key: found.owner_key, display_name: found.display_name, github_login: user.login };
   }
   // Never claim a legacy owner by mutable username; seeded members already have numeric IDs.\n  const base = ownerSlug(user.login);
   for (let suffix = 1; suffix < 1000; suffix++) {
@@ -206,7 +207,7 @@ async function uploadAvatar(request, env, member) {
   const bytes = new Uint8Array(await file.arrayBuffer()), dim = jpegDimensions(bytes);
   if (!dim || dim.w !== 256 || dim.h !== 256) return json({ error: "頭像必須為 256×256 JPEG。" }, 400);
   const key = "avatars/" + member.owner_key + ".jpg";
-  await env.ARTWORKS.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=3600" }, customMetadata: { owner: member.owner_key, kind: "avatar" } });
+  await artworks(env).put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=3600" }, customMetadata: { owner: member.owner_key, kind: "avatar" } });
   await env.DB.prepare("UPDATE members SET avatar_key=?,legacy_avatar=NULL WHERE owner_key=?").bind(key, member.owner_key).run();
   return json({ ok: true, avatar: new URL("/media/avatar/" + encodeURIComponent(member.owner_key), request.url).toString() });
 }
@@ -224,13 +225,13 @@ async function upload(request, env, member) {
   if (Math.abs(dim.w / dim.h - 9 / 16) > 0.06) return json({ error: "請使用 9:16 直幅圖片。" }, 400);
   const now = new Date(), date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).format(now).replace(/-/g, "");
   const id = member.owner_key + "-" + date + "-" + randomHex(4), key = "artworks/" + id + ".jpg";
-  await env.ARTWORKS.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { owner: member.owner_key } });
+  await artworks(env).put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { owner: member.owner_key } });
   const max = await env.DB.prepare("SELECT COALESCE(MIN(sort_order),0) AS n FROM items WHERE owner_key=? AND deleted_at IS NULL").bind(member.owner_key).first();
   const ord = Number(max?.n || 0) - 1, at = now.toISOString();
   try {
     await env.DB.prepare("INSERT INTO items(id,owner_key,prompt,model,created_at,sort_order,object_key) VALUES(?,?,?,?,?,?,?)")
       .bind(id, member.owner_key, prompt, model || null, at, ord, key).run();
-  } catch (e) { await env.ARTWORKS.delete(key); throw e; }
+  } catch (e) { await artworks(env).delete(key); throw e; }
   return json({ ok: true, item: { id, owner: member.owner_key, media: new URL("/media/" + id, request.url).toString(), prompt, ...(model ? { model } : {}), at, ord } });
 }
 async function itemAction(request, env, member, id) {
@@ -245,7 +246,7 @@ async function itemAction(request, env, member, id) {
   }
   if (request.method === "DELETE") {
     await env.DB.prepare("UPDATE items SET deleted_at=? WHERE id=? AND owner_key=?").bind(new Date().toISOString(), id, member.owner_key).run();
-    if (row.object_key) await env.ARTWORKS.delete(row.object_key);
+    if (row.object_key) await artworks(env).delete(row.object_key);
     return json({ ok: true });
   }
   return json({ error: "不支援的操作。" }, 405);
@@ -269,12 +270,37 @@ async function media(request, env, id, kind = "artwork") {
     key = row?.object_key || null;
   }
   if (!key) return new Response("Not found", { status: 404 });
-  const obj = await env.ARTWORKS.get(key);
+  const obj = await artworks(env).get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   const h = new Headers(cors(request, env));
   obj.writeHttpMetadata(h); h.set("etag", obj.httpEtag); h.set("cache-control", "public, max-age=31536000, immutable");
   return new Response(request.method === "HEAD" ? null : obj.body, { headers: h });
 }
+function artworks(env) {
+  const kv = env.ARTWORKS;
+  return {
+    async put(key, value, opts) {
+      const o = opts || {};
+      const md = Object.assign({}, o.httpMetadata || {}, o.customMetadata || {});
+      await kv.put(key, value, { metadata: md });
+    },
+    async delete(key) { await kv.delete(key); },
+    async get(key) {
+      const r = await kv.getWithMetadata(key, { type: "arrayBuffer" });
+      if (r.value === null) return null;
+      const md = r.metadata || {};
+      return {
+        httpEtag: '"' + key + '"',
+        writeHttpMetadata(h) {
+          h.set("content-type", md.contentType || "image/jpeg");
+          if (md.cacheControl) h.set("cache-control", md.cacheControl);
+        },
+        body: r.value,
+      };
+    },
+  };
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(request, env) });

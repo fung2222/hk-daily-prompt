@@ -717,3 +717,18 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Latest full Worker validation run checked: 51902675973. Worker JS syntax, join tests, Guard tests, bilingual inline JS, gallery validation, architecture Guard and D1 schema/security tests all passed; only runner cleanup remained at the time checked.
 - The site and Worker code are still on the PR branch only. No main merge, Pages deployment, Cloudflare deployment, OAuth live test or mobile device test has occurred.
 - Cloudflare resource creation, GitHub OAuth App, Worker secrets and final API URL remain mandatory before public rollout.
+
+### 19.14 Cloudflare 部署完成（Worker deployed，等主持批准合併 PR #19）— 2026-12-26
+- 帳戶：Cloudflare `Fung22222@gmail.com's Account`（workers.dev subdomain `musea-gallery`；Roy 自己喺 NAS Chrome 登入並授權 wrangler OAuth）。
+- Worker：`https://musea-gallery-api.musea-gallery.workers.dev`（`/health` 200）。`data/backend.json` 已由 placeholder 改為此 URL（只喺 PR 分支）。
+- 資源：D1 `musea-gallery`（id `10a161f6-a1f6-40c3-b2bb-0f0e42d32353`）；KV `musea-gallery-oauth`（`a5ec2801282248edad937fe688329aae`）；KV `musea-gallery-artworks`（`a74874dabe994480a3cf6ca105c0a1b5`，binding `ARTWORKS`）。
+- R2：Cloudflare 要綁信用卡先啟動 → Roy 唔想綁卡 → 儲存層改用 KV（`artworks(env)` adapter，put/delete/get 同 R2 用法一致；免費 1 GB）。`wrangler.toml` 由 `[[r2_buckets]]` 改為 `[[kv_namespaces]] ARTWORKS`。
+- Migrations：`0001_init.sql`、`0002_seed_gallery.sql` 已 apply（D1：members 2、items 17，seed 順序同 `data/gallery.json` ord 一致）。
+- Secrets（只知名字，值存放在 NAS `/opt/data/.secrets/`，600）：`GITHUB_CLIENT_SECRET`、`SESSION_SECRET`。
+- GitHub OAuth App：`MUSEA Gallery`（fung2222），Client ID `Ov23livu2nRr0ePBcQ8G`（公開，已寫入 `wrangler.toml`），callback `https://musea-gallery-api.musea-gallery.workers.dev/auth/callback`，scope `read:user`，device flow 關。第一個 secret 曾短暫出現喺工具輸出 → 已即時 generate 新 secret 並 delete 舊嗰條。
+- 修正（部署時發現）：`identifyMember()` 舊碼每次登入都 `display_name = GitHub name`，令 Roy 變 `fung2222` → 已改為只更新 `github_login`，並將 D1 `roy.display_name` 還原 `Roy`。
+- 測試（Worker 直測，2026-12-26）：`/health` 200；`/api/gallery` 17 件、2 成員（ord 還原後同 main gallery 順序一樣）；OAuth 完整登入（Chrome 登入 fung2222 → Authorize → callback → session token payload `owner:roy`）；上載測試 JPEG（刪除後還原 17 件）；改 prompt 200；排序 200；頭像 200（之後還原 legacy avatar 並刪 KV key）；另一成員（nyck 簽發 session）改／刪／排 roy 作品全部 403；PNG 415；正方形 400；>2MB 413；空 prompt 400；每日 20 張上限 429（插 20 行測試後已清）；`/auth/callback` 壞 state → 400。
+- 前端（本地 preview 指向 Worker API）：畫廊由 API 載入 17 件、顯示名 Roy／Nyck、無 JS error；登入 popup／sessionStorage 只做過 API 層測試。
+- 未驗／待做：真手機（Android）登入＋上載；GitHub Pages（main）仍然係舊版（PR #19 未合併）；合併後要喺 live site 再驗一次 OAuth 彈窗流程。
+- 回滾：`data/backend.json` 喺 main 仍係 placeholder → 合併前主站不受影響；要撤回 Worker 就 `wrangler delete` 或留空；D1／KV 資料可由 `data/gallery.json` 重建。
+

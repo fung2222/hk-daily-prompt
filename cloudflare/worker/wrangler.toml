@@ -5,19 +5,20 @@ workers_dev = true
 
 [vars]
 ALLOWED_ORIGINS = "https://fung2222.github.io"
-GITHUB_CLIENT_ID = "SET_AFTER_CREATING_GITHUB_OAUTH_APP"
+GITHUB_CLIENT_ID = "Ov23livu2nRr0ePBcQ8G"
 STATIC_GALLERY_URL = "https://raw.githubusercontent.com/fung2222/musea-gallery/main/data/gallery.json"
 
 [[d1_databases]]
 binding = "DB"
 database_name = "musea-gallery"
-database_id = "SET_AFTER_CREATING_D1_DATABASE"
+database_id = "10a161f6-a1f6-40c3-b2bb-0f0e42d32353"
 migrations_dir = "migrations"
 
-[[r2_buckets]]
+# 圖片儲存：R2 要用信用卡啟用 → 改用 KV（免費 1 GB，唔使卡）。binding 名保持 ARTWORKS。
+[[kv_namespaces]]
 binding = "ARTWORKS"
-bucket_name = "musea-gallery-artworks"
+id = "a74874dabe994480a3cf6ca105c0a1b5"
 
 [[kv_namespaces]]
 binding = "OAUTH_KV"
-id = "SET_AFTER_CREATING_KV_NAMESPACE"
+id = "a5ec2801282248edad937fe688329aae"
