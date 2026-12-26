@@ -1426,12 +1426,10 @@ button:focus-visible,a:focus-visible{
     });
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
-  var GH_REPO = "fung2222/musea-gallery";
-  var TOKEN_KEY = "musea.token"; // legacy key: removed on load; never used by the new backend
   var SESSION_KEY = "musea.session";
   var API_BASE = "";
   var upFile_ = null;
-  try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  try { localStorage.removeItem("musea.token"); } catch (e) {}
   function apiReady() { return !!API_BASE && API_BASE.indexOf("SET-YOUR-CLOUDFLARE-ACCOUNT") < 0; }
   async function apiRequest(path, options) {
     if (!apiReady()) throw new Error("安全上載服務尚未完成部署，請稍後再試。");
@@ -1457,6 +1455,7 @@ button:focus-visible,a:focus-visible{
       var who = await apiRequest("/api/me");
       setMe(who.owner);
       await loadGallery();
+      if (upFile_) showForm();
       dlgClose($("#tokDlg"));
       toast("GitHub 登入成功，歡迎 " + who.name);
     } catch (e) {
@@ -1465,50 +1464,11 @@ button:focus-visible,a:focus-visible{
     }
   });
 
-  function b64FromBuf(buf) {
-    var bytes = new Uint8Array(buf), out = "", chunk = 0x8000;
-    for (var i = 0; i < bytes.length; i += chunk) out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    return btoa(out);
-  }
-  function strToB64(str) { return b64FromBuf(new TextEncoder().encode(str).buffer); }
   function fromB64(s) {
     var bin = atob(String(s).replace(/\s/g, ""));
     var arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(arr);
-  }
-  async function gh(method, path, body) {
-    var tk = lsGet(TOKEN_KEY);
-    var res = await fetch("https://api.github.com" + path, {
-      method: method,
-      headers: { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined
-    });
-    var j = {};
-    try { j = await res.json(); } catch (e) {}
-    if (!res.ok) {
-      var raw = (j && j.message) || ("HTTP " + res.status);
-      var msg = raw;
-      if (res.status === 401) msg = "The GitHub key is invalid or expired. Please enter it again.";
-      else if (res.status === 403) msg = "This account may not have repository write access. A Fine-grained token cannot elevate your GitHub account permissions, and main is protected by PR rules. Ordinary members should not keep creating tokens or share them with an AI. (" + raw + ")";
-      else if (res.status === 404) msg = "Resource not found. Check that the key is authorized for fung2222/musea-gallery. (" + raw + ")";
-      else if (res.status === 409 || res.status === 422) msg = "A data conflict occurred. Please retry. (" + raw + ")";
-      var err = new Error(msg);
-      err.status = res.status; err.raw = raw; throw err;
-    }
-    return j;
-  }
-  async function ghFile(path, ref) {
-    var j = await gh("GET", "/repos/" + GH_REPO + "/contents/" + path + "?ref=" + (ref || "main") + "&t=" + Date.now());
-    return { text: fromB64(j.content), sha: j.sha };
-  }
-  function ghPut(path, b64, message, branch, sha) {
-    var body = { message: message, content: b64, branch: branch };
-    if (sha) body.sha = sha;
-    return gh("PUT", "/repos/" + GH_REPO + "/contents/" + path, body);
-  }
-  function ymdHK(d) {
-    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
   }
   function compressImage(file) {
     return new Promise(function (resolve, reject) {
@@ -1618,7 +1578,7 @@ button:focus-visible,a:focus-visible{
     var f = this.files && this.files[0];
     if (!f) return;
     upFile_ = f;
-    if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
+    if (!me) { if (apiReady()) { openDlg("#tokDlg"); startOAuth(); } else { pendingAfterWho = "__pick__"; askWho(); } return; }
     showForm();
   };
   function joinIssueUrl() {
@@ -1755,7 +1715,7 @@ button:focus-visible,a:focus-visible{
       : "Choose who you are first.";
   }
   $("#btnProfile").onclick = function () {
-    if (!me) { askWho(); return; }
+    if (!me) { if (apiReady()) openDlg("#tokDlg"); else askWho(); return; }
     paintProfile(); openDlg("#profDlg");
   };
   $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
