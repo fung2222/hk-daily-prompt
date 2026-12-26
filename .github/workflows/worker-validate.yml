@@ -22,7 +22,19 @@ jobs:
           node-version: "22"
       - name: Worker JavaScript syntax
         run: node --check cloudflare/worker/src/index.js
+      - name: Join and ownership regression tests
+        run: |
+          python3 -m unittest discover -s tools -p 'test_join.py' -v
+          python3 -m unittest discover -s tools -p 'test_guard.py' -v
       - name: Bilingual inline JavaScript syntax
         run: python3 tools/check_inline_js.py
+      - name: Gallery data validation
+        run: python3 tools/validate.py
+      - name: Architecture and ownership guard
+        env:
+          GUARD_ACTOR: fung2222
+          GUARD_BASE: main
+          GUARD_HEAD: HEAD
+        run: python3 tools/guard.py
       - name: D1 schema and security regression tests
         run: python3 -m unittest discover -s tools -p 'test_worker_schema.py' -v
