@@ -846,3 +846,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 **處理**：以上屬日後優先次序參考（未影響今次完工）：兩邊都指「免費層配額／raw 同步」係主要長期風險，同 19.17 已記錄嘅 KV 1GB（≈3,000 張）上限一致；如日後人數／上載量大，先做 rate limit、同步監控、再考慮搬 R2（要綁卡）或加 domain。
 **最終狀態**：核心功能、權限、安全修正、文件、FAQ、CI 全綠，已可正式開始使用。
 
+### 19.25 真機 App 測試完成（2026-12-26，Roy 回報）
+- Roy 真手機／加到主畫面 app 流程測試完成：登入、App 內操作正常；新作品（`roy-20261226-03`，Muse 經 repo 上載）修正 raw image URL 後正常顯示。
+- 結論：項目正式完工，可以開始邀請朋友使用。
+
