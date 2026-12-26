@@ -22,7 +22,7 @@ import re
 import struct
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("MUSEA_WORKTREE") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMG_EXT = {".png", ".jpg", ".jpeg", ".webp", ".svg"}
 MAX_BYTES = 2 * 1024 * 1024
 ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -131,14 +131,23 @@ def main():
             errs.append(f"{tag}: id {iid!r} 重複")
         seen_ids.add(iid)
 
-        owner = it.get("owner")
+        owner = str(it.get("owner") or "")
         if owner not in members:
             errs.append(f"{tag}: owner {owner!r} 唔喺 members")
+        elif not re.fullmatch(r"[a-z0-9][a-z0-9_-]{1,19}", owner):
+            errs.append(f"{tag}: owner key 格式不正確")
+        if owner and not iid.startswith(owner + "-"):
+            errs.append(f"{tag}: id 必須以 owner key {owner!r} 開頭")
 
         media = str(it.get("media") or "")
+        expected_media = f"media/{iid}.jpg"
         full = os.path.join(ROOT, media)
-        if not media.startswith("media/"):
-            errs.append(f"{tag}: media 要喺 media/ 之下")
+        if media != expected_media:
+            errs.append(f"{tag}: media 必須係 {expected_media!r}，不可引用其他會員或任意路徑")
+        if not re.fullmatch(r"media/[a-z0-9][a-z0-9_-]{1,19}-\\d{8}-\\d{2,}\\.jpg", media):
+            errs.append(f"{tag}: media 路徑格式不正確")
+        if not media.startswith("media/") or ".." in media.split("/"):
+            errs.append(f"{tag}: media 要係 media/ 之下的安全相對路徑")
         elif not os.path.isfile(full):
             errs.append(f"{tag}: 搵唔到檔案 {media}")
         else:
