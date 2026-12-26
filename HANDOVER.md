@@ -12,7 +12,7 @@
 
 **MUSEA Gallery** is a shared AI artwork gallery for friends. Members create **9:16 phone wallpapers**, share the image and prompt, and let others explore or reuse the prompt as inspiration. It is a static GitHub Pages site with no application server, database or build step.
 
-- 網站：https://fung2222.github.io/musea-gallery/
+- 網站：https://musea-gallery.musea-gallery.workers.dev/ （舊 GitHub Pages 網址自動轉址）
 - Repo：https://github.com/fung2222/musea-gallery
 - 主持：**Roy（GitHub @fung2222）** — 唯一可以 push／改架構嘅身分
 - **項目經理（2026-12-25 起）：Roy 嘅「Apps 專員」（Hermes profile `apps`）** — 網站設計／版面／UX 由佢決定同實作（用主持個 GitHub push，所以 `guard.py` 信任名單唔變）

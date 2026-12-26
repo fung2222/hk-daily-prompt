@@ -10,9 +10,12 @@ const SESSION_SECONDS = 12 * 60 * 60;
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });
 }
+function allowedOrigins(env) {
+  return (env.ALLOWED_ORIGINS || SITE_ORIGIN).split(",").map(x => x.trim()).filter(Boolean);
+}
 function cors(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const allowed = (env.ALLOWED_ORIGINS || SITE_ORIGIN).split(",").map(x => x.trim());
+  const allowed = allowedOrigins(env);
   if (!allowed.includes(origin)) return {};
   return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "access-control-max-age": "86400", "vary": "Origin" };
 }
@@ -58,9 +61,9 @@ async function readSession(request, env) {
     return p.exp > Math.floor(Date.now() / 1000) && p.githubId && p.owner ? p : null;
   } catch { return null; }
 }
-function htmlCallback(token) {
-  const safeToken = JSON.stringify(token), safeOrigin = JSON.stringify(SITE_ORIGIN);
-  const html = '<!doctype html><meta charset="utf-8"><title>MUSEA 登入完成</title><body style="font:16px system-ui;background:#101014;color:#fff;display:grid;place-items:center;min-height:90vh"><p>登入完成，可以返回 MUSEA Gallery。</p><script>if(window.opener){window.opener.postMessage({type:"MUSEA_AUTH",token:' + safeToken + '} ,' + safeOrigin + ');window.close()}else{document.body.insertAdjacentHTML("beforeend","<p>請返回原本的 MUSEA 分頁。</p>")}</script></body>';
+function htmlCallback(token, origins) {
+  const safeToken = JSON.stringify(token), safeOrigins = JSON.stringify(origins && origins.length ? origins : [SITE_ORIGIN]);
+  const html = '<!doctype html><meta charset="utf-8"><title>MUSEA 登入完成</title><body style="font:16px system-ui;background:#101014;color:#fff;display:grid;place-items:center;min-height:90vh"><p>登入完成，可以返回 MUSEA Gallery。</p><script>if(window.opener){var OS=' + safeOrigins + ';OS.forEach(function(o){try{window.opener.postMessage({type:"MUSEA_AUTH",token:' + safeToken + '},o)}catch(e){}});window.close()}else{document.body.insertAdjacentHTML("beforeend","<p>請返回原本的 MUSEA 分頁。</p>")}</script></body>';
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'", "referrer-policy": "no-referrer" } });
 }
 function ownerSlug(login) {
@@ -201,7 +204,7 @@ async function authCallback(request, env) {
   if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
   const member = await identifyMember(env.DB, user), now = Math.floor(Date.now() / 1000);
   const token = await signSession({ githubId: String(user.id), owner: member.owner_key, login: user.login, iat: now, exp: now + SESSION_SECONDS }, env);
-  const page = htmlCallback(token);
+  const page = htmlCallback(token, allowedOrigins(env));
   const headers = new Headers(page.headers);
   headers.append("set-cookie", clearState);
   return new Response(page.body, { status: page.status, headers });
