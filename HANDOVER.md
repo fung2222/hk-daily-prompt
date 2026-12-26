@@ -349,3 +349,11 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 - Full branch run 51901818593 completed SUCCESS: Worker JS syntax, join tests, guard tests, bilingual inline JS syntax, gallery data validation, architecture Guard, D1 schema/seed/security tests.
 - This is repository branch CI only. It does not deploy Cloudflare, test real OAuth, test R2/D1 in a live account, or replace Android/iPhone device testing.
 - Deployment remains gated on owner-created Cloudflare D1/R2/KV resources, GitHub OAuth App, Worker secrets, final API URL in data/backend.json, then full end-to-end test before merge and friend invitations.
+
+
+## AI upload compatibility and member identity hardening
+
+- The Worker syncs only newly-added valid records from protected main data/gallery.json into D1 (raw JSON capped at 2 MB; D1 writes chunked in batches of 50; Cloudflare edge cache 60 seconds). It accepts only items whose owner already exists in D1, with owner-prefixed safe IDs, safe media paths, valid timestamps and prompts <=2,000 chars.
+- Existing D1 rows are INSERT OR IGNORE only: the host's AI/GitHub commits can add new Roy works, but cannot overwrite a prompt/order edited in the website or resurrect a deleted item.
+- Ordinary members continue to upload/edit/delete/reorder/avatar via the Worker API; no PAT or repository access. AI prompt text now branches by owner: only host Roy's authorized AI may use the legacy repository upload workflow; ordinary members must use the website upload interface.
+- Seeded existing accounts use immutable GitHub numeric IDs: Roy 228278311; Nyck 352342935. The Worker never maps a legacy account by mutable username.
