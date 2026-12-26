@@ -6,6 +6,7 @@ The GitHub issue author is the identity source. Applicants only need a GitHub
 account and may optionally provide a display name. Owner keys are generated
 from the authenticated GitHub login and collision-safe.
 """
+import hashlib
 import json
 import os
 import re
@@ -49,9 +50,14 @@ def clean_display_name(value):
 def make_owner_key(login, members):
     """Create a stable, unique 2-20 character owner key from a GitHub login."""
     used = {str(key).casefold() for key in members}
-    base = re.sub(r"[^a-z0-9_-]", "-", login.lower()).strip("-_")
-    if len(base) < 2:
-        base = "u-" + base
+    normalized = re.sub(r"[^a-z0-9_-]", "-", login.lower()).strip("-_")
+    if len(normalized) < 2:
+        normalized = "u-" + normalized
+    if len(normalized) > 20:
+        digest = hashlib.sha256(login.casefold().encode("utf-8")).hexdigest()[:6]
+        base = normalized[:13].rstrip("-_") + "-" + digest
+    else:
+        base = normalized
     base = base[:20].rstrip("-_") or "user"
     candidate = base
     suffix = 2
