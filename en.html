@@ -637,13 +637,11 @@ button:focus-visible,a:focus-visible{
 </dialog>
 <dialog id="tokDlg">
   <div class="dscroll">
-    <div class="utitle">GitHub key</div>
-    <p class="upr">Only github_pat_ Fine-grained Tokens are accepted. A token limits authorization scope; it does not grant an ordinary member repository write access. The secure server-side upload gateway is not enabled yet. The token is stored in localStorage, which is not encrypted storage: same-origin malicious JavaScript or browser extensions may read it. Do not save it on shared/public devices; clear it after use.</p>
-    <div class="uplabel">Paste key</div>
-    <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
-    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save key</button><button type="button" class="ghost" id="tokClear">Clear saved key</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
+    <div class="utitle">GitHub sign-in</div>
+    <p class="upr">Sign in securely with your own GitHub account. The site never asks for a token or repository write access.</p>
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Sign in with GitHub</button><button type="button" class="ghost" id="tokClear">Sign out on this device</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
   </div>
-  <button class="dlgclose" id="tokClose" type="button">Close</button>
+  <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
 <dialog id="wlDlg">
   <div class="dscroll">
@@ -1212,71 +1210,27 @@ button:focus-visible,a:focus-visible{
   });
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
-  function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
-  function tokenLooksOk(t) { return /^github_pat_/.test(t) && t.length >= 20; }
   function needToken() {
-    if (lsGet(TOKEN_KEY)) return true;
-    if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
-    toast("Enter a GitHub key first (My profile → GitHub key; it is remembered)");
+    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    if (token) return true;
+    try { dlgClose($("#viewer")); } catch (e) {}
+    openDlg("#tokDlg");
     return false;
   }
-  function jb64(d) { return strToB64(JSON.stringify(d, null, 2) + "\n"); }
-  async function newBranch(prefix) {
-    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
-    var b = prefix + "/" + (me || "user") + "-" + Date.now();
-    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
-    return b;
-  }
-  // 改 data/gallery.json：直接 commit main；推不到就自己開 branch ＋ PR
-  async function saveGalleryEdit(mutate, msg, extra) {
-    try {
-      var g = await ghFile("data/gallery.json", "main");
-      var d = JSON.parse(g.text);
-      mutate(d);
-      await ghPut("data/gallery.json", jb64(d), msg, "main", g.sha);
-      if (extra) await extra("main", d);
-      if (G) { G.items = d.items || []; if (d.members) G.members = d.members; }
-      return { mode: "main", data: d };
-    } catch (e) {
-      if (!e || (e.status !== 403 && e.status !== 409 && e.status !== 422)) throw e;
-    }
-    var br = await newBranch("edit");
-    var gf = await ghFile("data/gallery.json", br);
-    var d2 = JSON.parse(gf.text);
-    mutate(d2);
-    await ghPut("data/gallery.json", jb64(d2), msg, br, gf.sha);
-    if (extra) await extra(br, d2);
-    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
-      title: msg, head: br, base: "main",
-      body: "Edited from the site (owner: " + (me || "") + "). Host approval requested."
-    });
-    return { mode: "pr", data: d2 };
-  }
   async function saveOrder(ids) {
-    var r = await saveGalleryEdit(function (d) {
-      var k = 1;
-      ids.forEach(function (id) {
-        (d.items || []).forEach(function (it) { if (it.id === id) it.ord = k; });
-        k++;
-      });
-    }, "gallery " + (me || "") + ": order");
-    return r;
+    await apiRequest("/api/order", { method: "POST", body: JSON.stringify({ ids: ids }) });
+    (G.items || []).forEach(function (it) { var n = ids.indexOf(it.id); if (n >= 0) it.ord = n + 1; });
+    return { mode: "main", data: G };
   }
   async function savePrompt(it, txt, model) {
-    return await saveGalleryEdit(function (d) {
-      (d.items || []).forEach(function (x) { if (x.id === it.id) { x.prompt = txt; if (model) x.model = model; else delete x.model; } });
-    }, "gallery " + (me || "") + ": edit prompt " + it.id);
+    await apiRequest("/api/items/" + encodeURIComponent(it.id), { method: "PATCH", body: JSON.stringify({ prompt: txt, model: model || "" }) });
+    it.prompt = txt; it.model = model || "";
+    return { mode: "main", data: G };
   }
   async function delOwn(it) {
-    var msg = "gallery " + (me || "") + ": delete " + it.id;
-    return await saveGalleryEdit(function (d) {
-      d.items = (d.items || []).filter(function (x) { return x.id !== it.id; });
-    }, msg, async function (branch) {
-      try {
-        var mf = await ghFile(it.media, branch);
-        await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
-      } catch (e) { /* 相檔刪不到都不緊要，item 已經沒有了 */ }
-    });
+    await apiRequest("/api/items/" + encodeURIComponent(it.id), { method: "DELETE" });
+    G.items = (G.items || []).filter(function (x) { return x.id !== it.id; });
+    return { mode: "main", data: G };
   }
 
   $("#vmovetop").onclick = async function () {
@@ -1473,8 +1427,43 @@ button:focus-visible,a:focus-visible{
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
   var GH_REPO = "fung2222/musea-gallery";
-  var TOKEN_KEY = "musea.token";
+  var TOKEN_KEY = "musea.token"; // legacy key: removed on load; never used by the new backend
+  var SESSION_KEY = "musea.session";
+  var API_BASE = "";
   var upFile_ = null;
+  try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+  function apiReady() { return !!API_BASE && API_BASE.indexOf("SET-YOUR-CLOUDFLARE-ACCOUNT") < 0; }
+  async function apiRequest(path, options) {
+    if (!apiReady()) throw new Error("安全上載服務尚未完成部署，請稍後再試。");
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {});
+    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    if (token) options.headers.Authorization = "Bearer " + token;
+    if (options.body && !(options.body instanceof FormData) && !options.headers["Content-Type"]) options.headers["Content-Type"] = "application/json";
+    var res = await fetch(API_BASE + path, options), data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    return data;
+  }
+  function startOAuth() {
+    if (!apiReady()) { toast("安全登入服務尚未部署，請勿輸入或建立 GitHub Token。"); return; }
+    var w = window.open(API_BASE + "/auth/start", "musea-github-login", "popup,width=520,height=700");
+    if (!w) toast("請允許此網站開啟登入彈出視窗，再按一次登入。");
+  }
+  window.addEventListener("message", async function (event) {
+    if (!apiReady() || event.origin !== new URL(API_BASE).origin || !event.data || event.data.type !== "MUSEA_AUTH" || typeof event.data.token !== "string") return;
+    try {
+      sessionStorage.setItem(SESSION_KEY, event.data.token);
+      var who = await apiRequest("/api/me");
+      setMe(who.owner);
+      await loadGallery();
+      dlgClose($("#tokDlg"));
+      toast("GitHub 登入成功，歡迎 " + who.name);
+    } catch (e) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (x) {}
+      toast("登入未能完成：" + ((e && e.message) || e));
+    }
+  });
 
   function b64FromBuf(buf) {
     var bytes = new Uint8Array(buf), out = "", chunk = 0x8000;
@@ -1555,45 +1544,15 @@ button:focus-visible,a:focus-visible{
     });
   }
   async function doUpload(file, promptText, modelName) {
-    if (!me || !((G && G.members) || {})[me]) throw new Error("Choose a registered author identity first.");
-    var o = me, blob = await compressImage(file), buf = await blob.arrayBuffer();
-    var ymd = ymdHK(new Date()), msg = "gallery " + o + ": " + promptText.slice(0, 20);
-    var imageB64 = b64FromBuf(buf), media = "", uploaded = false, lastError = null;
-    function nextItem(data) {
-      data.items = data.items || [];
-      var nn = 1;
-      data.items.forEach(function (it) { var m = /^(.+)-(\d{8})-(\d+)$/.exec(it.id || ""); if (m && m[1] === o && m[2] === ymd) nn = Math.max(nn, parseInt(m[3], 10) + 1); });
-      var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
-      var item = { id:id, owner:o, media:"media/" + id + ".jpg", prompt:promptText, at:isoLocal(new Date()) };
-      if (modelName) item.model = modelName;
-      var mine = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
-      item.ord = mine.length ? Math.min.apply(null,mine.map(function(x){return x.ord;}))-1 : 1;
-      return item;
-    }
-    try {
-      var first = await ghFile("data/gallery.json", "main"), initial = nextItem(JSON.parse(first.text));
-      media = initial.media;
-      await ghPut(media, imageB64, msg, "main"); uploaded = true;
-      for (var attempt = 0; attempt < 3; attempt++) {
-        var current = await ghFile("data/gallery.json", "main"), data = JSON.parse(current.text);
-        var item = initial;
-        if (data.items.some(function(x){return x.id===item.id || x.media===item.media;})) throw new Error("作品編號已被其他上載使用，請重新選擇圖片再試。");
-        var mineNow = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
-        item.ord = mineNow.length ? Math.min.apply(null,mineNow.map(function(x){return x.ord;}))-1 : 1;
-        data.items.push(item);
-        try {
-          await ghPut("data/gallery.json", strToB64(JSON.stringify(data, null, 2) + "\n"), msg, "main", current.sha);
-          return { mode:"main", id:item.id, item:item };
-        } catch (err) { lastError = err; if (err.status !== 409 && err.status !== 422) throw err; }
-      }
-      throw lastError || new Error("Gallery update conflict. Please retry.");
-    } catch (err) {
-      if (uploaded && media) {
-        try { var imageFile = await ghFile(media, "main"); await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + media, { message:"cleanup failed upload " + o, sha:imageFile.sha, branch:"main" }); }
-        catch (cleanupError) { err.message = (err.message || "Upload failed") + "; image cleanup failed: " + media + ". Ask the host to remove it."; }
-      }
-      throw err;
-    }
+    if (!sessionStorage.getItem(SESSION_KEY)) throw new Error("請先使用 GitHub 登入。");
+    if (!me || !((G && G.members) || {})[me]) throw new Error("登入後請重新載入你的會員身份。");
+    var blob = await compressImage(file);
+    var form = new FormData();
+    form.append("image", new File([blob], "musea-upload.jpg", { type: "image/jpeg" }));
+    form.append("prompt", promptText);
+    form.append("model", modelName || "");
+    var result = await apiRequest("/api/upload", { method: "POST", body: form });
+    return { mode: "main", id: result.item.id, item: result.item };
   }
 
   function showPick() {
@@ -1604,16 +1563,11 @@ button:focus-visible,a:focus-visible{
     $("#upFile").click();
   }
   function showForm() {
-    var hasTok = !!lsGet(TOKEN_KEY);
     var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
       + '<div class="uplabel">Prompt (required)</div>'
-      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="subject, light, lens, tone, style, 9:16"></textarea>'
-      + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> ';
-    if (!hasTok) {
-      h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
-        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">Ordinary members cannot use direct upload in this version. Only the host account with main bypass should configure a Fine-grained Token; localStorage is not encrypted storage, so never save it on a shared device.</p>';
-    }
+      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="Subject, lighting, lens, colours, style, 9:16"></textarea>'
+      + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> '
+      + '<div class="upr">Sign in with GitHub to upload securely. No token is needed.</div>';
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
       + '<button type="button" class="ghost" id="upCancel">Cancel</button></div>'
       + '<div class="ucopied" id="upMsg"></div></div>';
@@ -1624,10 +1578,7 @@ button:focus-visible,a:focus-visible{
     $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
-      var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
-      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "Invalid key format (only github_pat_ Fine-grained Tokens are accepted)"; return; }
-      if (tk) localStorage.setItem(TOKEN_KEY, tk);
-      if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
+      if (!sessionStorage.getItem(SESSION_KEY)) { openDlg("#tokDlg"); msgEl.textContent = "Sign in with GitHub first, then tap Upload again."; return; }
       var pr = ($("#upPrompt").value || "").trim();
       var modelName = ($("#upModel").value || "").trim();
       if (!pr) { msgEl.textContent = "Prompt is required"; return; }
@@ -1871,16 +1822,15 @@ button:focus-visible,a:focus-visible{
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
-  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = ""; $("#tokIn").placeholder = (lsGet(TOKEN_KEY) ? "Key saved (leave empty to keep)" : "github_pat_..."); openDlg("#tokDlg"); };
+  $("#profTokBtn").onclick = function () { openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () {
-    var v = cleanToken($("#tokIn").value);
-    if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("Enter a key first"); return; }
-    if (!tokenLooksOk(v)) { toast("Invalid key format (only github_pat_ Fine-grained Tokens are accepted)"); return; }
-    localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Key saved"); paintProfile();
+  $("#tokGo").onclick = function () { startOAuth(); };
+  $("#tokClear").onclick = function () {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    toast("Signed out on this device");
+    dlgClose($("#tokDlg")); paintProfile();
   };
-  $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Saved key cleared from this device"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
@@ -1951,7 +1901,10 @@ button:focus-visible,a:focus-visible{
         .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
         .then(function (j) { return JSON.parse(fromB64(j.content)); });
     }
-    return fromApi().catch(fromPages)
+    var source = apiReady()
+      ? fetch(API_BASE + "/api/gallery", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("gallery api"); return r.json(); })
+      : fromApi().catch(fromPages);
+    return source
       .then(function (data) {
         G = data;
         if (me && !(G.members || {})[me]) me = "";
@@ -1966,7 +1919,12 @@ button:focus-visible,a:focus-visible{
         $("#allEmpty").innerHTML = msg;
       });
   }
-  loadGallery();
+  fetch("data/backend.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(async function (cfg) {
+    API_BASE = String((cfg && cfg.apiBase) || "").replace(/\/$/, "");
+    if (apiReady() && sessionStorage.getItem(SESSION_KEY)) {
+      try { var who = await apiRequest("/api/me"); setMe(who.owner); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+    }
+  }).catch(function () {}).finally(function () { loadGallery(); });
 
   // 重新整理後：停留原本分頁、返到頂部
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
