@@ -95,7 +95,8 @@ async function requireMember(request, env) {
     .bind(s.owner, String(s.githubId)).first();
 }
 function jpegDimensions(a) {
-  if (a.length < 4 || a[0] !== 255 || a[1] !== 216) return null;
+  if (a.length < 6 || a[0] !== 255 || a[1] !== 216) return null;
+  if (!(a[a.length - 2] === 255 && a[a.length - 1] === 217)) return null;
   let i = 2;
   while (i + 9 < a.length) {
     if (a[i] !== 255) { i++; continue; }
@@ -157,7 +158,8 @@ async function apiGallery(request, env) {
 }
 async function authStart(request, env) {
   const state = randomHex(24);
-  await env.OAUTH_KV.put("oauth:" + state, "1", { expirationTtl: 600 });
+  // D1 原子消耗，取代 KV（KV 係 eventually consistent，唔保證一次性）
+  await env.DB.prepare("INSERT INTO oauth_states(state,expires_at) VALUES(?,?)").bind(state, Math.floor(Date.now() / 1000) + 600).run();
   const callback = new URL("/auth/callback", request.url).toString();
   const u = new URL("https://github.com/login/oauth/authorize");
   u.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
@@ -172,10 +174,12 @@ async function authCallback(request, env) {
   const u = new URL(request.url), state = u.searchParams.get("state"), code = u.searchParams.get("code");
   const cookie = request.headers.get("Cookie") || "";
   const cookieState = (cookie.match(/(?:^|;\s*)musea_oauth_state=([a-f0-9]+)/) || [])[1] || "";
-  const stateValid = state && cookieState && state === cookieState && await env.OAUTH_KV.get("oauth:" + state);
+  const consumed = state && cookieState && state === cookieState
+    ? await env.DB.prepare("DELETE FROM oauth_states WHERE state=? AND expires_at>=?").bind(state, Math.floor(Date.now() / 1000)).run()
+    : null;
+  const stateValid = !!(consumed && consumed.meta && consumed.meta.changes === 1);
   const clearState = "musea_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/auth/callback; Max-Age=0";
   if (!stateValid || !code) return new Response("登入驗證失敗，請返回網站重試。", { status: 400, headers: { "set-cookie": clearState } });
-  await env.OAUTH_KV.delete("oauth:" + state);
   const callback = new URL("/auth/callback", request.url).toString();
   const tr = await fetch("https://github.com/login/oauth/access_token", {
     method: "POST", headers: { accept: "application/json", "content-type": "application/json" },
@@ -185,15 +189,16 @@ async function authCallback(request, env) {
   if (!tr.ok || !td.access_token) return new Response("GitHub 登入失敗，請返回網站重試。", { status: 401 });
   const ur = await fetch("https://api.github.com/user", { headers: { authorization: "Bearer " + td.access_token, accept: "application/vnd.github+json", "user-agent": "MUSEA-Gallery" } });
   const user = await ur.json();
-  if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
-  // Revoke the short-lived OAuth access token immediately after identity lookup.
+  // Revoke the short-lived OAuth access token immediately after identity lookup (always attempt, check result).
   try {
     const basic = btoa(env.GITHUB_CLIENT_ID + ":" + env.GITHUB_CLIENT_SECRET);
-    await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/token", {
+    const rv = await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/token", {
       method: "DELETE", headers: { authorization: "Basic " + basic, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "MUSEA-Gallery" },
       body: JSON.stringify({ access_token: td.access_token })
     });
+    if (!rv.ok) console.warn("OAuth token revocation failed", rv.status);
   } catch (e) { console.warn("OAuth token revocation failed", e); }
+  if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
   const member = await identifyMember(env.DB, user), now = Math.floor(Date.now() / 1000);
   const token = await signSession({ githubId: String(user.id), owner: member.owner_key, login: user.login, iat: now, exp: now + SESSION_SECONDS }, env);
   const page = htmlCallback(token);
@@ -218,19 +223,21 @@ async function upload(request, env, member) {
   if (file.type !== "image/jpeg") return json({ error: "只接受 JPEG 圖片。" }, 415);
   if (!prompt || prompt.length > MAX_PROMPT) return json({ error: "提示詞不可空白或超過 2,000 字。" }, 400);
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
-  const daily = await env.DB.prepare("SELECT COUNT(*) AS n FROM items WHERE owner_key=? AND created_at>=?").bind(member.owner_key, since).first();
-  if (Number(daily?.n || 0) >= 20) return json({ error: "每個會員每日最多上載 20 件作品，請明天再試。" }, 429);
   const bytes = new Uint8Array(await file.arrayBuffer()), dim = jpegDimensions(bytes);
   if (!dim || dim.w < 300 || dim.h < 500) return json({ error: "圖片格式無效或尺寸太小。" }, 400);
   if (Math.abs(dim.w / dim.h - 9 / 16) > 0.06) return json({ error: "請使用 9:16 直幅圖片。" }, 400);
   const now = new Date(), date = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Hong_Kong", year: "numeric", month: "2-digit", day: "2-digit" }).format(now).replace(/-/g, "");
-  const id = member.owner_key + "-" + date + "-" + randomHex(4), key = "artworks/" + id + ".jpg";
+  const id = member.owner_key + "-" + date + "-" + randomHex(16), key = "artworks/" + id + ".jpg";
   await artworks(env).put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" }, customMetadata: { owner: member.owner_key } });
   const max = await env.DB.prepare("SELECT COALESCE(MIN(sort_order),0) AS n FROM items WHERE owner_key=? AND deleted_at IS NULL").bind(member.owner_key).first();
   const ord = Number(max?.n || 0) - 1, at = now.toISOString();
   try {
-    await env.DB.prepare("INSERT INTO items(id,owner_key,prompt,model,created_at,sort_order,object_key) VALUES(?,?,?,?,?,?,?)")
-      .bind(id, member.owner_key, prompt, model || null, at, ord, key).run();
+    const ins = await env.DB.prepare("INSERT INTO items(id,owner_key,prompt,model,created_at,sort_order,object_key) SELECT ?,?,?,?,?,?,? WHERE (SELECT COUNT(*) FROM items WHERE owner_key=? AND created_at>=?) < 20")
+      .bind(id, member.owner_key, prompt, model || null, at, ord, key, member.owner_key, since).run();
+    if (!ins.meta || ins.meta.changes !== 1) {
+      await artworks(env).delete(key);
+      return json({ error: "每個會員每日最多上載 20 件作品，請明天再試。" }, 429);
+    }
   } catch (e) { await artworks(env).delete(key); throw e; }
   return json({ ok: true, item: { id, owner: member.owner_key, media: new URL("/media/" + id, request.url).toString(), prompt, ...(model ? { model } : {}), at, ord } });
 }
@@ -273,7 +280,8 @@ async function media(request, env, id, kind = "artwork") {
   const obj = await artworks(env).get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   const h = new Headers(cors(request, env));
-  obj.writeHttpMetadata(h); h.set("etag", obj.httpEtag); h.set("cache-control", "public, max-age=31536000, immutable");
+  obj.writeHttpMetadata(h); h.set("etag", obj.httpEtag);
+  h.set("cache-control", kind === "avatar" ? "public, max-age=60, must-revalidate" : "public, max-age=3600, must-revalidate");
   return new Response(request.method === "HEAD" ? null : obj.body, { headers: h });
 }
 function artworks(env) {

@@ -20,7 +20,11 @@ HOST = "fung2222"                      # 主持（唯一可以改架構）
 # 自動化帳號不再享有全域信任；github-actions[bot] 只可通過 join_bot_change_errors() 專用限制。
 
 # 只有主持可以改嘅路徑（前綴／檔名）
-PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js", "en.html"]
+PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js", "en.html", "cloudflare/", "data/backend.json"]
+
+
+def is_protected(path):
+    return any(path == bad or path.startswith(bad) for bad in PROTECTED)
 ITEM_ID_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 
 
@@ -193,9 +197,8 @@ def main():
     elif not is_host:
         # 1) 架構檔唔准改
         for p in changed:
-            for bad in PROTECTED:
-                if p == bad or p.startswith(bad):
-                    errs.append(f"{actor} 唔可以改架構檔：{p}（只有 {HOST} 可以改）")
+            if is_protected(p):
+                errs.append(f"{actor} 唔可以改架構檔：{p}（只有 {HOST} 可以改）")
 
         old = show_json(base, "data/gallery.json")
         new = show_json(head, "data/gallery.json")

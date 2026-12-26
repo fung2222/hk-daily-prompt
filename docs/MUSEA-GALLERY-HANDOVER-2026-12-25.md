@@ -732,3 +732,13 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 未驗／待做：真手機（Android）登入＋上載；GitHub Pages（main）仍然係舊版（PR #19 未合併）；合併後要喺 live site 再驗一次 OAuth 彈窗流程。
 - 回滾：`data/backend.json` 喺 main 仍係 placeholder → 合併前主站不受影響；要撤回 Worker 就 `wrangler delete` 或留空；D1／KV 資料可由 `data/gallery.json` 重建。
 
+### 19.15 GPT 獨立審核後安全修正（2026-12-26）
+- P1 Guard 缺口：`tools/guard.py` `PROTECTED` 加入 `cloudflare/`、`data/backend.json`，新增 `is_protected()`；`test_guard.py` 加 `ProtectedBackendPathsTests`（先見紅再修好，20 tests OK）。
+- P1 OAuth state：由 KV 改 D1 `oauth_states(state, expires_at)`；`authStart` INSERT、`authCallback` 用 `DELETE … WHERE state=? AND expires_at>=?` 嘅 `meta.changes===1` 原子消耗（migration `0003_oauth_states.sql`）。
+- P1 快取：頭像 `cache-control: public, max-age=60, must-revalidate`；作品 `max-age=3600, must-revalidate`（唔再用一年 immutable）；刪除後最多 1 小時內瀏覽器仍可能見舊圖（新請求即 404）。
+- P2：每日 20 張改 `INSERT … SELECT … WHERE (COUNT<20)` 原子判斷（超額刪 KV 並回 429）；作品 ID 尾碼 `randomHex(4)` → `randomHex(16)`；`jpegDimensions()` 加檢查結尾 `FF D9`；OAuth token revoke 改為必定執行＋檢查 HTTP status（失敗只 log）。
+- 前端（中英）：`data/backend.json` 只接受 `https://musea-gallery-api.musea-gallery.workers.dev`（其他一律當未部署）；`startOAuth()` 記住 popup、`message` 事件檢查 `event.source`；`paintMembers()` 用 `escHtml(nameOf(k))`。
+- CI：`worker-validate.yml` 加 `push: main`（Worker 改動都會跑 worker tests）。
+- 未修／待決定：同源（`fung2222.github.io` 其他路徑共用 origin）→ 最徹底係搬獨立網域（要買 domain／配置）；session 12 小時無伺服器撤銷；`OAUTH_KV` binding 已冇用（可日後刪）；sort_order 併發。`pull_request_target` 仍被 GitHub public-repo 預設政策擋（未開 policy）。
+- 部署：Worker 需再 `wrangler deploy`＋`d1 migrations apply --remote`（0003）；sw musea-v39。
+

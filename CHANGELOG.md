@@ -5,6 +5,8 @@
 
 - 2026-12-26 Cloudflare 部署：Worker `musea-gallery-api` 已上線（D1＋2 個 KV；R2 因要綁卡改用 KV 存圖）；`identifyMember` 唔再覆寫 display_name（Roy 還原）；OAuth App + secrets 已設；Worker API 全項測試通過（見 Handover 19.14）；等主持批准才合併 PR #19。
 
+- 2026-12-26 安全修正（GPT 獨立審核 P1/P2）：`guard.py` 保護 `cloudflare/`＋`data/backend.json`（附回歸測試）；OAuth state 改 D1 原子一次性消耗（migration 0003）；上載每日上限改原子 INSERT…SELECT、ID 隨機位加至 128-bit、JPEG 要完整 EOI；頭像快取 60s／作品 3600s（唔再一年 immutable）；revoke 一定執行並檢查回應；前端只信官方 Worker 網域＋popup `event.source` 核對；會員名輸出 escHtml；`worker-validate` 加 main push；sw musea-v39。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
