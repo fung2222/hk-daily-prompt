@@ -564,3 +564,20 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 個案：#15（Nyckccs／nyck／Nyck）由手機 GitHub app 開，無 `join` label → workflow 未觸發；朋友自己關咗 issue。
 - 修正：`.github/workflows/join.yml` 加 `autolabel` job（action=opened、標題以「申請加入」開頭、無 join label → `gh issue edit --add-label join` ＋留言）。
 - 未解：#15 已 closed，要主持重新開返＋加 `join`＋`approved` 才會加入。
+
+### 18.13 GitHub 自助加入流程重構（2026-12-26）
+
+**目標：** 朋友只需 GitHub 帳號即可加入；不要求安裝 GitHub 手機 App、不要求手動填 GitHub login／owner key、不再由主持逐個批准；會員資格與 Repository 寫入權限分開。
+
+- 網站中英文加入彈窗及新手指引改為開啟 GitHub Issue Form：`issues/new?template=join.yml`。朋友在瀏覽器登入 GitHub 後提交；只需一個可選顯示名稱欄位。
+- Issue Form title 固定為「加入 MUSEA Gallery」；不再依賴 `join` label 或 `approved` label。
+- `.github/workflows/join.yml` 只處理指定標題、一般 GitHub 使用者開啟／重新開啟的 Issue；使用 Issue 作者 login 作唯一身份來源。
+- `tools/join.py` 自動產生 2–20 字 owner key；長 GitHub login 使用短前綴＋雜湊，並檢查現有 key；同一 login 重複申請回覆 already，不會改名或覆蓋資料；顯示名會清理控制字元及 HTML 特殊字元。
+- 加入流程先跑 `test_join.py`、`test_guard.py`、`check_inline_js.py` 及 `validate.py)，再建立 PR／合併；失敗時保留 Issue 供主持檢查。
+- `tools/guard.py` 移除 `github-actions[bot]` 全域信任：Bot 只可修改 `data/gallery.json)，只新增一個新會員，不能修改舊會員、作品或其他欄位。
+- 移除加入後使用 `JOIN_ADMIN_TOKEN` 自動邀請 `push` collaborator 的步驟。會員加入不會取得 Repository 寫入權限；手機直接上載仍需要自己的 Fine-grained token 及 Contents write 權限。無寫入權限時可用 AI fork → PR。
+- `validate.yml` 加入 join regression tests；中英文網站、`AGENTS.md`、`CHANGELOG.md` 同步更新；Service Worker cache 更新至 `musea-v37`。
+- **GitHub 手機 App 非必要**：瀏覽器登入 GitHub 已可建立 Issue；如果手機自動跳轉 App，使用者亦可改用瀏覽器開啟 GitHub 網站。
+- **驗收狀態：** 此節記錄為本次分支實作內容。合併前必須查看 PR 的 Validate 結果；合併後再確認 Pages deployment。GitHub Actions 自動測試不等於 Android 真手機實際操作驗收。
+- **分支：** `improve/self-service-join`。待 PR 建立後補上 PR 編號、CI 結果及部署狀態。
+
