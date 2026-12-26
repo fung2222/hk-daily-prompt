@@ -476,7 +476,7 @@ button:focus-visible,a:focus-visible{
     <section class="upload-choice">
       <div class="choice-kicker">01 · 推薦方式</div>
       <h3>請 AI 幫我創作提示詞</h3>
-      <p>把完整指示交給 ChatGPT、Gemini、Claude 等 AI，協助構思提示詞及創作圖片。普通會員目前不能把作品直接上載到共用畫廊；請勿把 GitHub Token 提供給 AI。</p>
+      <p>把完整指示交給 ChatGPT、Gemini、Claude 等 AI，協助構思提示詞及創作圖片。完成創作後，使用者可登入 MUSEA 並透過手機上載；AI 不需要亦不應索取 GitHub Token。</p>
       <div class="vrow">
         <button type="button" id="aiShare">分享指示給 AI</button>
         <button type="button" class="ghost" id="aiCopy">複製指示</button>
@@ -581,8 +581,8 @@ button:focus-visible,a:focus-visible{
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝系統按帳號自動產生的畫廊身份；登入由安全伺服器處理，不需要提供 GitHub Token 或 Repository 權限。</p>
       <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以協助構思及創作提示詞；作品上載使用網站內的 GitHub 安全登入及伺服器通道</li><li>加入：點按「新使用者？申請加入」，使用自己的 GitHub 帳號登入；系統自動識別帳號及產生 owner key，無需安裝 GitHub App 或申請 Repository 權限</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>手機上載：先用 GitHub 帳戶登入，再選擇相片及填寫提示詞；系統由伺服器驗證身份及儲存作品，無需 Token。</li><li>AI 協助：不要要求使用者提供 GitHub Token。請使用者返回 MUSEA 網站登入並透過上載介面提交；若網站顯示服務尚未啟用，便如實說明，絕不可聲稱已上載</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
-      <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：目前可分享提示詞；普通會員的圖片上載功能待安全伺服器端代理啟用。</li></ul></details>
-      <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
+      <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：目前可分享提示詞；作品上載使用網站的 GitHub 安全登入及伺服器通道；AI 不應直接寫入 Repository。</li></ul></details>
+      <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、JPEG、≤ 2MB；提示詞最多 2,000 字；每位會員每 24 小時最多上載 20 件。作品編號及儲存路徑由伺服器自動產生。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
       <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只可由主持或受限的加入自動化新增會員，玩家不可自行修改。越權改動會被 guard 擋下。</p></details>
       <details class="sec"><summary>嚴禁</summary><p>修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p></details>
@@ -591,7 +591,7 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbAuthorClose" type="button">關閉</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained Token；只限制授權範圍，不會令帳號取得 Repository 寫入權限。</p>
+  <div class="dscroll"><div class="utitle">提示詞手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝系統按帳號自動產生的畫廊身份；登入及作品管理由安全伺服器處理，不需要 GitHub Token 或 Repository 寫入權限。</p>
       <p class="lead">提示詞就是以文字告訴 AI 你想要甚麼畫面。寫得清楚，作品更接近你想像；朋友也靠它重現同一風格。<b>每張相片必須有提示詞，否則不可上載。</b></p>
       <details class="sec"><summary>內容怎樣定義</summary><p>題材由你（使用者）指定；你沒有指定，就由 AI 自選，但不可以與最近 10 張重複（每日自動也一樣）。提示詞必須寫齊七個部分。</p></details>
       <details class="sec"><summary>一條好提示詞的七個部分</summary><ul><li>題材（拍甚麼）＋光線（晨昏、逆光、霓虹）＋鏡頭（廣角、特寫、淺景深）＋色調（暖棕、粉紫、冷藍）＋構圖（居中、留白、對稱）＋畫風（寫實、插畫、電影感）＋比例（9:16、無文字）。</li><li>例：<code>霓虹霧夜，濕地反光，樓群剪影，電影感，9:16，無文字</code></li></ul></details>
@@ -603,17 +603,17 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbPromptClose" type="button">關閉</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained Token；只限制授權範圍，不會令帳號取得 Repository 寫入權限。</p>
+  <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝系統按帳號自動產生的畫廊身份；登入及作品管理由安全伺服器處理，不需要 GitHub Token 或 Repository 寫入權限。</p>
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與使用者相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <details class="sec"><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
       <p class="lead">• <b>AI 出圖格式</b>：9:16 直幅（建議 1080×1920），統一輸出 JPG，≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>。手機手動上載則可用 PNG／JPG／WebP。<br>
       • <b>作品必填欄位</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, model, at, ord}</code>；<code>prompt</code> 必須完整，<code>model</code> 必須填實際使用的模型名稱，<code>at</code> 使用 ISO 時間及 <code>+08:00</code>。<br>
       • <b>排序</b>：AI 每次上載都必須設定整數 <code>ord</code> 為該 owner 現有最小 <code>ord</code> 減 1；如沒有任何 <code>ord</code>，首件用 <code>1</code>，同批每件再遞減，確保新作品排在「我的畫廊」最前。手動上載及舊作品可沒有 <code>ord</code>；數值越小越前。<br>
       • <b>模型</b>：AI 上載時必須填寫實際使用的大模型名稱（≤40 字），不可留空或猜測；使用者手機手動上載時可自行填寫。<br>
-      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；只有主持具 main bypass 的帳號可直接提交；普通會員尚無已配置的 fork→PR 上載流程，不可自行聲稱已提交；只交付提示詞。只回報實際完成的步驟及 commit／PR。<br>
-      • <b>做不到時</b>：如果不能出圖或不能寫入 GitHub，不得提交或作假；不要要求使用者提供 Token 或直接手機上載；清楚交代普通會員上載代理尚未啟用，只交出最終提示詞。<br>
+      • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；作品上載由 MUSEA 安全伺服器 API 處理；AI 不得直接寫入 GitHub Repository，也不得要求 Token；如網站服務未啟用，只交付提示詞並如實說明。只回報實際完成的步驟及 commit／PR。<br>
+      • <b>做不到時</b>：如果不能生成圖片或網站顯示服務未啟用，不得作假；交付最終提示詞，請使用者登入 MUSEA 網站自行上載；不得要求 GitHub Token。<br>
       • <b>每日自動</b>：這是 AI 自己的排程功能，不是 MUSEA 伺服器功能。只有你確實支援可持續執行的每日排程，並能讀取 GitHub 及完成上載，才可設定；成功建立排程後才可回報已開啟。若不支援，必須明確告知使用者，不能承諾日後會自動執行。每次按使用者設定數量上載；成功後才更新 <code>data/auto.json</code> 的 <code>last</code>，失敗不可更新；使用者叫停或 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>申請加入流程</b>：使用者按「新使用者？申請加入」→ 使用 GitHub 瀏覽器登入並提交 Issue Form（毋須 GitHub 手機 App）→ Action 直接以 Issue 作者帳號識別身份，自動產生 owner key、驗證、開 PR 及合併。無需主持逐個批准，也不會自動授予 Repository 寫入權限。目前只有主持具 main bypass 權限的帳號可直接寫入；普通會員的手機／AI 上載代理尚未啟用，也沒有已配置的 fork→PR 上載流程。<br>
+      • <b>申請加入流程</b>：使用者按「新使用者？申請加入」→ 使用 GitHub OAuth 登入 → 安全伺服器按 GitHub 數字 ID 自動建立會員及 owner key；不需要 GitHub 手機 App 或 Repository 寫入權限。普通會員透過 OAuth 登入後，由 Worker API 寫入 D1／R2；網站不會向會員索取 GitHub Token 或 Repository 寫入權限。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
       • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
@@ -801,7 +801,7 @@ button:focus-visible,a:focus-visible{
       + "6. 執行 python3 tools/validate.py，必須見到 OK；git add → commit → push。普通會員沒有已配置的 fork → Pull Request 上載流程；不可要求使用者提供 Token，不能聲稱已上載。\n"
       + "7. 每日多張使用 -01、-02、-03…，每張作品都要有獨立 item。\n"
       + "停止：我要求關閉時停止排程，將自己的 enabled 設為 false，並提交更新。\n"
-      + "如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，不要要求使用者提供 GitHub Token，也不要叫普通會員直接上載；只交付最終提示詞，並說明安全上載代理尚未啟用。\n"
+      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。";
   }
   function autoOffText() {
@@ -1062,7 +1062,7 @@ button:focus-visible,a:focus-visible{
       + "3. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "4. 執行 python3 tools/validate.py 見 OK → git add → commit → push；沒有寫入權限則 fork → Pull Request。\n"
       + "不得修改 index.html、tools/、members 或他人作品。\n"
-      + "如果不能生成圖片或不能寫入 GitHub：不要提交、不要作假；只交付最終提示詞，不要要求使用者提供 GitHub Token，也不要叫普通會員直接上載；只交付最終提示詞，並說明安全上載代理尚未啟用。";
+      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
@@ -1397,7 +1397,7 @@ button:focus-visible,a:focus-visible{
       + "5. 在 data/gallery.json 的 items 陣列末端新增 {id, owner, media, prompt, model, at, ord}；at 使用 ISO 時間及 +08:00；AI 必須設定 ord 為該 owner 現有最小 ord 減 1（若尚無 ord，使用 1；同批多張逐張遞減），確保新作品排在自己的畫廊第一張。\n"
       + "6. 執行 python3 tools/validate.py 並確認 OK；git add → commit（gallery " + o + ": <提示詞首 20 字>）→ push。沒有寫入權限時 fork → Pull Request。\n"
       + "不得修改 index.html、CSS、tools/、members 或他人作品。\n"
-      + "如果不能生成圖片或不能寫入 GitHub：不要提交任何東西、不要作假圖；只回覆最終提示詞，不要要求使用者提供 GitHub Token，也不要叫普通會員直接上載；只交付最終提示詞，並說明安全上載代理尚未啟用。\n"
+      + "如果不能生成圖片或網站顯示服務未啟用：不要作假；只交付最終提示詞，請使用者登入 MUSEA 網站自行上載；絕不要求 GitHub Token。\n"
       + "完成後只回報已實際完成的步驟及 commit／PR，不得虛報。";
   }
 
