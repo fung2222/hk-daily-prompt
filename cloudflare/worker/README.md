@@ -18,7 +18,7 @@ Copy the returned D1 database ID and both KV namespace IDs into \`wrangler.toml\
 ## GitHub OAuth App
 
 Create an OAuth App under the repository owner's GitHub account:
-- Homepage URL: \`https://fung2222.github.io/musea-gallery/\`
+- Homepage URL: \`https://musea-gallery.musea-gallery.workers.dev/\`
 - Authorization callback URL: \`https://musea-gallery-api.<ACCOUNT-SUBDOMAIN>.workers.dev/auth/callback\`
 - Scope requested: \`read:user\` only
 - Device flow: OFF
