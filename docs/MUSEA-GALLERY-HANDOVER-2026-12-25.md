@@ -805,3 +805,16 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - CORS：`Origin: https://fung2222.github.io` → **冇** ACAO header；`Origin: https://musea-gallery.musea-gallery.workers.dev` → ACAO 正確。
 - 新網域 GitHub 登入（Chrome）：popup→Authorize→session `owner:roy`→「GitHub 登入成功，歡迎 Roy」（嚴查 `event.source` 版）。
 
+### 19.19 新手指引改用 OAuth 登入（2026-12-26）
+- 之前 `#wlDlg` Step 2 仍然開 GitHub Issue Form（`joinIssueUrl()`），新會員要經 join.yml 先加入 repo；同新流程唔一致。
+- 改動（中英）：Step 2 按鈕「使用 GitHub 帳號登入」→ `startOAuth()`（popup → GitHub 授權 → 自動建立 D1 會員）；Step 2／3 文案更新（唔使填表／Token；AI 幫手創作，之後用網站手機上載；普通會員唔改 repo）。
+- 實測（新 context，390×844）：指引 Step 1→2 文案正確、按鈕開 GitHub authorize popup（client_id Ov23livu2nRr0ePBcQ8G）。
+- sw musea-v42；`joinIssueUrl()` 只保留作 `apiReady()===false` 時 fallback。
+
+### 19.20 修正：登入後 refresh 變「未登入」（2026-12-26）
+- 重現：登入成功（session token 203 字）→ reload → 300ms 後 `sessionStorage['musea.session']` 被清 → 顯示未登入。
+- 根因：startup `try { apiRequest('/api/me'); setMe(who.owner); } catch { removeItem(SESSION_KEY) }`；reload 時 `G`（gallery）未載入，`setMe()`→`renderAll()` throw → 被 catch 當成認證失敗而刪 token（但 `/api/me` 其實 200）。
+- 修正（中英）：`setMe()` 加 `if (!G) return;`（只記 me，等 loadGallery 後 render）；startup 將 `apiRequest` 同 `setMe` 分開 catch（只認 API 失敗才清 token）。
+- 實測：登入 → reload → token 仍在（203）；profile 顯示「已登入」。sw musea-v43。
+- 備註：token 仍只存 sessionStorage（分頁層級）→ 重新開新分頁／重開 PWA 要再登入一次（12 小時內有效）。
+

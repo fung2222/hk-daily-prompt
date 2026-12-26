@@ -893,6 +893,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   function setMe(owner) {
     me = owner;
     if (!lsSet(ME_KEY, owner)) toast("無法記錄你的身分（無痕模式）");
+    if (!G) return;  // 畫廊未載入時唔好 render（refresh 後會喺 loadGallery 完成再畫）
     paintProfile();
     renderAll();
     paintAutoRow();
@@ -1877,7 +1878,9 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     // 只接受官方 Worker（避免 backend.json 被改指去假 API 偷 session token）
     API_BASE = (apiUrl && apiUrl.protocol === "https:" && apiUrl.hostname === "musea-gallery-api.musea-gallery.workers.dev") ? apiUrl.origin : "";
     if (apiReady() && sessionStorage.getItem(SESSION_KEY)) {
-      try { var who = await apiRequest("/api/me"); setMe(who.owner); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+      var who = null;
+      try { who = await apiRequest("/api/me"); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+      if (who) { try { setMe(who.owner); } catch (e) { console.warn("setMe after reload", e); } }
     }
   }).catch(function () {}).finally(function () { loadGallery(); });
 
