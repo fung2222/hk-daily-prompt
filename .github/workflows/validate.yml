@@ -2,7 +2,7 @@ name: validate
 
 on:
   push:
-    branches: [main, security/trusted-pr-validation-media-ownership]
+    branches: [main]
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
