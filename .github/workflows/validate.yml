@@ -70,8 +70,10 @@ jobs:
             PR_DATA="$(gh pr view "$PR_NUMBER" --json baseRefOid,headRefOid,author,state,baseRefName)"
             test "$(jq -r .state <<< "$PR_DATA")" = "OPEN"
             test "$(jq -r .baseRefName <<< "$PR_DATA")" = "main"
+            BASE_SHA=$(jq -r .baseRefOid <<< "$PR_DATA")
+            test "$(git rev-parse HEAD)" = "$BASE_SHA"
             echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
-            echo "base=$(jq -r .baseRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+            echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
             echo "head=$(jq -r .headRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
             echo "actor=$(jq -r .author.login <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
           elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
