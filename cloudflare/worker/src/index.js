@@ -121,10 +121,11 @@ async function syncStaticGallery(env) {
     const inserts = [];
     for (const it of source.items.slice(0, 1000)) {
       if (!it || typeof it.id !== "string" || typeof it.owner !== "string" || !owners.has(it.owner)) continue;
-      if (!it.id.startsWith(it.owner + "-") || it.id.length > 100) continue;
+      if (!/^[A-Za-z0-9._-]{1,100}$/.test(it.id) || !it.id.startsWith(it.owner + "-")) continue;
       if (typeof it.media !== "string" || !/^media\/[A-Za-z0-9._-]+\.(?:jpg|jpeg|png|webp)$/i.test(it.media) || it.media.includes("..")) continue;
       if (typeof it.prompt !== "string" || !it.prompt.trim() || it.prompt.length > MAX_PROMPT) continue;
-      const at = typeof it.at === "string" ? it.at : new Date().toISOString();
+      const at = typeof it.at === "string" && Number.isFinite(Date.parse(it.at)) ? it.at : "";
+      if (!at) continue;
       const model = typeof it.model === "string" ? it.model.slice(0, 40) : null;
       const ord = Number.isInteger(it.ord) ? it.ord : 0;
       inserts.push(env.DB.prepare("INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES(?,?,?,?,?,?,?)")
