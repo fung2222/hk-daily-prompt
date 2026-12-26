@@ -110,11 +110,11 @@ function jpegDimensions(a) {
 }
 async function apiGallery(request, env) {
   const [ms, its] = await Promise.all([
-    env.DB.prepare("SELECT owner_key,display_name,github_login FROM members ORDER BY created_at").all(),
+    env.DB.prepare("SELECT owner_key,display_name,github_login,avatar_key,legacy_avatar FROM members ORDER BY created_at").all(),
     env.DB.prepare("SELECT id,owner_key,prompt,model,created_at,sort_order,legacy_media,object_key FROM items WHERE deleted_at IS NULL ORDER BY sort_order ASC,created_at DESC").all()
   ]);
   const members = {};
-  for (const m of ms.results) members[m.owner_key] = { name: m.display_name, github: m.github_login };
+  for (const m of ms.results) members[m.owner_key] = { name: m.display_name, github: m.github_login, ...(m.avatar_key ? { avatar: new URL("/media/avatar/" + encodeURIComponent(m.owner_key), request.url).toString() } : m.legacy_avatar ? { avatar: m.legacy_avatar } : {}) };
   const origin = new URL(request.url).origin;
   const items = its.results.map(it => ({
     id: it.id, owner: it.owner_key,
@@ -169,6 +169,16 @@ async function authCallback(request, env) {
   headers.append("set-cookie", clearState);
   return new Response(page.body, { status: page.status, headers });
 }
+async function uploadAvatar(request, env, member) {
+  const form = await request.formData(), file = form.get("image");
+  if (!(file instanceof File) || file.size < 100 || file.size > 512 * 1024 || file.type !== "image/jpeg") return json({ error: "頭像必須為 JPEG，大小不可超過 512KB。" }, 413);
+  const bytes = new Uint8Array(await file.arrayBuffer()), dim = jpegDimensions(bytes);
+  if (!dim || dim.w !== 256 || dim.h !== 256) return json({ error: "頭像必須為 256×256 JPEG。" }, 400);
+  const key = "avatars/" + member.owner_key + ".jpg";
+  await env.ARTWORKS.put(key, bytes, { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=3600" }, customMetadata: { owner: member.owner_key, kind: "avatar" } });
+  await env.DB.prepare("UPDATE members SET avatar_key=?,legacy_avatar=NULL WHERE owner_key=?").bind(key, member.owner_key).run();
+  return json({ ok: true, avatar: new URL("/media/avatar/" + encodeURIComponent(member.owner_key), request.url).toString() });
+}
 async function upload(request, env, member) {
   const form = await request.formData(), file = form.get("image");
   const prompt = String(form.get("prompt") || "").trim(), model = String(form.get("model") || "").trim().slice(0, 40);
@@ -215,10 +225,17 @@ async function orderItems(request, env, member) {
   if (ids.length) await env.DB.batch(ids.map((id, i) => env.DB.prepare("UPDATE items SET sort_order=? WHERE id=? AND owner_key=?").bind(i + 1, id, member.owner_key)));
   return json({ ok: true });
 }
-async function media(request, env, id) {
-  const row = await env.DB.prepare("SELECT object_key FROM items WHERE id=? AND deleted_at IS NULL").bind(id).first();
-  if (!row?.object_key) return new Response("Not found", { status: 404 });
-  const obj = await env.ARTWORKS.get(row.object_key);
+async function media(request, env, id, kind = "artwork") {
+  let key = null;
+  if (kind === "avatar") {
+    const row = await env.DB.prepare("SELECT avatar_key FROM members WHERE owner_key=?").bind(id).first();
+    key = row?.avatar_key || null;
+  } else {
+    const row = await env.DB.prepare("SELECT object_key FROM items WHERE id=? AND deleted_at IS NULL").bind(id).first();
+    key = row?.object_key || null;
+  }
+  if (!key) return new Response("Not found", { status: 404 });
+  const obj = await env.ARTWORKS.get(key);
   if (!obj) return new Response("Not found", { status: 404 });
   const h = new Headers(cors(request, env));
   obj.writeHttpMetadata(h); h.set("etag", obj.httpEtag); h.set("cache-control", "public, max-age=31536000, immutable");
@@ -233,12 +250,15 @@ export default {
       if (path === "/auth/start" && request.method === "GET") return authStart(request, env);
       if (path === "/auth/callback" && request.method === "GET") return authCallback(request, env);
       if (path === "/api/gallery" && request.method === "GET") return apiGallery(request, env);
+      const av = path.match(/^\/media\/avatar\/([A-Za-z0-9_-]+)$/);
+      if (av && (request.method === "GET" || request.method === "HEAD")) return media(request, env, av[1], "avatar");
       const mm = path.match(/^\/media\/([A-Za-z0-9_-]+)$/);
       if (mm && (request.method === "GET" || request.method === "HEAD")) return media(request, env, mm[1]);
       const member = await requireMember(request, env);
       if (!member) return response(request, env, { error: "請先使用 GitHub 登入。" }, 401);
       if (path === "/api/me" && request.method === "GET") return response(request, env, { owner: member.owner_key, github: member.github_login, name: member.display_name });
       if (path === "/api/upload" && request.method === "POST") return withCors(await upload(request, env, member), request, env);
+      if (path === "/api/avatar" && request.method === "POST") return withCors(await uploadAvatar(request, env, member), request, env);
       if (path === "/api/order" && request.method === "POST") return withCors(await orderItems(request, env, member), request, env);
       const im = path.match(/^\/api\/items\/([A-Za-z0-9_-]+)$/);
       if (im && (request.method === "PATCH" || request.method === "DELETE")) return withCors(await itemAction(request, env, member, im[1]), request, env);
