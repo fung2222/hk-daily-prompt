@@ -670,3 +670,11 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 本輪最新增加的 workflow_dispatch base SHA 對齊檢查，仍須在 workflow 合併至 main 後，透過手動 dispatch／自助加入測試驗證。
 - main Validate 與 Pages deployment 尚未因本 PR 更新；live 網站仍然是 main 舊版，不可聲稱新 Guard／新 CI／musea-v38 已上線。
 
+
+
+### 19.8 最後安全修正：不要在 untrusted pull_request job 暴露 status-write token
+- Validate workflow 不再有 pull_request trigger；只保留 push(main)、pull_request_target 及 workflow_dispatch。
+- 原因：本 workflow 需要 statuses:write 發佈 musea/trusted-validate；若同一個 workflow 同時在 pull_request merge-ref 執行，PR 可修改 workflow／步驟，增加暴露 write-capable GITHUB_TOKEN 的風險。
+- pull_request_target 由 base/main 載入可信任 workflow；只 checkout base SHA，PR head 只 fetch 到 worktree 作資料檢查，絕不執行 PR 提交的 Python／workflow／測試程式。
+- workflow_dispatch 同樣由 main 載入可信任 workflow，專門讓 join workflow 在 GITHUB_TOKEN 建立 PR 後主動觸發驗證。
+- 因此 PR #19 自身未能用尚未合併的 pull_request_target 定義驗證自己；本 PR 的 smoke tests 是較早版本的 unprivileged PR smoke runs，並非 trusted-base 驗收。最新 head 以 PR #19 頁面為準；目前仍未合併。
