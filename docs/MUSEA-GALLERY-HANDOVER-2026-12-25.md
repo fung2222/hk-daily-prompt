@@ -647,3 +647,15 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - [ ] musea-v38 尚未在真機確認 activated。
 
 交接原則：以上分支改動未合併前，不可當成 main／live 已修復。不可聲稱手機上載已解決；不可索取、輸出或將主持 Token 放入程式碼。保留原有三分頁、深色畫廊、9:16 作品及會員自助加入體驗。
+
+
+### 19.6 Join durable recovery queue + bot PR validation dispatch（本輪追加）
+- PR #19： https://github.com/fung2222/musea-gallery/pull/19
+- 最新 PR head：341e9e43e17fa7e4e5fa28a284aface362361d70（未合併）。
+- 不能把 GitHub Actions concurrency 當作 FIFO queue：GitHub 只保留一個 pending run，新 pending run 可能取代較早 pending run。
+- join.yml 因此加入每 5 分鐘 scheduled sweep；每次執行會由 GitHub API 找出最舊、標題完全等於「加入 MUSEA Gallery」的開啟申請，一次只處理一宗。Issue opened/reopened 仍作即時喚醒；如果大量事件令 pending run 被取代，下一次 schedule 會重新掃描未處理申請。全域 concurrency 只負責避免同時寫入，scheduled sweep 才負責補回遺漏。
+- 非法申請會留言並關閉，修正後可重新開啟；技術失敗會保留 Issue，schedule 會重試。已是會員的重複申請會回覆並關閉。
+- validate.yml 加入 workflow_dispatch(pr_number)：join workflow 建立 PR 後，使用 GITHUB_TOKEN 主動 dispatch main 上的 trusted workflow；該 workflow 從 main 讀取 PR metadata、fetch PR head 到 worktree、執行 trusted base scripts，並在 PR head SHA 寫入 commit status context：musea/trusted-validate。只有該 trusted validation 成功後 join workflow 才會 merge。
+- 這個 workflow_dispatch 路徑是為解決 GITHUB_TOKEN 建立 PR 不一定觸發 pull_request_target 的限制；不是依賴假設 PR event 一定會觸發。
+- Ruleset 日後可將 musea/trusted-validate 設為 required status check；但現行 main ruleset 尚未設定，須等可信任 run 真正產生後由主持手動選取。
+- **驗證界線：** 以上追加 workflow 尚未在 main 啟用；PR #19 未合併前，無法用 main 上的 pull_request_target／workflow_dispatch 定義驗證自己。此前 run 51897112362 是舊 pull_request workflow 的成功結果，不是 trusted-base 驗收。PR #19 的 bootstrap 變更須主持人工檢查；合併後要用測試 PR 或手動 dispatch 驗證 trusted workflow 及 join bot 路徑。
