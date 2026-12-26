@@ -1,3 +1,9 @@
+## 2026-12-26 — PR #19 smoke validation
+
+- PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
+- 以上係 PR 分支 unprivileged smoke，並非 trusted-base pull_request_target／workflow_dispatch 驗收；後者要待 PR 合併後用測試 PR／dispatch 驗證。
+- 較早 Guard NameError（run 51897032637）已修正；不把舊失敗 run 當作目前測試結果。
+
 ## 2026-12-26 — Join queue recovery and trusted validation dispatch
 
 - Join workflow 加入每 5 分鐘 scheduled sweep，按建立時間處理最舊開啟申請；全域 concurrency 只防重疊，scheduled sweep 負責補回被 GitHub 單一 pending concurrency slot 取代的事件。
