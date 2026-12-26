@@ -857,3 +857,9 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 守門：`tools/validate.py` 加檢查 index.html／en.html 必須含 `.rules details.sec`（少咗即 FAIL）。
 - 實測（390×844）：computed summary color rgb(242,216,155)（展開）／12px、li 16px、gloss 12px；截圖 vision 睇過層次正常；FAQ 彈窗用同一套樣式。
 
+### 19.27 開 GitHub Actions Policy（2026-12-27）
+- 問題：public repo 預設封鎖 `pull_request_target`，每次開 PR 嘅 validate 都 startup_failure（每次寄失敗 email）。
+- 做法：用 GitHub REST API（X-GitHub-Api-Version: 2026-03-10）POST `/repos/fung2222/musea-gallery/actions/policies` 建 policy id 41630：「Allow pull_request_target for validate workflow」；`workflow_path.include = [".github/workflows/validate.yml"]`；`restrict_action_events` allowed = push / pull_request_target / workflow_dispatch；enforcement active。
+- 注意：push 同 workflow_dispatch 一定要留喺 allow-list，否則 main 自動 validate／手動 dispatch 會被擋。
+- 驗收：本 PR 開出後 pull_request_target validate 應該 success（唔再 startup_failure）。
+
