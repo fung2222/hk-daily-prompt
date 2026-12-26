@@ -11,6 +11,8 @@
 
 - 2026-12-26 最終整理：更新 AGENTS.md（新網域、Cloudflare 後台架構、普通會員 OAuth 上載）、HANDOVER.md、README、cloudflare/worker/README、docs 19.17 最終狀態快照（資源／已驗證／限制／回滾／部署指令）。
 
+- 2026-12-26 GPT 二審 P1：舊 github.io origin 移出 OAuth token 接收清單（ALLOWED_ORIGINS／SITE_ORIGIN／htmlCallback 單一 origin／前端嚴查 event.source）；`.assetsignore` 加入 guard＋test＋CODEOWNERS；authStart 清過期 state；revoke 必定執行；文件同步；sw musea-v41。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。

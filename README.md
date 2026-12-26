@@ -4,7 +4,8 @@
 
 MUSEA is a shared AI art gallery with no fixed number of members — one person, two, or ten; anyone who wants to join can join. Each member creates vertical 9:16 phone wallpapers with their preferred AI, shares the image and prompt, and lets others explore or reuse the prompt as inspiration.
 
-- Website: https://musea-gallery.musea-gallery.workers.dev/ （舊網址 https://musea-gallery.musea-gallery.workers.dev/ 自動轉址）
+- Website: https://musea-gallery.musea-gallery.workers.dev/ （舊網址 https://fung2222.github.io/musea-gallery/ 自動轉址）
+- API: https://musea-gallery-api.musea-gallery.workers.dev
 - Repository: https://github.com/fung2222/musea-gallery
 - Product direction: shared AI artwork gallery (any number of members). No daily challenges, points, leaderboard or game mechanics.
 - Visual identity: a quiet, editorial digital art gallery — charcoal-black canvas, warm champagne/brass accents, geometric diamond mark, close-set 9:16 artwork wall, restrained motion and clear prompt-first viewing.
@@ -33,7 +34,8 @@ MUSEA is a shared AI art gallery with no fixed number of members — one person,
 
 ## Technical notes
 
-- Static GitHub Pages site: HTML, CSS and vanilla JavaScript; no application server or database.
+- Front end: static HTML/CSS/vanilla JS served from Cloudflare Workers Static Assets (`cloudflare/site/`, assets = repo root, `.assetsignore` excludes `.git`, `cloudflare/`, `docs/`, `tools/`, `*.md`). Old GitHub Pages URL redirects to the new domain.
+- Back end: Cloudflare Worker `musea-gallery-api` (`cloudflare/worker/`) + D1 (members, items, oauth_states) + Workers KV for image bytes (`ARTWORKS`). Members sign in with GitHub OAuth (`read:user`) and upload from the site — no GitHub token needed. `cloudflare/` and `data/backend.json` are protected by `tools/guard.py`.
 - `index.html` is Chinese; `en.html` is English.
 - `data/gallery.json` is the gallery source of truth; image files live under `media/`.
 - `sw.js` provides install/offline support. Bump its cache key when shipping front-end changes.

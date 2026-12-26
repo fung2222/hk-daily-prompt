@@ -4,7 +4,7 @@ compatibility_date = "2026-12-26"
 workers_dev = true
 
 [vars]
-ALLOWED_ORIGINS = "https://musea-gallery.musea-gallery.workers.dev,https://fung2222.github.io"
+ALLOWED_ORIGINS = "https://musea-gallery.musea-gallery.workers.dev"
 GITHUB_CLIENT_ID = "Ov23livu2nRr0ePBcQ8G"
 STATIC_GALLERY_URL = "https://raw.githubusercontent.com/fung2222/musea-gallery/main/data/gallery.json"
 

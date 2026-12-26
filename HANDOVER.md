@@ -6,6 +6,8 @@
 > 最後更新：2026-12-26（Cloudflare 後台上線、網站搬獨立網域、GPT 審核修正已合併）
 > 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
 
+
+> ⚠️ **歷史章節警告（2026-12-26）**：以下第 1–18 節保留舊版設計紀錄。任何提到「GitHub Token／PAT 存 localStorage」、「GitHub Contents API 直接寫 repo」、「`approved` label 流程」、「GitHub Pages 上載」、「Static GitHub Pages 冇後台」、「每日上載無限制」嘅內容**全部已過時，不可照做**。現行架構（Cloudflare Worker API＋D1＋KV、GitHub OAuth 登入、獨立 Cloudflare 網域）一律睇 `docs/MUSEA-GALLERY-HANDOVER-2026-12-25.md` 第 19 節（19.1–19.18）。
 ---
 
 ## 1. 一句講清

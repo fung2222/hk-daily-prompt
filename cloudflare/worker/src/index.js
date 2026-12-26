@@ -1,8 +1,8 @@
 /**
  * MUSEA Gallery API — Cloudflare Worker.
- * GitHub OAuth identifies users only. D1 stores gallery metadata; private R2 stores uploads.
+ * GitHub OAuth identifies users only. D1 stores members, items and OAuth states; private Workers KV (binding ARTWORKS) stores uploads.
  */
-const SITE_ORIGIN = "https://fung2222.github.io";
+const SITE_ORIGIN = "https://musea-gallery.musea-gallery.workers.dev";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_PROMPT = 2000;
 const SESSION_SECONDS = 12 * 60 * 60;
@@ -61,9 +61,9 @@ async function readSession(request, env) {
     return p.exp > Math.floor(Date.now() / 1000) && p.githubId && p.owner ? p : null;
   } catch { return null; }
 }
-function htmlCallback(token, origins) {
-  const safeToken = JSON.stringify(token), safeOrigins = JSON.stringify(origins && origins.length ? origins : [SITE_ORIGIN]);
-  const html = '<!doctype html><meta charset="utf-8"><title>MUSEA 登入完成</title><body style="font:16px system-ui;background:#101014;color:#fff;display:grid;place-items:center;min-height:90vh"><p>登入完成，可以返回 MUSEA Gallery。</p><script>if(window.opener){var OS=' + safeOrigins + ';OS.forEach(function(o){try{window.opener.postMessage({type:"MUSEA_AUTH",token:' + safeToken + '},o)}catch(e){}});window.close()}else{document.body.insertAdjacentHTML("beforeend","<p>請返回原本的 MUSEA 分頁。</p>")}</script></body>';
+function htmlCallback(token) {
+  const safeToken = JSON.stringify(token), safeOrigin = JSON.stringify(SITE_ORIGIN);
+  const html = '<!doctype html><meta charset="utf-8"><title>MUSEA 登入完成</title><body style="font:16px system-ui;background:#101014;color:#fff;display:grid;place-items:center;min-height:90vh"><p>登入完成，可以返回 MUSEA Gallery。</p><script>if(window.opener){window.opener.postMessage({type:"MUSEA_AUTH",token:' + safeToken + '},' + safeOrigin + ');window.close()}else{document.body.insertAdjacentHTML("beforeend","<p>請返回原本的 MUSEA 分頁。</p>")}</script></body>';
   return new Response(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "content-security-policy": "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'", "referrer-policy": "no-referrer" } });
 }
 function ownerSlug(login) {
@@ -162,7 +162,9 @@ async function apiGallery(request, env) {
 async function authStart(request, env) {
   const state = randomHex(24);
   // D1 原子消耗，取代 KV（KV 係 eventually consistent，唔保證一次性）
-  await env.DB.prepare("INSERT INTO oauth_states(state,expires_at) VALUES(?,?)").bind(state, Math.floor(Date.now() / 1000) + 600).run();
+  const nowSec = Math.floor(Date.now() / 1000);
+  await env.DB.prepare("DELETE FROM oauth_states WHERE expires_at < ?").bind(nowSec - 3600).run();
+  await env.DB.prepare("INSERT INTO oauth_states(state,expires_at) VALUES(?,?)").bind(state, nowSec + 600).run();
   const callback = new URL("/auth/callback", request.url).toString();
   const u = new URL("https://github.com/login/oauth/authorize");
   u.searchParams.set("client_id", env.GITHUB_CLIENT_ID);
@@ -190,9 +192,12 @@ async function authCallback(request, env) {
   });
   const td = await tr.json();
   if (!tr.ok || !td.access_token) return new Response("GitHub 登入失敗，請返回網站重試。", { status: 401 });
-  const ur = await fetch("https://api.github.com/user", { headers: { authorization: "Bearer " + td.access_token, accept: "application/vnd.github+json", "user-agent": "MUSEA-Gallery" } });
-  const user = await ur.json();
-  // Revoke the short-lived OAuth access token immediately after identity lookup (always attempt, check result).
+  let user = null, userOk = false;
+  try {
+    const ur = await fetch("https://api.github.com/user", { headers: { authorization: "Bearer " + td.access_token, accept: "application/vnd.github+json", "user-agent": "MUSEA-Gallery" } });
+    userOk = ur.ok; user = await ur.json();
+  } catch (e) { console.warn("GitHub user lookup failed", e); }
+  // Revoke the short-lived OAuth access token immediately after identity lookup (always attempted, even if lookup failed).
   try {
     const basic = btoa(env.GITHUB_CLIENT_ID + ":" + env.GITHUB_CLIENT_SECRET);
     const rv = await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/token", {
@@ -201,10 +206,10 @@ async function authCallback(request, env) {
     });
     if (!rv.ok) console.warn("OAuth token revocation failed", rv.status);
   } catch (e) { console.warn("OAuth token revocation failed", e); }
-  if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
+  if (!userOk || !user || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
   const member = await identifyMember(env.DB, user), now = Math.floor(Date.now() / 1000);
   const token = await signSession({ githubId: String(user.id), owner: member.owner_key, login: user.login, iat: now, exp: now + SESSION_SECONDS }, env);
-  const page = htmlCallback(token, allowedOrigins(env));
+  const page = htmlCallback(token);
   const headers = new Headers(page.headers);
   headers.append("set-cookie", clearState);
   return new Response(page.body, { status: page.status, headers });
