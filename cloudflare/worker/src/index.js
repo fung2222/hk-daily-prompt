@@ -76,14 +76,7 @@ async function identifyMember(db, user) {
     await db.prepare("UPDATE members SET github_login=?,display_name=? WHERE owner_key=?").bind(user.login, display, found.owner_key).run();
     return { owner_key: found.owner_key, display_name: display, github_login: user.login };
   }
-  // Match seeded legacy records by login once, then bind the immutable numeric GitHub ID.
-  const legacy = await db.prepare("SELECT owner_key FROM members WHERE lower(github_login)=lower(?)").bind(user.login).first();
-  if (legacy) {
-    await db.prepare("UPDATE members SET github_id=?,github_login=?,display_name=? WHERE owner_key=?")
-      .bind(numericId, user.login, display, legacy.owner_key).run();
-    return { owner_key: legacy.owner_key, display_name: display, github_login: user.login };
-  }
-  const base = ownerSlug(user.login);
+  // Never claim a legacy owner by mutable username; seeded members already have numeric IDs.\n  const base = ownerSlug(user.login);
   for (let suffix = 1; suffix < 1000; suffix++) {
     const tail = suffix === 1 ? "" : "-" + suffix;
     const owner = base.slice(0, 20 - tail.length).replace(/[-_]+$/g, "") + tail;
