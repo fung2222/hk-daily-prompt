@@ -579,5 +579,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `validate.yml` 加入 join regression tests；中英文網站、`AGENTS.md`、`CHANGELOG.md` 同步更新；Service Worker cache 更新至 `musea-v37`。
 - **GitHub 手機 App 非必要**：瀏覽器登入 GitHub 已可建立 Issue；如果手機自動跳轉 App，使用者亦可改用瀏覽器開啟 GitHub 網站。
 - **驗收狀態：** 此節記錄為本次分支實作內容。合併前必須查看 PR 的 Validate 結果；合併後再確認 Pages deployment。GitHub Actions 自動測試不等於 Android 真手機實際操作驗收。
-- **分支：** `improve/self-service-join`。待 PR 建立後補上 PR 編號、CI 結果及部署狀態。
+- **PR：** #18（`https://github.com/fung2222/musea-gallery/pull/18`），分支 `improve/self-service-join`。
+- **CI：** PR 最新 head `2de770514914b5048c66baa8d61997b0b5dcca06` 的 Validate workflow 已完成 success；join／guard tests、Inline JS、validate.py 及 guard.py 全部通過。
+- **部署：** PR 合併後再確認 GitHub Pages deployment；Android 真手機加入流程仍待實際操作驗收。
 
