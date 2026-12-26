@@ -1440,7 +1440,13 @@ button:focus-visible,a:focus-visible{
     if (options.body && !(options.body instanceof FormData) && !options.headers["Content-Type"]) options.headers["Content-Type"] = "application/json";
     var res = await fetch(API_BASE + path, options), data = {};
     try { data = await res.json(); } catch (e) {}
-    if (!res.ok) throw new Error(data.error || ("HTTP " + res.status));
+    if (!res.ok) {
+      if (res.status === 401) {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        openDlg("#tokDlg");
+      }
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
     return data;
   }
   function startOAuth() {
