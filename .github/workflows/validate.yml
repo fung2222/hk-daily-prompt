@@ -3,6 +3,8 @@ name: validate
 on:
   push:
     branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -19,6 +21,7 @@ permissions:
 
 jobs:
   gallery:
+    name: ${{ github.event_name == 'pull_request' && 'untrusted-pr-smoke' || 'trusted-gallery-validation' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -26,7 +29,7 @@ jobs:
       # the PR merge ref. The scripts below therefore cannot be replaced by PR code.
       - uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          ref: ${{ github.event_name == 'pull_request' && github.sha || github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
 
       - name: Fetch PR head as data only
@@ -45,8 +48,8 @@ jobs:
         with:
           node-version: "22"
 
-      # Always execute tests from the trusted base checkout.
-      - name: Trusted Join + Guard regression tests
+      # pull_request runs are unprivileged smoke tests; target/dispatch use base checkout.
+      - name: Join + Guard regression tests
         run: |
           python3 -m unittest discover -s tools -p 'test_join.py'
           python3 -m unittest discover -s tools -p 'test_guard.py'
@@ -71,6 +74,11 @@ jobs:
             echo "base=$(jq -r .baseRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
             echo "head=$(jq -r .headRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
             echo "actor=$(jq -r .author.login <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            echo "root=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+            echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+            echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+            echo "actor=${{ github.event.pull_request.user.login }}" >> "$GITHUB_OUTPUT"
           else
             echo "root=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
             echo "base=${{ github.event.before }}" >> "$GITHUB_OUTPUT"
