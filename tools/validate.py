@@ -213,6 +213,14 @@ def main():
                 if pr is not None and (not isinstance(pr, str) or len(pr) > 500):
                     errs.append(f"auto.json: {k!r} 嘅 prompt 要係字串（≤500 字）")
 
+    for hf in ("index.html", "en.html"):
+        hp = os.path.join(ROOT, hf)
+        if os.path.isfile(hp):
+            with open(hp, encoding="utf-8") as fh:
+                hs = fh.read()
+            if ".rules details.sec" not in hs:
+                errs.append(f"{hf}: 手冊 accordion CSS（.rules details.sec）唔見咗（手冊會變全白字）")
+
     for w in warns:
         print("WARN —", w)
     if errs:
