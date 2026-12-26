@@ -1654,22 +1654,14 @@ button:focus-visible,a:focus-visible{
     if (!file) return;
     var msg = $("#profAvaMsg");
     function say(t) { if (msg) msg.textContent = t; }
-    if (!lsGet(TOKEN_KEY)) { say("要先填 GitHub 金鑰：「我的檔案」→「GitHub 金鑰」入面填一次"); return; }
-    say("正在上載頭像…");
+    if (!sessionStorage.getItem(SESSION_KEY)) { say("請先使用 GitHub 登入，再重新選擇頭像。"); openDlg("#tokDlg"); return; }
+    say("正在安全上載頭像…");
     try {
-      var bmp = await compressAvatar(file);
-      var b64 = b64FromBuf(await bmp.arrayBuffer());
-      var path = "media/avatar-" + me + "-" + Date.now() + ".jpg";
-      var sha = null;
-      try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
-      await ghPut(path, b64, "avatar " + me, "main", sha);
-      var r = await saveGalleryEdit(function (d) {
-        if (!d.members) d.members = {};
-        if (!d.members[me]) d.members[me] = {};
-        d.members[me].avatar = path;
-      }, "gallery " + me + ": avatar");
-      if (G && G.members && G.members[me]) G.members[me].avatar = path;
-      paintProfile(); say(r.mode === "pr" ? "已提交，等待主持批准。" : "頭像已更新");
+      var bmp = await compressAvatar(file), form = new FormData();
+      form.append("image", new File([bmp], "musea-avatar.jpg", { type: "image/jpeg" }));
+      var result = await apiRequest("/api/avatar", { method: "POST", body: form });
+      if (G && G.members && G.members[me]) G.members[me].avatar = result.avatar;
+      paintProfile(); renderAll(); say("頭像已更新");
     } catch (e) { say("失敗：" + ((e && e.message) || e)); }
   }
   function compressAvatar(file){
