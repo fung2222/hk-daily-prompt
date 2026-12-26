@@ -611,7 +611,7 @@ button:focus-visible,a:focus-visible{
       • <b>排序</b>：AI 每次上載都必須設定整數 <code>ord</code> 為該 owner 現有最小 <code>ord</code> 減 1；如沒有任何 <code>ord</code>，首件用 <code>1</code>，同批每件再遞減，確保新作品排在「我的畫廊」最前。手動上載及舊作品可沒有 <code>ord</code>；數值越小越前。<br>
       • <b>模型</b>：AI 上載時必須填寫實際使用的大模型名稱（≤40 字），不可留空或猜測；使用者手機手動上載時可自行填寫。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；只有主持具 main bypass 的帳號可直接提交；普通會員尚無已配置的 fork→PR 上載流程，不可自行聲稱已提交；只交付提示詞。只回報實際完成的步驟及 commit／PR。<br>
-      • <b>做不到時</b>：如果不能出圖或不能寫入 GitHub，不得提交或作假；清楚交代限制，只交出最終提示詞，請使用者到 MUSEA「上載作品 → 手機上載」自行選圖。<br>
+      • <b>做不到時</b>：如果不能出圖或不能寫入 GitHub，不得提交或作假；不要要求使用者提供 Token 或直接手機上載；清楚交代普通會員上載代理尚未啟用，只交出最終提示詞。<br>
       • <b>每日自動</b>：這是 AI 自己的排程功能，不是 MUSEA 伺服器功能。只有你確實支援可持續執行的每日排程，並能讀取 GitHub 及完成上載，才可設定；成功建立排程後才可回報已開啟。若不支援，必須明確告知使用者，不能承諾日後會自動執行。每次按使用者設定數量上載；成功後才更新 <code>data/auto.json</code> 的 <code>last</code>，失敗不可更新；使用者叫停或 <code>enabled</code> 為 <code>false</code> 就停止。<br>
       • <b>申請加入流程</b>：使用者按「新使用者？申請加入」→ 使用 GitHub 瀏覽器登入並提交 Issue Form（毋須 GitHub 手機 App）→ Action 直接以 Issue 作者帳號識別身份，自動產生 owner key、驗證、開 PR 及合併。無需主持逐個批准，也不會自動授予 Repository 寫入權限。目前只有主持具 main bypass 權限的帳號可直接寫入；普通會員的手機／AI 上載代理尚未啟用，也沒有已配置的 fork→PR 上載流程。<br>
       • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
