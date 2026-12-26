@@ -3,7 +3,9 @@ CREATE TABLE IF NOT EXISTS members (
   github_id TEXT NOT NULL UNIQUE,
   github_login TEXT NOT NULL UNIQUE,
   display_name TEXT NOT NULL,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  avatar_key TEXT,
+  legacy_avatar TEXT
 );
 CREATE TABLE IF NOT EXISTS items (
   id TEXT PRIMARY KEY,
