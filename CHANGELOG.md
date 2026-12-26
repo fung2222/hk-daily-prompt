@@ -4,6 +4,8 @@
 
 - 2026-12-26 修：手冊彈窗 accordion CSS 流失（變全白字）→ 補回金標題／圓圈＋－／菱形點／gloss 框；validate.py 加守門；sw musea-v47。
 
+- 2026-12-27 開 GitHub Actions Policy id 41630（allow pull_request_target for validate.yml；events push/pull_request_target/workflow_dispatch）。
+
 ## 2026-12-26 — Validate token boundary
 
 - 移除 privileged Validate workflow 的 pull_request trigger；保留 pull_request_target 與 workflow_dispatch，避免 PR 修改 merge-ref workflow 後接觸 statuses:write token。
