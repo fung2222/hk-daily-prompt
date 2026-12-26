@@ -12,14 +12,14 @@ permissions:
 # Serialize repeat submissions from the same GitHub account. Different users
 # receive distinct deterministic keys; the processor also checks collisions.
 concurrency:
-  group: join-${{ github.event.issue.user.login }}
+  group: musea-membership-queue
   cancel-in-progress: false
 
 jobs:
   join:
     if: |
       github.event.issue.state == 'open'
-      && startsWith(github.event.issue.title, '加入 MUSEA Gallery')
+      && github.event.issue.title == '加入 MUSEA Gallery'
       && github.event.issue.user.type == 'User'
     runs-on: ubuntu-latest
     timeout-minutes: 8
