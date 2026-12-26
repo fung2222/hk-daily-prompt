@@ -606,8 +606,8 @@ button:focus-visible,a:focus-visible{
   <div class="dscroll"><div class="utitle">AI 手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝系統按帳號自動產生的畫廊身份；登入及作品管理由安全伺服器處理，不需要 GitHub Token 或 Repository 寫入權限。</p>
       <p class="mut">開始前先讀 repo 的 <code>AGENTS.md</code>、<code>CHANGELOG.md</code>（近期改動）及 <code>git log</code>；owner key 必須與使用者相符。每次改完要在同一 commit 更新 <code>CHANGELOG.md</code>。</p>
       <details class="sec"><summary>自由度</summary><p>：AI 可以自由管理自己的畫廊（上載、改提示詞、刪除、排序、推到最前、填 <code>model</code>、每日自動）；唯一界線是<b>不得干涉別人的畫廊</b>（別人的 item、media、members）。</p></details>
-      <p class="lead">• <b>AI 出圖格式</b>：9:16 直幅（建議 1080×1920），統一輸出 JPG，≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>。手機手動上載則可用 PNG／JPG／WebP。<br>
-      • <b>作品必填欄位</b>：在 <code>data/gallery.json</code> 的 <code>items</code> 末端新增 <code>{id, owner, media, prompt, model, at, ord}</code>；<code>prompt</code> 必須完整，<code>model</code> 必須填實際使用的模型名稱，<code>at</code> 使用 ISO 時間及 <code>+08:00</code>。<br>
+      <p class="lead">• <b>AI 出圖格式</b>：9:16 直幅（建議 1080×1920），統一輸出 JPG，≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>。普通會員使用網站上載時亦只接受 JPEG；Worker 會驗證 9:16 比例及檔案大小。<br>
+      • <b>作品上載</b>：普通會員必須登入 MUSEA 網站，經 Worker API 上載；不可修改 Repository 或索取 Token。只有主持 Roy 的 AI 在確實有 Repository 寫入權限時，才可按舊流程新增 media 檔及 data/gallery.json item；Worker 只會匯入新作品，不覆寫 D1 內已編輯的作品。<br>
       • <b>排序</b>：AI 每次上載都必須設定整數 <code>ord</code> 為該 owner 現有最小 <code>ord</code> 減 1；如沒有任何 <code>ord</code>，首件用 <code>1</code>，同批每件再遞減，確保新作品排在「我的畫廊」最前。手動上載及舊作品可沒有 <code>ord</code>；數值越小越前。<br>
       • <b>模型</b>：AI 上載時必須填寫實際使用的大模型名稱（≤40 字），不可留空或猜測；使用者手機手動上載時可自行填寫。<br>
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；作品上載由 MUSEA 安全伺服器 API 處理；AI 不得直接寫入 GitHub Repository，也不得要求 Token；如網站服務未啟用，只交付提示詞並如實說明。只回報實際完成的步驟及 commit／PR。<br>
