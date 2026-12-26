@@ -17,8 +17,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "fung2222"                      # 主持（唯一可以改架構）
-# 受信任嘅自動化（join workflow 用 GITHUB_TOKEN 推；workflow 本身受 CODEOWNERS 保護）
-TRUSTED = {HOST.lower(), "github-actions[bot]"}
+# 自動化帳號不再享有全域信任；github-actions[bot] 只可通過 join_bot_change_errors() 專用限制。
 
 # 只有主持可以改嘅路徑（前綴／檔名）
 PROTECTED = ["index.html", "tools/", ".github/", "AGENTS.md", "README.md", "PLAYERS.md", "manifest.json", "sw.js", "en.html"]
@@ -64,6 +63,45 @@ def members_avatar_only(old_members, new_members, mine):
         ) is None:
             return False
     return True
+
+
+def join_bot_change_errors(changed, old, new):
+    """The Actions bot may add one new member record and nothing else."""
+    errors = []
+    if set(changed) != {"data/gallery.json"}:
+        errors.append("join bot 只可以修改 data/gallery.json")
+    if not isinstance(old, dict) or not isinstance(new, dict):
+        return errors + ["join bot 找不到有效的舊／新 gallery JSON"]
+    old_members = old.get("members")
+    new_members = new.get("members")
+    if not isinstance(old_members, dict) or not isinstance(new_members, dict):
+        return errors + ["join bot members 格式錯誤"]
+    old_rest = {k: v for k, v in old.items() if k != "members"}
+    new_rest = {k: v for k, v in new.items() if k != "members"}
+    if old_rest != new_rest:
+        errors.append("join bot 不可修改 members 以外的 gallery 資料")
+    added = set(new_members) - set(old_members)
+    removed = set(old_members) - set(new_members)
+    if removed or len(added) != 1:
+        errors.append("join bot 只可以新增一位會員，不可刪除或批量修改")
+        return errors
+    if any(new_members.get(k) != v for k, v in old_members.items()):
+        errors.append("join bot 不可修改任何現有會員資料")
+    key = next(iter(added))
+    member = new_members.get(key)
+    if not re.match(r"^[a-z0-9][a-z0-9_-]{1,19}$", str(key)):
+        errors.append("join bot 新會員 owner key 格式錯誤")
+    if not isinstance(member, dict) or set(member) != {"name", "github"}:
+        errors.append("join bot 新會員只可包含 name 及 github 欄位")
+    else:
+        name = str(member.get("name") or "")
+        login = str(member.get("github") or "")
+        bad_name = any(ord(ch) < 32 or ord(ch) == 127 or ch in "<>&" + chr(34) + chr(39) + chr(96) for ch in name)
+        if not name or len(name) > 20 or bad_name:
+            errors.append("join bot 新會員顯示名稱不合規")
+        if not re.match(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$", login):
+            errors.append("join bot 新會員 GitHub login 不合規")
+    return errors
 
 
 def item_change_errors(actor, mine, old_items, new_items):
@@ -120,9 +158,14 @@ def main():
         else:
             print("FAIL — guard 要 GUARD_ACTOR（CI 會自動傳）；本機測試請設 GUARD_ALLOW_LOCAL=1")
             return 1
-    is_host = (not actor) or actor.lower() in TRUSTED
+    is_host = (not actor) or actor.lower() == HOST.lower()
+    is_join_bot = actor.lower() == "github-actions[bot]"
 
-    if not is_host:
+    if is_join_bot:
+        old = show_json(base, "data/gallery.json")
+        new = show_json("HEAD", "data/gallery.json")
+        errs.extend(join_bot_change_errors(changed, old, new))
+    elif not is_host:
         # 1) 架構檔唔准改
         for p in changed:
             for bad in PROTECTED:

@@ -410,7 +410,7 @@ button:focus-visible,a:focus-visible{
 
     <button class="joincard" id="btnApply" type="button">
       <b>新使用者？申請加入 <i>→</i></b>
-      <span>填寫 GitHub 名稱與想用的 owner key，點一下即可提交申請，主持批准後約 1 分鐘自動加入。</span>
+      <span>使用 GitHub 帳號登入並提交即可；owner key 自動建立，無需安裝手機 App，通常約 1 分鐘加入。</span>
     </button>
     <div class="rules">
       <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
@@ -517,17 +517,10 @@ button:focus-visible,a:focus-visible{
 <!-- 申請加入 -->
 <dialog id="applyDlg">
   <div class="dscroll">
-    <div class="utitle">申請加入 MUSEA Gallery</div>
-    <p class="upr">會開啟一個 GitHub issue（需要 GitHub 登入）。提交後由主持在 issue 加 <code>approved</code> label；批准後約 1 分鐘系統會自動把你加入，並在 issue 回覆你的 owner key。</p>
-    <div class="uplabel">GitHub 登入名（唔記得可留空，會用你開 issue 個帳戶）</div>
-    <input id="apGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="你的 GitHub 使用者名稱">
-    <div class="uplabel">想用的 owner key（2–20 字，小寫英數／- _）</div>
-    <input id="apKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="例如 abc123">
-    <div class="uplabel">顯示名（可留空）</div>
-    <input id="apName" class="upinput" type="text" autocomplete="off" placeholder="作者名稱將顯示此名">
+    <div class="utitle">加入 MUSEA Gallery</div>
+    <p class="upr">按下方按鈕會開啟 GitHub 登入及申請頁。只需使用自己的 GitHub 帳號提交；系統會自動識別帳號並建立 owner key。顯示名稱可留空。<b>不需要安裝 GitHub 手機 App，也不需要主持逐個批准。</b></p>
     <div class="vrow" style="margin-top:16px">
-      <button type="button" id="apGo">開啟 GitHub 申請</button>
-      <button type="button" class="ghost" id="apCopy">複製申請內容</button>
+      <button type="button" id="apGo">使用 GitHub 帳號繼續</button>
     </div>
     <div class="ucopied" id="apMsg"></div>
   </div>
@@ -587,11 +580,11 @@ button:focus-visible,a:focus-visible{
 <!-- 三本手冊（彈窗） -->
 <dialog id="hbAuthor">
   <div class="dscroll"><div class="utitle">使用者手冊</div><div class="rules"><p class="gloss">名詞：<b>GitHub 登入名</b>＝你的 GitHub 帳號；<b>owner key</b>＝你在畫廊內的短名；<b>GitHub 金鑰</b>＝Fine-grained token（只限本 repo，Contents 讀寫）。</p>
-      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，填寫想用的 owner key（GitHub 登入名唔記得可以留空，系統會自動用你開 issue 嘅 GitHub 帳號）；主持批准後約 1 分鐘自動加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
+      <details class="sec"><summary>模型與加入</summary><ul><li>任何 AI 大模型都可以（ChatGPT、Claude、Gemini、Kimi、Grok、Hermes⋯），只要上載到同一個 GitHub 即可</li><li>加入：點按「新使用者？申請加入」，使用自己的 GitHub 帳號登入並提交；系統自動識別帳號、產生 owner key，無需安裝 GitHub App，通常約 1 分鐘加入</li></ul></details><details class="sec"><summary>上載作品</summary><ul><li>上載：點按「上載作品」→「請 AI 為我上載」，複製指示貼給你的 AI；或「手機上載」直接選相上載（需 GitHub 金鑰）</li><li>如果 AI 未能自動完成（沒有出圖或無法寫入 GitHub）：請按「上載作品」→「手機上載」，自己選相上載；AI 也應只交出提示詞，不應作假</li></ul></details><details class="sec"><summary>看作品與管理</summary><ul><li>看與抄風格：點開任何相片可看提示詞，按複製圖示即可複製</li><li>管理自己的作品：點開自己的相片 → 鉛筆改提示詞、垃圾桶刪除、向上箭嘴推到最前；長按相片可拖拉到任何位置</li></ul></details><details class="sec"><summary>每日自動與加到主畫面</summary><ul><li>AI 每日排程（選用）：這是你自己的 AI 工具排程，不是 MUSEA 伺服器功能。只有支援排程及 GitHub 上載的 AI 才能執行；請確認 AI 有成功回報，MUSEA 不保證每日自動生成。</li><li>加到手機主畫面：「我的檔案」→「加到手機主畫面」</li></ul></details>
       <details class="sec"><summary>如何探索畫廊</summary><ul><li>欣賞作品：在「全部作品」打開任何圖片，查看作者及創作提示詞。</li><li>參考風格：複製喜歡的提示詞，交給自己的 AI 改寫或重新創作。</li><li>分享作品：使用「上載作品」選擇 AI 協助、手機上載或提示詞建構器。</li></ul></details>
       <details class="sec"><summary>上載規格</summary><p>9:16 直幅（建議 1080×1920）、png／jpg／webp、≤ 2MB；檔名 <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>，<code>id</code> 與檔名相同；沒有次數上限，可一次過大量上載。</p></details>
       <details class="sec"><summary>排序</summary><p>「全部」頁按 <code>at</code> 由新至舊；「我的畫廊」未設定 <code>ord</code> 的新作品會先按時間由新至舊顯示，已有 <code>ord</code> 的作品保留手動次序。可長按拖拉到任何位置，或打開自己的相片按「推到最前」；沒有永久置頂。</p></details>
-      <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只有主持可改。越權改動會被 guard 擋下。</p></details>
+      <details class="sec"><summary>權限</summary><p>只有自己的作品可以修改或刪除；別人的作品只可觀看及複製提示詞。每個人只能改自己的 item、自己名義的檔案；<code>members</code> 只可由主持或受限的加入自動化新增會員，玩家不可自行修改。越權改動會被 guard 擋下。</p></details>
       <details class="sec"><summary>嚴禁</summary><p>修改他人作品、修改架構／版面、加入追蹤碼／廣告／外部 script、修改 logo 配色、force push、重寫他人 commit、刪除 <code>.github/</code>。</p></details>
 
       </div></div>
@@ -620,8 +613,8 @@ button:focus-visible,a:focus-visible{
       • <b>提交</b>：執行 <code>python3 tools/validate.py</code> 並確認 <code>OK</code>；有寫入權限才 push，否則 fork 並開 PR 等主持批准。只回報實際完成的步驟及 commit／PR。<br>
       • <b>做不到時</b>：如果不能出圖或不能寫入 GitHub，不得提交或作假；清楚交代限制，只交出最終提示詞，請使用者到 MUSEA「上載作品 → 手機上載」自行選圖。<br>
       • <b>每日自動</b>：這是 AI 自己的排程功能，不是 MUSEA 伺服器功能。只有你確實支援可持續執行的每日排程，並能讀取 GitHub 及完成上載，才可設定；成功建立排程後才可回報已開啟。若不支援，必須明確告知使用者，不能承諾日後會自動執行。每次按使用者設定數量上載；成功後才更新 <code>data/auto.json</code> 的 <code>last</code>，失敗不可更新；使用者叫停或 <code>enabled</code> 為 <code>false</code> 就停止。<br>
-      • <b>申請加入流程</b>：使用者點按「新使用者？申請加入」→ 自動建立 <code>join</code> issue → 主持加 <code>approved</code> label → Action 自動加入 <code>members</code>、開啟 PR、自動合併、關閉 issue。要用「手機選相直接上載」，主持須在 GitHub <b>Settings → Collaborators</b> 邀請其成為協作者，並在 <code>members</code> 補上 <code>"github"</code> 欄位（登入名），guard 方能識別。未成為協作者亦可 fork → PR 提交作品。<br>
-      • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
+      • <b>申請加入流程</b>：使用者按「新使用者？申請加入」→ 使用 GitHub 瀏覽器登入並提交 Issue Form（毋須 GitHub 手機 App）→ Action 直接以 Issue 作者帳號識別身份，自動產生 owner key、驗證、開 PR 及合併。無需主持逐個批准，也不會自動授予 Repository 寫入權限。手機直接上載仍需要具備 Contents 寫入權限的 Fine-grained token；沒有寫入權限時可由 AI fork → PR。<br>
+      • <b>設計與主持</b>：架構由 Roy（fung2222）主持，僅 Roy 可以修改 <code>index.html</code>、CSS、版面、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、logo、配色；2026-12-25 起網站設計／版面／UX 由項目經理（Roy 的 Apps 專員）決定。想加功能或改設計：請開 issue 提出，不得自行改動。<br>
       • <b>不得</b>修改 <code>index.html</code>、CSS、<code>tools/</code>、<code>.github/</code>、<code>AGENTS.md</code>、<code>members</code>、logo、配色或別人作品；有疑問開 issue 問主持。<br>
       • <b>版本</b>：v2 · 2026-12-25（畫廊版）。如你的裝置顯示舊版，請強制重新載入：於網址後加上 <code>?v=2</code>，或清除網站資料／使用無痕視窗。</p>
     </div></div>
@@ -790,8 +783,8 @@ button:focus-visible,a:focus-visible{
     return "我想加入 MUSEA Gallery（共用 AI 手機桌布畫廊）。\n"
       + "網站：https://fung2222.github.io/musea-gallery/\n"
       + "Repo：https://github.com/" + REPO + "\n"
-      + "請先確認我的 GitHub 登入名及 owner key。若我尚未在 data/gallery.json 的 members 登記，請按網站「新使用者？申請加入」流程建立 join issue，並等待主持批准。\n"
-      + "主持批准及確認我已加入 members 之前，不得冒認身份、不得新增作品或修改 members。\n"
+      + "請以我目前登入的 GitHub 帳號作身份；若我尚未在 data/gallery.json 的 members 登記，請按網站「新使用者？申請加入」開啟 GitHub Issue Form，使用瀏覽器登入並提交。系統會自動產生 owner key，無需主持逐個批准。\n"
+      + "未確認會員資料已成功合併前，不得冒認身份、不得新增作品或修改 members。\n"
       + "加入成功後，請回報實際結果；如我之後要求上載作品，才使用獨立的 AI 上載指示。";
   }
   function autoOnText() {
@@ -993,25 +986,18 @@ button:focus-visible,a:focus-visible{
     var segs = '<div class="wleyebrow">MUSEA GALLERY · 新手指引<span class="wstepno">0' + (WL_I + 1) + ' / 04</span></div><div class="wlsegs">';
     for (var si = 0; si < 4; si++) segs += '<i' + (si <= WL_I ? ' class="on"' : '') + '></i>';
     segs += '</div>';
-    var prog = segs + '<div class="utitle" id="wlTitle">' + ["歡迎來到 MUSEA","填寫資料","一鍵加入","完成"][WL_I] + '</div>';
-    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "填好下面資料，按「提交申請」會開啟一個 GitHub issue（需登入 GitHub）；主持批准後約 1 分鐘系統自動加入你。", "加入後，下面這段是<b>給你的 AI 使用</b>的（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…）。你只需要按「分享給我的 AI」或「複製」再貼給 AI，AI 就會自己創作及上載；你只需要欣賞作品、享受。", "完成！你可以在「我的畫廊」看自己作品、「全部」看大家作品、在「規則」看三本手冊。"];
+    var prog = segs + '<div class="utitle" id="wlTitle">' + ["歡迎來到 MUSEA","登入 GitHub","一鍵加入","完成"][WL_I] + '</div>';
+    var TX = ["MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。", "按「使用 GitHub 帳號加入」會開啟 GitHub Issue Form；使用自己的 GitHub 帳號登入並提交即可。owner key 會自動建立，不用安裝 GitHub App，通常約 1 分鐘加入你。", "加入後，下面這段是<b>給你的 AI 使用</b>的（任何大模型都可以：ChatGPT、Claude、Gemini、Kimi、Grok…）。你只需要按「分享給我的 AI」或「複製」再貼給 AI，AI 就會自己創作及上載；你只需要欣賞作品、享受。", "完成！你可以在「我的畫廊」看自己作品、「全部」看大家作品、在「規則」看三本手冊。"];
     if (WL_I === 0) {
       b.innerHTML = prog + '<div class="wstep">' + TX[0] + '</div>';
       wlBtn("下一步", function () { WL_I = 1; wlShow(); });
       wlBtn("我是舊使用者：選回身分", function () { dlgClose($("#wlDlg")); askWho(); }, "ghost");
     } else if (WL_I === 1) {
       b.innerHTML = prog + '<div class="wstep">' + TX[1] + '</div>'
-        + '<div class="uplabel">GitHub 登入名（唔記得可留空，會用你開 issue 個帳戶）</div><input id="wlGh" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="octocat">'
-        + '<div class="uplabel">想用的名字（owner key，2–20 字小寫英數／-_）</div><input id="wlKey" class="upinput" type="text" autocapitalize="none" autocomplete="off" placeholder="abc123">'
-        + '<div class="uplabel">顯示名（可留空）</div><input id="wlName" class="upinput" type="text" autocomplete="off" placeholder="">'
         + '<div class="ucopied" id="wlMsg"></div>';
-      wlBtn("提交申請", function () {
-        var g = ($("#wlGh").value || "").trim(), k = ($("#wlKey").value || "").trim().toLowerCase(), n = ($("#wlName").value || "").trim();
-        var msg = $("#wlMsg");
-        if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
-        if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
-        msg.textContent = "已開啟 GitHub — 記得按綠色「Create」。若手機彈去 GitHub app，完成後按返回瀏覽器。";
-        window.open("https://github.com/" + REPO + "/issues/new?labels=join&title=" + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, n)), "_blank", "noopener");
+      wlBtn("使用 GitHub 帳號加入", function () {
+        $("#wlMsg").textContent = "已開啟 GitHub。登入後提交 Issue Form 即可；不需要安裝手機 App。";
+        window.open(joinIssueUrl(), "_blank", "noopener");
         WL_I = 2; wlShow();
       });
     } else if (WL_I === 2) {
@@ -1682,33 +1668,17 @@ button:focus-visible,a:focus-visible{
     if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
     showForm();
   };
-  function applyBody(g, k, n) {
-    var b = "### GitHub 登入名\n\n" + g + "\n\n### 想用的 owner key\n\n" + k + "\n";
-    if (n) b += "\n### 顯示名（可留空）\n\n" + n + "\n";
-    return b;
-  }
-  function applyUrl(g, k) {
-    return "https://github.com/" + REPO + "/issues/new?labels=join&title="
-      + encodeURIComponent("申請加入：" + k) + "&body=" + encodeURIComponent(applyBody(g, k, $("#apName").value.trim()));
+  function joinIssueUrl() {
+    return "https://github.com/" + REPO + "/issues/new?template=join.yml";
   }
   $("#btnApply").onclick = function () {
-    $("#apGh").value = $("#apGh").value || ""; $("#apKey").value = $("#apKey").value || "";
     $("#apMsg").textContent = "";
     openDlg("#applyDlg");
   };
   $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
   $("#apGo").onclick = function () {
-    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    var msg = $("#apMsg");
-    if (g && !/^[A-Za-z0-9-]{1,39}$/.test(g)) { msg.textContent = "GitHub 登入名不正確（只限英文字母、數字、-）"; return; }
-    if (!/^[a-z0-9][a-z0-9_-]{1,19}$/.test(k)) { msg.textContent = "owner key 須為 2–20 字，小寫英數／- _"; return; }
-    msg.textContent = "正在開啟 GitHub… 記得點按綠色「Create」；手機若彈去 GitHub app，完成後按返回瀏覽器即可。";
-    window.open(applyUrl(g, k), "_blank", "noopener");
-  };
-  $("#apCopy").onclick = function () {
-    var g = $("#apGh").value.trim(), k = $("#apKey").value.trim().toLowerCase();
-    if (!k) { $("#apMsg").textContent = "請填寫 owner key"; return; }
-    copyText(applyBody(g, k, $("#apName").value.trim()), "已複製申請內容");
+    $("#apMsg").textContent = "正在開啟 GitHub。請使用自己的帳號登入（如未登入），然後按 Create issue 提交；不需要安裝 GitHub App。";
+    window.open(joinIssueUrl(), "_blank", "noopener");
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
