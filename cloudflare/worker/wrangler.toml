@@ -1,0 +1,22 @@
+name = "musea-gallery-api"
+main = "src/index.js"
+compatibility_date = "2026-12-26"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://fung2222.github.io"
+GITHUB_CLIENT_ID = "SET_AFTER_CREATING_GITHUB_OAUTH_APP"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "musea-gallery"
+database_id = "SET_AFTER_CREATING_D1_DATABASE"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "ARTWORKS"
+bucket_name = "musea-gallery-artworks"
+
+[[kv_namespaces]]
+binding = "OAUTH_KV"
+id = "SET_AFTER_CREATING_KV_NAMESPACE"
