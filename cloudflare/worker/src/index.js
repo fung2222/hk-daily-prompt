@@ -5,7 +5,7 @@
 const SITE_ORIGIN = "https://musea-gallery.musea-gallery.workers.dev";
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024;
 const MAX_PROMPT = 2000;
-const SESSION_SECONDS = 12 * 60 * 60;
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
 
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers } });

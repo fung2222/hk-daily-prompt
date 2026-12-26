@@ -823,3 +823,10 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 內容涵蓋：要唔要登入／睇到咩、點登入（唔使 Token）、12 小時有效期、新朋友加入、上載步驟、規格、改刪排序、刪除快取、頭像、加到主畫面、舊網址舊 icon、冒充／越權、換機同登出、每日自動、收費。
 - 實測（390×844 headless）：規則頁見第四個掣；按鈕開 dialog；15 條問題；截圖 vision 檢查排版同其他手冊一致。sw musea-v44。
 
+### 19.22 登入改「記住 30 日」（2026-12-26）
+- Worker：`SESSION_SECONDS = 30 * 24 * 60 * 60`（原 12 小時）。
+- 前端（中英）：session token 改存 `localStorage`（helper `tokGet()/tokSet()/tokDel()`），所有原本 `sessionStorage.getItem/setItem/removeItem(SESSION_KEY)` 已替換；其他 `musea.view` 等仍用 sessionStorage。
+- FAQ「登入幾久」改為「有效 30 日；同一個瀏覽器開新分頁／重開保持登入（app 同瀏覽器各自登入一次）；登出即清」。
+- 實測：登入後 localStorage token 203 字、payload exp＝30.0 日；reload 後仍在；同一 Chrome context 開新 tab 已顯示「已登入」。
+- 風險取捨：localStorage 比 sessionStorage 長壽，但網站已搬獨立 Cloudflare 網域（冇第三方 script、冇同源其他專案）；如要收緊可改回短有效期或加撤銷。
+

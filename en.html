@@ -627,7 +627,7 @@ button:focus-visible,a:focus-visible{
 </dialog>
 <dialog id="hbFaq">
   <div class="dscroll"><div class="utitle">FAQ</div><div class="rules">
-      <details class="sec"><summary>Do I need to sign in? What can I see without signing in?</summary><p>Browsing “All”, opening a photo to read its prompt, copying prompts and reading the rules need no sign-in. Uploading, editing/deleting your own works, reordering and changing your avatar need a GitHub sign-in (it only tells MUSEA who you are — MUSEA never sees your GitHub password).</p></details><details class="sec"><summary>How do I sign in? Do I need a GitHub token?</summary><p>My profile → tap sign in → Sign in with GitHub → approve on GitHub. No token, PAT or repository permission is needed.</p></details><details class="sec"><summary>How long does sign-in last?</summary><p>The session is valid for 12 hours and survives refreshes in the same tab. Closing the tab or reopening the app requires signing in again (two taps).</p></details><details class="sec"><summary>How does a new friend join?</summary><p>Open the site and follow the 4-step onboarding → sign in with GitHub → the member record (owner key) is created automatically and uploads work right away. No approval or application form.</p></details><details class="sec"><summary>How do I upload?</summary><p>My Gallery / Upload → choose a photo → it is cropped to 9:16 and compressed → fill in the prompt (model optional) → upload. Up to 20 uploads per day.</p></details><details class="sec"><summary>What are the image requirements?</summary><p>JPEG, portrait near 9:16 (min 300×500), ≤ 2 MB.</p></details><details class="sec"><summary>How do I edit or delete my work?</summary><p>Open your own photo → pencil to edit the prompt, bin to delete, arrows or long-press drag to reorder. Nobody else can edit your works (the server blocks it).</p></details><details class="sec"><summary>Does a deleted photo disappear immediately?</summary><p>New requests stop seeing it at once; browsers or caches may still show the old image for up to about 1 hour.</p></details><details class="sec"><summary>How do I change my avatar?</summary><p>My profile → the + on the avatar → pick a photo → drag to position and use the slider to zoom → Save avatar.</p></details><details class="sec"><summary>How do I add to the home screen?</summary><p>My profile → Add to home screen. Android Chrome: three-dot menu → Add to Home screen / Install app. iPhone Safari: Share → Add to Home Screen.</p></details><details class="sec"><summary>What about the old URL or old home-screen icon?</summary><p>The old URL redirects automatically to the new one. Remove the old home-screen icon and add the new site once; old links keep working.</p></details><details class="sec"><summary>Can someone edit my works or impersonate me?</summary><p>No. The backend checks your immutable GitHub numeric ID; editing, deleting or reordering someone else's work returns 403.</p></details><details class="sec"><summary>New phone or a friend's device?</summary><p>Each device signs in independently. On a shared device, sign out in My profile → GitHub sign-in → Sign out of this device.</p></details><details class="sec"><summary>What is Daily auto?</summary><p>It is your own AI tool's schedule (optional), not a MUSEA server feature; today only host Roy's flow is supported. Ordinary members can ask their AI to draft prompts / generate images daily and then upload themselves.</p></details><details class="sec"><summary>Does it cost anything?</summary><p>No, it is free.</p></details>
+      <details class="sec"><summary>Do I need to sign in? What can I see without signing in?</summary><p>Browsing “All”, opening a photo to read its prompt, copying prompts and reading the rules need no sign-in. Uploading, editing/deleting your own works, reordering and changing your avatar need a GitHub sign-in (it only tells MUSEA who you are — MUSEA never sees your GitHub password).</p></details><details class="sec"><summary>How do I sign in? Do I need a GitHub token?</summary><p>My profile → tap sign in → Sign in with GitHub → approve on GitHub. No token, PAT or repository permission is needed.</p></details><details class="sec"><summary>How long does sign-in last?</summary><p>The session is valid for 30 days; it persists across tabs and restarts in the same browser (the installed app and the browser are separate containers, so sign in once in each). Signing out clears it immediately.</p></details><details class="sec"><summary>How does a new friend join?</summary><p>Open the site and follow the 4-step onboarding → sign in with GitHub → the member record (owner key) is created automatically and uploads work right away. No approval or application form.</p></details><details class="sec"><summary>How do I upload?</summary><p>My Gallery / Upload → choose a photo → it is cropped to 9:16 and compressed → fill in the prompt (model optional) → upload. Up to 20 uploads per day.</p></details><details class="sec"><summary>What are the image requirements?</summary><p>JPEG, portrait near 9:16 (min 300×500), ≤ 2 MB.</p></details><details class="sec"><summary>How do I edit or delete my work?</summary><p>Open your own photo → pencil to edit the prompt, bin to delete, arrows or long-press drag to reorder. Nobody else can edit your works (the server blocks it).</p></details><details class="sec"><summary>Does a deleted photo disappear immediately?</summary><p>New requests stop seeing it at once; browsers or caches may still show the old image for up to about 1 hour.</p></details><details class="sec"><summary>How do I change my avatar?</summary><p>My profile → the + on the avatar → pick a photo → drag to position and use the slider to zoom → Save avatar.</p></details><details class="sec"><summary>How do I add to the home screen?</summary><p>My profile → Add to home screen. Android Chrome: three-dot menu → Add to Home screen / Install app. iPhone Safari: Share → Add to Home Screen.</p></details><details class="sec"><summary>What about the old URL or old home-screen icon?</summary><p>The old URL redirects automatically to the new one. Remove the old home-screen icon and add the new site once; old links keep working.</p></details><details class="sec"><summary>Can someone edit my works or impersonate me?</summary><p>No. The backend checks your immutable GitHub numeric ID; editing, deleting or reordering someone else's work returns 403.</p></details><details class="sec"><summary>New phone or a friend's device?</summary><p>Each device signs in independently. On a shared device, sign out in My profile → GitHub sign-in → Sign out of this device.</p></details><details class="sec"><summary>What is Daily auto?</summary><p>It is your own AI tool's schedule (optional), not a MUSEA server feature; today only host Roy's flow is supported. Ordinary members can ask their AI to draft prompts / generate images daily and then upload themselves.</p></details><details class="sec"><summary>Does it cost anything?</summary><p>No, it is free.</p></details>
     </div></div>
   <button class="dlgclose" id="hbFaqClose" type="button">Close</button>
 </dialog>
@@ -1204,7 +1204,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function needToken() {
-    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    var token = ""; try { token = tokGet() || ""; } catch (e) {}
     if (token) return true;
     try { dlgClose($("#viewer")); } catch (e) {}
     openDlg("#tokDlg");
@@ -1415,6 +1415,9 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
   var SESSION_KEY = "musea.session";
+  function tokGet() { try { return localStorage.getItem(SESSION_KEY) || ""; } catch (e) { return ""; } }
+  function tokSet(v) { try { localStorage.setItem(SESSION_KEY, v); } catch (e) {} }
+  function tokDel() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
   var API_BASE = "";
   var upFile_ = null;
   try { localStorage.removeItem("musea.token"); } catch (e) {}
@@ -1423,14 +1426,14 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     if (!apiReady()) throw new Error("安全上載服務尚未完成部署，請稍後再試。");
     options = options || {};
     options.headers = Object.assign({}, options.headers || {});
-    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    var token = ""; try { token = tokGet() || ""; } catch (e) {}
     if (token) options.headers.Authorization = "Bearer " + token;
     if (options.body && !(options.body instanceof FormData) && !options.headers["Content-Type"]) options.headers["Content-Type"] = "application/json";
     var res = await fetch(API_BASE + path, options), data = {};
     try { data = await res.json(); } catch (e) {}
     if (!res.ok) {
       if (res.status === 401) {
-        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        try { tokDel(); } catch (e) {}
         openDlg("#tokDlg");
       }
       throw new Error(data.error || ("HTTP " + res.status));
@@ -1447,7 +1450,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     if (!apiReady() || event.origin !== new URL(API_BASE).origin || !event.data || event.data.type !== "MUSEA_AUTH" || typeof event.data.token !== "string") return;
     if (event.source !== window.__museaAuthPopup) return;
     try {
-      sessionStorage.setItem(SESSION_KEY, event.data.token);
+      tokSet(event.data.token);
       window.__museaAuthPopup = null;
       var who = await apiRequest("/api/me");
       setMe(who.owner);
@@ -1456,7 +1459,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
       dlgClose($("#tokDlg"));
       toast("GitHub 登入成功，歡迎 " + who.name);
     } catch (e) {
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (x) {}
+      try { tokDel(); } catch (x) {}
       toast("登入未能完成：" + ((e && e.message) || e));
     }
   });
@@ -1501,7 +1504,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     });
   }
   async function doUpload(file, promptText, modelName) {
-    if (!sessionStorage.getItem(SESSION_KEY)) throw new Error("請先使用 GitHub 登入。");
+    if (!tokGet()) throw new Error("請先使用 GitHub 登入。");
     if (!me || !((G && G.members) || {})[me]) throw new Error("登入後請重新載入你的會員身份。");
     var blob = await compressImage(file);
     var form = new FormData();
@@ -1535,7 +1538,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
-      if (!sessionStorage.getItem(SESSION_KEY)) { openDlg("#tokDlg"); msgEl.textContent = "Sign in with GitHub first, then tap Upload again."; return; }
+      if (!tokGet()) { openDlg("#tokDlg"); msgEl.textContent = "Sign in with GitHub first, then tap Upload again."; return; }
       var pr = ($("#upPrompt").value || "").trim();
       var modelName = ($("#upModel").value || "").trim();
       if (!pr) { msgEl.textContent = "Prompt is required"; return; }
@@ -1658,7 +1661,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     if (!file) return;
     var msg = $("#profAvaMsg");
     function say(t) { if (msg) msg.textContent = t; }
-    if (!sessionStorage.getItem(SESSION_KEY)) { say("Sign in with GitHub, then choose your avatar again."); openDlg("#tokDlg"); return; }
+    if (!tokGet()) { say("Sign in with GitHub, then choose your avatar again."); openDlg("#tokDlg"); return; }
     say("Uploading avatar securely…");
     try {
       var bmp = await compressAvatar(file), form = new FormData();
@@ -1700,7 +1703,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
     paintAvatar();
-    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub sign-in: " + (sessionStorage.getItem(SESSION_KEY) ? "signed in · manage" : "not signed in · tap to sign in");
+    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub sign-in: " + (tokGet() ? "signed in · manage" : "not signed in · tap to sign in");
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
@@ -1761,7 +1764,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
   $("#profSwitch").onclick = function () {
     dlgClose($("#profDlg"));
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { tokDel(); } catch (e) {}
     setMe("");
     if (apiReady()) openDlg("#tokDlg"); else askWho();
   };
@@ -1786,7 +1789,7 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokGo").onclick = function () { startOAuth(); };
   $("#tokClear").onclick = function () {
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { tokDel(); } catch (e) {}
     toast("Signed out on this device");
     dlgClose($("#tokDlg")); paintProfile();
   };
@@ -1884,9 +1887,9 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
     var apiUrl = null; try { apiUrl = new URL(String((cfg && cfg.apiBase) || "")); } catch (e) {}
     // 只接受官方 Worker（避免 backend.json 被改指去假 API 偷 session token）
     API_BASE = (apiUrl && apiUrl.protocol === "https:" && apiUrl.hostname === "musea-gallery-api.musea-gallery.workers.dev") ? apiUrl.origin : "";
-    if (apiReady() && sessionStorage.getItem(SESSION_KEY)) {
+    if (apiReady() && tokGet()) {
       var who = null;
-      try { who = await apiRequest("/api/me"); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+      try { who = await apiRequest("/api/me"); } catch (e) { tokDel(); }
       if (who) { try { setMe(who.owner); } catch (e) { console.warn("setMe after reload", e); } }
     }
   }).catch(function () {}).finally(function () { loadGallery(); });
