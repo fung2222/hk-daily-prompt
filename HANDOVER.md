@@ -357,3 +357,12 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 - Existing D1 rows are INSERT OR IGNORE only: the host's AI/GitHub commits can add new Roy works, but cannot overwrite a prompt/order edited in the website or resurrect a deleted item.
 - Ordinary members continue to upload/edit/delete/reorder/avatar via the Worker API; no PAT or repository access. AI prompt text now branches by owner: only host Roy's authorized AI may use the legacy repository upload workflow; ordinary members must use the website upload interface.
 - Seeded existing accounts use immutable GitHub numeric IDs: Roy 228278311; Nyck 352342935. The Worker never maps a legacy account by mutable username.
+
+
+## Current implementation snapshot — 2026-12-26
+
+- Branch head before this handover note: b499b65476885489d9162d39b8fc88eb22747f0e.
+- Full branch workflow run 51902675973: all substantive steps succeeded — Worker JS syntax, join/guard tests, bilingual inline JS syntax, gallery validation, architecture Guard and D1 schema/security tests. The run was still completing runner cleanup when checked.
+- Frontend now removes browser PAT write code and uses GitHub OAuth; new members are auto-created by Worker; own-work upload/avatar/edit/delete/reorder all use authenticated API.
+- Worker D1 seed includes immutable numeric IDs for Roy and Nyck; Worker sync imports only new validated host AI items from protected main gallery JSON and never overwrites existing D1 rows.
+- Cloudflare resources and secrets remain owner-only setup; API URL is still a deliberate placeholder. No live Worker or Pages deployment has been performed, and no real-device integration test has been claimed.
