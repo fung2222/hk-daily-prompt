@@ -1,14 +1,22 @@
 name: validate
+run-name: ${{ inputs.pr_number && format('Trusted validate PR #{0}', inputs.pr_number) || 'Validate' }}
 
 on:
   push:
     branches: [main]
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to validate using trusted main scripts
+        required: true
+        type: string
 
 permissions:
   contents: read
   pull-requests: read
+  statuses: write
 
 jobs:
   gallery:
@@ -23,9 +31,9 @@ jobs:
           fetch-depth: 0
 
       - name: Fetch PR head as data only
-        if: github.event_name == 'pull_request_target'
+        if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'
         env:
-          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: |
           set -euo pipefail
           git fetch --no-tags origin "pull/${PR_NUMBER}/head:refs/remotes/pr/${PR_NUMBER}"
@@ -47,12 +55,23 @@ jobs:
       - name: Select candidate worktree
         id: target
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
         run: |
           if [[ "$GITHUB_EVENT_NAME" == "pull_request_target" ]]; then
             echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
             echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
             echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
             echo "actor=${{ github.event.pull_request.user.login }}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            PR_DATA="$(gh pr view "$PR_NUMBER" --json baseRefOid,headRefOid,author,state,baseRefName)"
+            test "$(jq -r .state <<< "$PR_DATA")" = "OPEN"
+            test "$(jq -r .baseRefName <<< "$PR_DATA")" = "main"
+            echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
+            echo "base=$(jq -r .baseRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+            echo "head=$(jq -r .headRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+            echo "actor=$(jq -r .author.login <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
           else
             echo "root=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
             echo "base=${{ github.event.before }}" >> "$GITHUB_OUTPUT"
@@ -77,3 +96,21 @@ jobs:
           GUARD_BASE: ${{ steps.target.outputs.base }}
           GUARD_HEAD: ${{ steps.target.outputs.head }}
         run: python3 tools/guard.py
+
+      - name: Publish trusted validation status on PR head
+        if: always() && (github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ steps.target.outputs.head }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [[ -z "$PR_HEAD" ]]; then
+            echo "No PR head SHA; no commit status published."
+            exit 0
+          fi
+          STATE=success
+          if [[ "$JOB_STATUS" != "success" ]]; then STATE=failure; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$PR_HEAD" \
+            -f state="$STATE" \
+            -f context="musea/trusted-validate" \
+            -f description="Trusted base validation: $JOB_STATUS"
