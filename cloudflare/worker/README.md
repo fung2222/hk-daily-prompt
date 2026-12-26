@@ -1,41 +1,67 @@
 # MUSEA Gallery API (Cloudflare Worker)
 
-This replaces browser-held GitHub PAT writes. GitHub OAuth identifies users only; OAuth access tokens remain server-side. D1 stores member and artwork metadata. A private R2 bucket stores newly uploaded JPEGs.
+This replaces browser-held GitHub PAT writes. GitHub OAuth identifies users only; the OAuth access token is revoked after the identity lookup and is never returned to the browser. D1 stores members and artwork metadata. A private R2 bucket stores new uploads. Existing repository images remain served from GitHub Pages.
 
-## Resources
-- Worker: musea-gallery-api
-- D1: musea-gallery
-- Private R2 bucket: musea-gallery-artworks
-- KV namespace: musea-gallery-oauth
+## One-time Cloudflare setup
+
+Run these commands from this folder after installing Node.js/npm:
+
+\`\`\`sh
+npx wrangler login
+npx wrangler d1 create musea-gallery
+npx wrangler r2 bucket create musea-gallery-artworks
+npx wrangler kv namespace create musea-gallery-oauth
+\`\`\`
+
+Copy the returned D1 database ID and KV namespace ID into \`wrangler.toml\`. Keep the R2 bucket private; do not enable public bucket access. Worker name is \`musea-gallery-api\`.
 
 ## GitHub OAuth App
-Homepage URL: https://fung2222.github.io/musea-gallery/
-Authorization callback URL: https://<WORKER-NAME>.<ACCOUNT-SUBDOMAIN>.workers.dev/auth/callback
-Scope requested: read:user only. Do not enable device flow.
 
-## Secrets (never commit or paste into chat)
+Create an OAuth App under the repository owner's GitHub account:
+- Homepage URL: \`https://fung2222.github.io/musea-gallery/\`
+- Authorization callback URL: \`https://musea-gallery-api.<ACCOUNT-SUBDOMAIN>.workers.dev/auth/callback\`
+- Scope requested: \`read:user\` only
+- Device flow: OFF
+
+Set the returned Client ID in \`wrangler.toml\` as \`GITHUB_CLIENT_ID\`.
+
+## Secrets (never commit, paste into chat, or place in frontend)
+
+\`\`\`sh
 npx wrangler secret put GITHUB_CLIENT_SECRET
 npx wrangler secret put SESSION_SECRET
-SESSION_SECRET must be a cryptographically random value of at least 32 bytes.
+\`\`\`
 
-## Setup
-1. Create the D1 database, private R2 bucket and KV namespace in Cloudflare.
-2. Put their IDs into wrangler.toml.
-3. Create the GitHub OAuth App with the exact callback URL; set its Client ID in wrangler.toml.
-4. Set both Worker secrets with Wrangler.
-5. Run: npx wrangler d1 migrations apply musea-gallery --remote
-6. Run the seed migration once: npx wrangler d1 execute musea-gallery --remote --file=migrations/0002_seed_gallery.sql
-7. Deploy: npx wrangler deploy
-8. Verify /health and OAuth before enabling the website frontend.
+Generate SESSION_SECRET locally with a cryptographically secure random value of at least 32 bytes. The OAuth Client Secret and SESSION_SECRET must only exist as Worker secrets.
 
-## Security
-- Browser receives a signed 12-hour token in sessionStorage; GitHub OAuth access token never leaves Worker.
-- OAuth state is single-use and expires after 10 minutes in KV.
-- Identity is bound to GitHub numeric user ID and a server-side member row; client-supplied owner is ignored.
-- Every edit/delete/reorder verifies ownership on the server.
-- Uploads accept JPEG only, <=2 MB, minimum dimensions, near-9:16 ratio, prompt <=2,000 chars.
-- R2 stays private; Worker streams only registered, non-deleted artwork.
-- Gallery members need no GitHub repository access, PAT, or collaborator role.
+## Deploy and seed
 
-## Deployment gate
-GitHub Pages and Cloudflare Worker are separate deployments. Account resource IDs, OAuth Client ID/Secret and SESSION_SECRET must be configured by the owner. Do not invite users until the Worker is deployed, seeded, smoke-tested and the frontend points to its final workers.dev URL.
+\`\`\`sh
+npx wrangler d1 migrations apply musea-gallery --remote
+npx wrangler deploy
+\`\`\`
+
+Migration 0001 creates the D1 schema. Migration 0002 imports the existing 2 members and 17 works from the current gallery JSON, preserving legacy image URLs and Roy's existing avatar. Migrations are tracked by Wrangler; do not manually execute the seed a second time.
+
+After deployment:
+1. Open \`https://musea-gallery-api.<ACCOUNT-SUBDOMAIN>.workers.dev/health\`; expect JSON with \`ok: true\`.
+2. Open \`/auth/start\` in a popup from the MUSEA site; confirm GitHub login returns to the opener.
+3. Test the API with a private test member: gallery read, JPEG upload, prompt edit, delete, reorder, avatar upload.
+4. Confirm another account cannot edit/delete/reorder the test member's works.
+5. Confirm the 2 MB limit, 9:16 check, prompt limit and daily 20-upload cap.
+6. Only after all tests pass, replace the placeholder in \`data/backend.json\` with the final Worker URL and deploy the Pages PR.
+
+## Security properties
+
+- Browser receives only a signed 12-hour token in sessionStorage. GitHub OAuth access token stays server-side and is revoked after identity lookup.
+- OAuth state is single-use, browser-bound by an HttpOnly/Secure/SameSite=Lax cookie, and expires after 10 minutes in KV.
+- Identity is bound to the immutable GitHub numeric user ID and a server-side member row; client-supplied owner IDs are ignored.
+- Each member can only edit, delete, reorder or replace their own avatar.
+- Uploads accept JPEG only, <=2 MB, minimum dimensions, near-9:16 ratio, prompt <=2,000 characters, and at most 20 new works per member per rolling 24 hours.
+- R2 stays private; Worker streams only registered, non-deleted artwork and avatars.
+- Members need no repository write permission, PAT, or collaborator role.
+- Existing member records are matched by GitHub login once and upgraded to immutable numeric GitHub IDs at first OAuth login.
+
+## Important deployment boundary
+
+GitHub Pages and the Cloudflare Worker are separate deployments. This repository now contains the Worker code, D1 schema/seed and frontend integration, but no Cloudflare account access or secrets are available from GitHub. The owner must create the Cloudflare resources and OAuth App, set the secrets, deploy, and provide the final Worker URL for \`data/backend.json\`. Do not invite members until the Worker and Pages frontend are both deployed and the full integration checks pass.
