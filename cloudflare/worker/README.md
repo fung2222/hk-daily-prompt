@@ -1,6 +1,6 @@
 # MUSEA Gallery API (Cloudflare Worker)
 
-This replaces browser-held GitHub PAT writes. GitHub OAuth identifies users only; the OAuth access token is revoked after the identity lookup and is never returned to the browser. D1 stores members and artwork metadata. A private R2 bucket stores new uploads. Existing repository images remain served from GitHub Pages.
+This replaces browser-held GitHub PAT writes. GitHub OAuth identifies users only; the the transient OAuth access token is revoked after identity lookup (the user's app grant remains intact) and is never returned to the browser. D1 stores members and artwork metadata. A private R2 bucket stores new uploads. Existing repository images remain served from GitHub Pages.
 
 ## One-time Cloudflare setup
 
@@ -53,7 +53,7 @@ After deployment:
 
 ## Security properties
 
-- Browser receives only a signed 12-hour token in sessionStorage. GitHub OAuth access token stays server-side and is revoked after identity lookup.
+- Browser receives only a signed 12-hour token in sessionStorage. GitHub OAuth access token stays server-side and the transient token is revoked after identity lookup (the user's app grant remains intact).
 - OAuth state is single-use, browser-bound by an HttpOnly/Secure/SameSite=Lax cookie, and expires after 10 minutes in KV.
 - Identity is bound to the immutable GitHub numeric user ID and a server-side member row; client-supplied owner IDs are ignored.
 - Each member can only edit, delete, reorder or replace their own avatar.
