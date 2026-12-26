@@ -44,10 +44,11 @@ class WorkerSchemaTests(unittest.TestCase):
         for fragment in [
             "musea_oauth_state", "SESSION_SECRET", "crypto.subtle.verify",
             "github_id", "owner_key", "MAX_IMAGE_BYTES", "MAX_PROMPT",
-            "只可以管理自己的作品", "withCors", "/api/avatar", "/api/order",
+            "只可以管理自己的作品", "withCors", "/api/avatar", "/api/order", "syncStaticGallery", "STATIC_GALLERY_URL",
         ]:
             self.assertIn(fragment, source)
         self.assertNotIn('access-control-allow-origin": "*"', source)
+        self.assertNotIn("lower(github_login)", source)
         self.assertNotIn("github_pat_", source.lower())
 
 
