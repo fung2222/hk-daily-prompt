@@ -144,7 +144,7 @@ def main():
         full = os.path.join(ROOT, media)
         if media != expected_media:
             errs.append(f"{tag}: media 必須係 {expected_media!r}，不可引用其他會員或任意路徑")
-        if not re.fullmatch(r"media/[a-z0-9][a-z0-9_-]{1,19}-\\d{8}-\\d{2,}\\.jpg", media):
+        if not re.fullmatch(r"media/[a-z0-9][a-z0-9_-]{1,19}-\d{8}-\d{2,}\.jpg", media):
             errs.append(f"{tag}: media 路徑格式不正確")
         if not media.startswith("media/") or ".." in media.split("/"):
             errs.append(f"{tag}: media 要係 media/ 之下的安全相對路徑")
