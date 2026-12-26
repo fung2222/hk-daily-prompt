@@ -52,6 +52,12 @@ class JoinTests(unittest.TestCase):
         self.assertEqual("add", action)
         self.assertEqual("Admin Name", self.gallery["members"][key]["name"])
 
+    def test_long_github_login_gets_bounded_collision_resistant_key(self):
+        key = make_owner_key("averyverylonggithubusername", self.gallery["members"])
+        self.assertLessEqual(len(key), 20)
+        self.assertRegex(key, r"^[a-z0-9][a-z0-9_-]{1,19}$")
+        self.assertNotEqual("averyverylonggithub", key)
+
     def test_invalid_author_is_rejected(self):
         with self.assertRaises(ValueError):
             process_application(self.gallery, "not a login", "")
