@@ -9,6 +9,8 @@
 
 - 2026-12-26 網站搬去自己 Cloudflare 網域 `https://musea-gallery.musea-gallery.workers.dev/`（Workers Static Assets，同 API 同一個帳戶 subdomain）；舊 GitHub Pages 自動轉址＋清舊 SW；`manifest.id` 改 `./`；API `ALLOWED_ORIGINS` 加新網域、popup postMessage 支援多個允許網域；sw musea-v40；解決 GitHub Pages 同源 token 風險。
 
+- 2026-12-26 最終整理：更新 AGENTS.md（新網域、Cloudflare 後台架構、普通會員 OAuth 上載）、HANDOVER.md、README、cloudflare/worker/README、docs 19.17 最終狀態快照（資源／已驗證／限制／回滾／部署指令）。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。

@@ -20,7 +20,7 @@
 3. 系統直接使用 Issue 作者的 GitHub login 作身份，不接受申請人自行填寫的 login；owner key 由 `tools/join.py` 自動產生，並處理長帳號及重複 key。
 4. `.github/workflows/join.yml` 在符合標題的 Issue 開啟／重新開啟時自動執行：檢查作者、重複會員、顯示名稱及資料格式；執行 join／guard 回歸測試、Inline JS 檢查及 `tools/validate.py`；只新增一筆 `members` 記錄，建立 PR 並合併。
 5. **不再需要 `join`／`approved` label，也不需要主持逐個批准。** 同一 GitHub 帳號重複申請只會收到「已經是會員」通知，不會改名或覆蓋原有資料。
-6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 `push`。** 目前普通會員沒有已部署的安全上載通道，也沒有已配置的 fork → PR 自助上載流程。現有手機直接上載只適用於主持具 main bypass 權限的帳號。Fine-grained Token 不會賦予 Repository 角色；不得要求會員把 Token 貼給 AI。正式方案待 GitHub App + 伺服器端代理部署。
+6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 `push`。** 普通會員的上載通道已經上線：喺網站用 GitHub 登入（OAuth，scope 只 read:user），經 Cloudflare Worker API 上載／改／刪自己作品；**任何人（包括 AI）都不得要求會員提供 GitHub Token 或 PAT**。
 7. 非法申請會留言並關閉，修正後可重新開啟；技術失敗會保留 Issue，由每 5 分鐘 scheduled sweep 重試。不要叫朋友反覆建立大量 Issue。主持應先查看對應 GitHub Actions run。
 
 ## 加入程序安全界線
@@ -46,7 +46,16 @@
 
 **設計唔再係主持自己一個決定**：2026-12-25 起 MUSEA Gallery 嘅網站設計／版面／UX 交咗畀**項目經理**（Roy 嘅 Apps 專員）。你有設計意見 → 開 issue 講，等項目經理決定。實作仍然由項目經理經主持個 GitHub（`fung2222`）做，所以 `tools/guard.py` 嘅信任名單唔變。
 
-## 幫自己上載作品（標準流程）
+## 網站架構（2026-12-26 起）
+
+- 網站：`https://musea-gallery.musea-gallery.workers.dev/`（Cloudflare Workers Static Assets，由 repo 根目錄提供 `index.html`／`en.html`／`media/`／`data/`）。舊 `https://fung2222.github.io/musea-gallery/` 會自動轉址。
+- 後台 API：`https://musea-gallery-api.musea-gallery.workers.dev`（同一個 Cloudflare 帳戶）。D1 存 members／items；兩個 KV 存 OAuth state 同圖片 bytes（`ARTWORKS` binding；唔用 R2，因為要綁信用卡）。migrations 喺 `cloudflare/worker/migrations/`。
+- 會員登入：GitHub OAuth（`read:user`）→ 12 小時 HMAC session token（存 sessionStorage）；API 用 D1 `github_id` 核對身份；改／刪／排序別人的作品 → 403。
+- 上載限制：JPEG ≤2MB、長寬比接近 9:16（±0.06）、最少 300×500、prompt ≤2000 字、每會員每日最多 20 件、頭像 256×256 JPEG ≤512KB。
+- 主持／AI 經 repo 加 `data/gallery.json` item＋`media/` 圖 → API 每次讀 `/api/gallery` 會 `syncStaticGallery()` 自動匯入（只新增、唔覆蓋 D1 已有修改）。
+- `cloudflare/`、`data/backend.json` 已受 `tools/guard.py` 保護（只有主持可以改）。
+
+## 幫自己上載作品（主持／授權 AI agent 經 repo；普通會員用網站登入上載）
 
 1. 讀取 `data/gallery.json`：確認自己的 `owner` key 已存在於 `members`，並讀取該 owner 現有作品及最小 `ord`。
 2. 未加入 `members` 或身份不確定：停止上載，先按自助加入流程申請，並等系統確認會員資料已合併；不可冒認或自行修改 `members`。
@@ -66,7 +75,7 @@
    ```
    `at` 必須是 ISO 時間並帶 `+08:00`。AI 每次新增作品必須設定 `ord` 為該 owner 現有最小值減 1；如沒有任何 `ord`，首件用 `1`；同批多張逐張遞減，令新作品排在「我的畫廊」最前。不要改動其他人的 item。
 6. 執行 `python3 tools/validate.py`，必須見到 `OK`。有 `FAIL` 不可提交。
-7. 目前只有主持具 main bypass 權限的帳號可直接提交；普通會員沒有已配置的 fork → PR 流程或伺服器代理。不得要求使用者提供 Token；只交付提示詞並如實說明限制。只可回報實際完成的步驟，不可虛報。
+7. 呢個 repo 直接 commit 流程只適用於主持（或主持授權、具寫入權嘅 AI agent）。普通會員唔需要 Token：佢哋喺網站用 GitHub 登入後經 Cloudflare Worker API 上載。不得要求使用者提供 Token；只可回報實際完成嘅步驟，不可虛報。
 8. 一般一個 commit 一件作品；如使用者明確要求批量上載，可一個 commit 包含多件，但 commit message 必須清楚列出數量。**不可 force push 或 rebase 別人的 commit。**
 
 ## 每日自動（選用，使用 AI 自己的排程）

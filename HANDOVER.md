@@ -3,14 +3,14 @@
 
 > **接手 AI 必讀（2026-12-26）：** 本文件保留歷史技術紀錄。最新安全審核、可信任 CI、作品媒體所有權、手機上載限制、未完成設定及驗收清單，一律以 [權威交接文件第 19 節](docs/MUSEA-GALLERY-HANDOVER-2026-12-25.md#19-安全審核修正及目前交接狀態2026-12-26) 為準；視覺規範見 [MUSEA Design System](docs/MUSEA-DESIGN-SYSTEM.md)。如舊段落與第 19 節有衝突，以第 19 節為準。
 
-> 最後更新：2026-12-26（安全審核修正分支；未合併前不代表 live 已修復）
+> 最後更新：2026-12-26（Cloudflare 後台上線、網站搬獨立網域、GPT 審核修正已合併）
 > 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
 
 ---
 
 ## 1. 一句講清
 
-**MUSEA Gallery** is a shared AI artwork gallery for friends. Members create **9:16 phone wallpapers**, share the image and prompt, and let others explore or reuse the prompt as inspiration. It is a static GitHub Pages site with no application server, database or build step.
+**MUSEA Gallery** is a shared AI artwork gallery for friends. Members create **9:16 phone wallpapers**, share the image and prompt, and let others explore or reuse the prompt as inspiration. 前端係靜態網頁（Cloudflare Workers Static Assets，repo 根目錄）；會員登入同上載經 Cloudflare Worker API（D1 + KV），**普通會員唔使 GitHub Token**。舊 GitHub Pages URL 自動轉址。
 
 - 網站：https://musea-gallery.musea-gallery.workers.dev/ （舊 GitHub Pages 網址自動轉址）
 - Repo：https://github.com/fung2222/musea-gallery
@@ -24,7 +24,8 @@
 | 項目 | 內容 |
 |---|---|
 | 前端 | 單一 `index.html`（HTML＋CSS＋原生 JS，無框架、無 build、無外部 CDN） |
-| 部署 | GitHub Pages（push 去 `main` 自動 deploy，約 1 分鐘，CDN 快取 10 分鐘） |
+| 部署 | 前端：Cloudflare Workers Static Assets（`cloudflare/site/`，`wrangler deploy`）；API：Worker `musea-gallery-api`（`cloudflare/worker/`）。GitHub Pages 只剩轉址 |
+| 後台 | Cloudflare D1（members／items／oauth_states）＋ KV（`ARTWORKS` 圖片、`OAUTH_KV` 舊 state 未用）；GitHub OAuth 登入；secrets 只在 Worker |
 | 資料 | `data/gallery.json`（作品＋成員）、`data/auto.json`（每日自動開關） |
 | 相片 | `media/`（jpg／png／webp／svg，≤ 2MB） |
 | 自動化 | GitHub Actions：`validate.yml`（驗證＋架構保護）、`join.yml`（申請加入） |
