@@ -575,7 +575,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `tools/join.py` 自動產生 2–20 字 owner key；長 GitHub login 使用短前綴＋雜湊，並檢查現有 key；同一 login 重複申請回覆 already，不會改名或覆蓋資料；顯示名會清理控制字元及 HTML 特殊字元。
 - 加入流程先跑 `test_join.py`、`test_guard.py`、`check_inline_js.py` 及 `validate.py)，再建立 PR／合併；失敗時保留 Issue 供主持檢查。
 - `tools/guard.py` 移除 `github-actions[bot]` 全域信任：Bot 只可修改 `data/gallery.json)，只新增一個新會員，不能修改舊會員、作品或其他欄位。
-- 移除加入後使用 `JOIN_ADMIN_TOKEN` 自動邀請 `push` collaborator 的步驟。會員加入不會取得 Repository 寫入權限；手機直接上載仍需要自己的 Fine-grained token 及 Contents write 權限。無寫入權限時可用 AI fork → PR。
+- 移除加入後使用 `JOIN_ADMIN_TOKEN` 自動邀請 `push` collaborator 的步驟。會員加入不會取得 Repository 寫入權限。此段為舊方案紀錄；截至第 19 節，普通會員尚無已部署手機上載代理或 fork → PR 自助流程，只有主持具 main bypass 權限的帳號可直接上載。
 - `validate.yml` 加入 join regression tests；中英文網站、`AGENTS.md`、`CHANGELOG.md` 同步更新；Service Worker cache 更新至 `musea-v37`。
 - **GitHub 手機 App 非必要**：瀏覽器登入 GitHub 已可建立 Issue；如果手機自動跳轉 App，使用者亦可改用瀏覽器開啟 GitHub 網站。
 - **驗收狀態：** 此節記錄為本次分支實作內容。合併前必須查看 PR 的 Validate 結果；合併後再確認 Pages deployment。GitHub Actions 自動測試不等於 Android 真手機實際操作驗收。
@@ -621,7 +621,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 7. AI 上載使用已登入網站 session 或一次性短效上載流程；不得要求使用者把 GitHub PAT／App private key 貼入 AI 對話或文件。
 
 方案比較：
-- Fork + PR：不需要 upstream collaborator，但每位朋友要建立／維護自己的 fork、建立 Fine-grained token、同步 upstream；手機操作及 JSON 衝突管理較繁瑣，適合作為臨時人工方案，不是最佳產品體驗。
+- Fork + PR（未實作）：技術上不需要 upstream collaborator，但每位朋友要建立／維護自己的 fork、建立 Fine-grained token、同步 upstream；手機操作及 JSON 衝突管理較繁瑣。現時網站沒有自助 fork → PR 實作，不可向朋友聲稱已可使用。
 - 伺服器端代理：最符合目前靜態 Pages 架構及手機流程，但必須有可信任登入、會員身份核對、伺服器端 Secret、節流及 PR；不可把 App private key 或主持 PAT 放入前端。
 - 只改前端：無法安全取得上游寫入權限，不能解決。
 
