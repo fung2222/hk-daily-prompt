@@ -1368,19 +1368,14 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 上載 ---- */
   function aiPromptText() {
-    var o = me;
-    return "Create and upload one work to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
-      + "My owner: " + o + "\n"
-      + "1. Create a 9:16 (1080×1920) portrait phone wallpaper; follow my subject request, choosing one only if I did not specify.\n"
-      + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\n"
-      + "3. Fill model with the actual AI model used (≤40 characters); do not leave it blank or guess.\n"
-      + "4. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB. id is the filename without .jpg.\n"
-      + "5. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\n"
-      + "Do not modify index.html, CSS, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or the website service is not enabled, do not fake an upload. Return the final prompt and ask the user to sign in to MUSEA and upload through the website. Never request a GitHub token.\n"
-      + "Report only steps actually completed and the commit/PR; never claim success falsely.";
+    var o = me || "roy", host = o === "roy";
+    return "Create a 9:16 mobile wallpaper and provide the complete prompt.\n"
+      + "My MUSEA owner: " + o + "\n"
+      + "Follow my conversation for the subject and requirements; include a complete prompt and the actual AI model used. Output JPEG 1080x1920, <=2 MB.\n"
+      + (host
+        ? "Host Roy: if you truly have GitHub repository write access, follow the AI manual to add the new image and item to main; the Worker will sync new works. If not, never request a token; return the image and prompt for me to upload through the website.\n"
+        : "Ordinary member: do not modify the GitHub repository or data/gallery.json and never request a token. Return the image and complete prompt so I can sign in to MUSEA and upload it myself.\n")
+      + "Do not change index.html, CSS, tools/, members or anyone else's work; never claim an upload succeeded unless confirmed.";
   }
 
   function markOpt(id) {
