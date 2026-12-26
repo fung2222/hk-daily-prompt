@@ -703,6 +703,8 @@ button:focus-visible,a:focus-visible{
 <div id="toast"></div>
 
 <script>
+if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWorker) navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { r.unregister(); }); }); } catch (e) {} location.replace("https://musea-gallery.musea-gallery.workers.dev" + location.pathname.replace(/^\/musea-gallery/, "") + location.search + location.hash); }
+
 (function () {
   var G = null;
   var ME_KEY = "musea.owner";
