@@ -15,7 +15,7 @@ import re
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.environ.get("MUSEA_WORKTREE") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HOST = "fung2222"                      # 主持（唯一可以改架構）
 # 自動化帳號不再享有全域信任；github-actions[bot] 只可通過 join_bot_change_errors() 專用限制。
 
@@ -140,6 +140,30 @@ def item_change_errors(actor, mine, old_items, new_items):
     return errors
 
 
+
+def item_media_errors(old_items, new_items, actor, mine):
+    """Changed artwork must reference a media path derived from its own ID."""
+    old_by_id = {
+        str(item.get("id")): item for item in old_items if isinstance(item, dict)
+    }
+    errors = []
+    for item in new_items:
+        if not isinstance(item, dict):
+            continue
+        item_id = str(item.get("id") or "")
+        if old_by_id.get(item_id) == item:
+            continue
+        owner = str(item.get("owner") or "")
+        if mine is None or owner != mine:
+            continue
+        if not re.fullmatch(re.escape(mine) + r"-\\d{8}-\\d{2,}", item_id):
+            errors.append(f"{item_id!r} 的作品 ID 必須以自己的 owner key、日期及流水號組成")
+        expected = f"media/{item_id}.jpg"
+        if item.get("media") != expected:
+            errors.append(f"{item_id!r} 只能引用自己按作品 ID 命名的圖片 {expected}")
+    return errors
+
+
 def main():
     base = os.environ.get("GUARD_BASE") or os.environ.get("GITHUB_EVENT_BEFORE") or ""
     actor = (os.environ.get("GUARD_ACTOR") or os.environ.get("GITHUB_ACTOR") or "").strip()
@@ -163,7 +187,7 @@ def main():
 
     if is_join_bot:
         old = show_json(base, "data/gallery.json")
-        new = show_json("HEAD", "data/gallery.json")
+        new = show_json(head, "data/gallery.json")
         errs.extend(join_bot_change_errors(changed, old, new))
     elif not is_host:
         # 1) 架構檔唔准改
@@ -191,11 +215,14 @@ def main():
                 errs.append("members 唔准改（新增／改名／其他欄位只有主持可以做；使用者只可以改自己頭像）")
 
             # 3) 只可以動自己 owner 嘅 item；原作者不可轉移
-            errs.extend(item_change_errors(actor, mine, old.get("items") or [], new.get("items") or []))
+            old_items = old.get("items") or []
+            new_items = new.get("items") or []
+            errs.extend(item_change_errors(actor, mine, old_items, new_items))
+            errs.extend(item_media_errors(old_items, new_items, actor, mine))
 
         # 4) data/auto.json：只准改自己個 key
         oa = show_json(base, "data/auto.json") or {}
-        na = show_json("HEAD", "data/auto.json") or {}
+        na = show_json(head, "data/auto.json") or {}
         if isinstance(oa, dict) and isinstance(na, dict):
             keys = {k for k in set(oa) | set(na) if oa.get(k) != na.get(k)}
             if keys and (mine is None or any(k != mine for k in keys)):
@@ -206,10 +233,19 @@ def main():
             if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg", "icon-180.png", "icon-192.png", "icon-512.png")):
                 continue
             bn = os.path.basename(p)
-            if mine is not None and re.match(r"^avatar-" + re.escape(mine) + r"(-\d+)?\.jpg$", bn):
+            if mine is not None and re.fullmatch(r"avatar-" + re.escape(mine) + r"(-\\d+)?\\.jpg", bn):
                 continue
-            if mine is None or not bn.startswith(mine + "-"):
-                errs.append(f"media 檔 {p} 唔係你自己名字開頭（要 media/<owner>-YYYYMMDD-NN.ext）")
+            if mine is None or not re.fullmatch(re.escape(mine) + r"-\\d{8}-\\d{2,}\\.jpg", bn):
+                errs.append(f"media 檔 {p} 唔符合自己作品／頭像命名規則")
+                continue
+            old_gallery = show_json(base, "data/gallery.json") or {}
+            new_gallery = show_json(head, "data/gallery.json") or {}
+            old_refs = [it for it in (old_gallery.get("items") or []) if isinstance(it, dict) and it.get("media") == p and it.get("owner") == mine]
+            new_refs = [it for it in (new_gallery.get("items") or []) if isinstance(it, dict) and it.get("media") == p and it.get("owner") == mine]
+            foreign_refs = [it for it in (new_gallery.get("items") or []) if isinstance(it, dict) and it.get("media") == p and it.get("owner") != mine]
+            if foreign_refs or not (old_refs or new_refs):
+                errs.append(f"media 檔 {p} 未有自己名下作品引用，或被其他會員引用")
+
 
     if errs:
         print("FAIL — guard 唔過（有 %d 個問題）：" % len(errs))
