@@ -818,3 +818,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 實測：登入 → reload → token 仍在（203）；profile 顯示「已登入」。sw musea-v43。
 - 備註：token 仍只存 sessionStorage（分頁層級）→ 重新開新分頁／重開 PWA 要再登入一次（12 小時內有效）。
 
+### 19.21 規則頁加「常見問題 Q&A」（2026-12-26）
+- 新增第四本手冊：`#hbBtnFaq` 按鈕 → `#hbFaq` dialog（15 條 `<details>`）；規則頁簡介「以下四本手冊」；中英同步。
+- 內容涵蓋：要唔要登入／睇到咩、點登入（唔使 Token）、12 小時有效期、新朋友加入、上載步驟、規格、改刪排序、刪除快取、頭像、加到主畫面、舊網址舊 icon、冒充／越權、換機同登出、每日自動、收費。
+- 實測（390×844 headless）：規則頁見第四個掣；按鈕開 dialog；15 條問題；截圖 vision 檢查排版同其他手冊一致。sw musea-v44。
+

@@ -17,6 +17,8 @@
 
 - 2026-12-26 修「登入後 refresh 變未登入」：`setMe()` 喺 `G`（畫廊資料）未載入時會 throw → startup catch 誤刪 session token。改為 G 未載入時 setMe 只記主人、唔 render；startup 將 apiRequest 同 setMe 分開 catch；中英同步；sw musea-v43。
 
+- 2026-12-26 規則頁加第四本手冊「常見問題 Q&A」（15 條：登入、Token、有效期、加入、上載、規格、改刪、快取、頭像、主畫面、舊網址、冒充、換機、每日自動、收費）；中英同步；sw musea-v44。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。

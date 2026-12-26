@@ -414,11 +414,12 @@ button:focus-visible,a:focus-visible{
       <span>使用 GitHub 帳號登入並提交即可；owner key 自動建立，無需安裝手機 App，通常約 1 分鐘加入。</span>
     </button>
     <div class="rules">
-      <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下三本手冊：作者、提示詞、AI。</p>
+      <p class="mut">MUSEA 是一個共用畫廊：每人以 AI 創作 9:16 手機桌布，放在同一面牆，互相看提示詞、互相參考風格。以下四本手冊：作者、提示詞、AI、常見問題。</p>
 
       <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>使用者手冊</b><span>可以做甚麼、玩法、上載規格、權限</span></button>
       <button class="uopt" id="hbBtnPrompt" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3-1 11-11-3-3L4 16z"/><path d="M14 6l3 3"/></svg>提示詞手冊</b><span>怎樣寫提示詞、三種問 AI 的方法</span></button>
       <button class="uopt" id="hbBtnAI" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>AI 手冊</b><span>格式、提交、每日自動、權限（給 AI 讀）</span></button>
+      <button class="uopt" id="hbBtnFaq" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.1-1.5 2"/><path d="M12 17h.01"/></svg>常見問題 Q&amp;A</b><span>登入、上載、刪除、換機、主畫面…</span></button>
     </div>
   </section>
 </main>
@@ -622,6 +623,12 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbAIClose" type="button">關閉</button>
 </dialog>
 <!-- 加到主畫面 -->
+<dialog id="hbFaq">
+  <div class="dscroll"><div class="utitle">常見問題 Q&A</div><div class="rules">
+      <details class="sec"><summary>要唔要登入？唔登入睇到咩？</summary><p>睇「全部」畫廊、開相睇提示詞、複製提示詞、睇規則都唔使登入。要上載作品、改／刪自己作品、排次序、換頭像，就要先用 GitHub 登入（只係確認你係邊個，唔使密碼交畀 MUSEA）。</p></details><details class="sec"><summary>點登入？要唔要 GitHub Token？</summary><p>我的檔案 → 點按登入 → 使用 GitHub 登入 → 按 GitHub 個 Authorize。全程唔使填 Token、PAT、Repository 權限，MUSEA 亦唔會攞你 GitHub 密碼。</p></details><details class="sec"><summary>登入幾久？駛唔駛成日再登入？</summary><p>登入憑證有效 12 小時；同一個分頁 refresh 唔會斷線。但閂咗分頁／重開 app 就要再登入一次（撳兩下，好快）。</p></details><details class="sec"><summary>新朋友點加入？</summary><p>開網站跟 4 步引導 → 用 GitHub 登入 → 系統自動建立會員（owner key），即刻可以上載，唔使等主持批准，亦唔使申請表。</p></details><details class="sec"><summary>點上載作品？</summary><p>我的畫廊／上載作品 → 手機選相 → 系統自動裁成 9:16 同壓縮 → 填提示詞（模型選填）→ 上載。每日最多 20 張。</p></details><details class="sec"><summary>相片有咩要求？</summary><p>JPEG、直幅接近 9:16（最少 300×500）、檔案 ≤2MB。</p></details><details class="sec"><summary>改／刪自己作品點做？</summary><p>打開自己張相 → 鉛筆改提示詞、垃圾桶刪除、箭嘴或長按拖拉排序。其他人改唔到你嘅作品（系統會擋）。</p></details><details class="sec"><summary>刪咗張相係咪即刻消失？</summary><p>新打開嘅請求即刻見唔到；但瀏覽器／快取最多可能保留約 1 小時舊圖。</p></details><details class="sec"><summary>換頭像點做？</summary><p>我的檔案 → 頭像左下「＋」→ 揀相 → 拖動位置＋滑桿縮放 → 儲存頭像。</p></details><details class="sec"><summary>點加到手機主畫面？</summary><p>我的檔案 → 加到手機主畫面。Android Chrome：右上三點 →「加到主畫面／安裝應用程式」；iPhone Safari：分享 → 加入主畫面。</p></details><details class="sec"><summary>舊網址／舊 icon 點算？</summary><p>舊網址會自動轉去新網址；舊「加到主畫面」icon 要刪咗，用新網址重新加一次。舊 link 唔會死。</p></details><details class="sec"><summary>人哋可唔可以改我作品或者冒認我？</summary><p>唔可以。後台用你 GitHub 數字 ID 核對身份；改／刪／排其他人作品會回 403。</p></details><details class="sec"><summary>換電話／用朋友部機？</summary><p>每部機各自登入，互不影響。用完記得喺「我的檔案 → GitHub 登入 → 登出此裝置」。</p></details><details class="sec"><summary>「每日自動」係咩？</summary><p>係你自己 AI 工具嘅每日排程（選用），唔係 MUSEA 伺服器功能；目前只支援主持 Roy 嘅流程。普通會員可以請 AI 每日幫你構思提示詞／出圖，然後自己上載。</p></details><details class="sec"><summary>要唔要畀錢？</summary><p>唔使，免費。</p></details>
+    </div></div>
+  <button class="dlgclose" id="hbFaqClose" type="button">關閉</button>
+</dialog>
 <dialog id="aProfDlg">
   <div class="dscroll">
     <div class="pfhead">
@@ -1790,6 +1797,8 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
   $("#hbBtnPrompt").onclick = function () { openDlg("#hbPrompt"); };
   $("#hbBtnAI").onclick = function () { openDlg("#hbAI"); };
+  $("#hbBtnFaq").onclick = function () { openDlg("#hbFaq"); };
+  $("#hbFaqClose").onclick = function () { dlgClose($("#hbFaq")); };
   $("#hbAuthorClose").onclick = function () { dlgClose($("#hbAuthor")); };
   $("#hbPromptClose").onclick = function () { dlgClose($("#hbPrompt")); };
   $("#hbAIClose").onclick = function () { dlgClose($("#hbAI")); };

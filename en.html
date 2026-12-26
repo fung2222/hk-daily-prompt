@@ -416,11 +416,12 @@ button:focus-visible,a:focus-visible{
       <span>Sign in with your GitHub account and submit; your owner key is generated automatically. No GitHub mobile app is required.</span>
     </button>
     <div class="rules">
-      <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Three handbooks below: Author, Prompt, AI.</p>
+      <p class="mut">MUSEA is a shared gallery: everyone creates 9:16 phone wallpapers with AI and puts them on the same wall, viewing each other's prompts and borrowing styles. Four handbooks below: Author, Prompt, AI, FAQ.</p>
 
       <button class="uopt" id="hbBtnAuthor" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.4-4.5-1.7-7-1v13c2.5-.7 5-.4 7 1 2-1.4 4.5-1.7 7-1V5c-2.5-.7-5-.4-7 1z"/><path d="M12 6v14"/></svg>User handbook</b><span>What you can do, how to play, upload specs, rights</span></button>
       <button class="uopt" id="hbBtnPrompt" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l3-1 11-11-3-3L4 16z"/><path d="M14 6l3 3"/></svg>Prompt handbook</b><span>How to write prompts, three ways to ask your AI</span></button>
       <button class="uopt" id="hbBtnAI" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>AI handbook</b><span>Format, commits, Daily auto, rights (for AI to read)</span></button>
+      <button class="uopt" id="hbBtnFaq" type="button"><b><svg class="hbi" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.6-1.5 1.1-1.5 2"/><path d="M12 17h.01"/></svg>FAQ</b><span>Sign-in, upload, delete, new phone, home screen…</span></button>
     </div>
   </section>
 </main>
@@ -623,6 +624,12 @@ button:focus-visible,a:focus-visible{
       • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
     </div></div>
   <button class="dlgclose" id="hbAIClose" type="button">Close</button>
+</dialog>
+<dialog id="hbFaq">
+  <div class="dscroll"><div class="utitle">FAQ</div><div class="rules">
+      <details class="sec"><summary>Do I need to sign in? What can I see without signing in?</summary><p>Browsing “All”, opening a photo to read its prompt, copying prompts and reading the rules need no sign-in. Uploading, editing/deleting your own works, reordering and changing your avatar need a GitHub sign-in (it only tells MUSEA who you are — MUSEA never sees your GitHub password).</p></details><details class="sec"><summary>How do I sign in? Do I need a GitHub token?</summary><p>My profile → tap sign in → Sign in with GitHub → approve on GitHub. No token, PAT or repository permission is needed.</p></details><details class="sec"><summary>How long does sign-in last?</summary><p>The session is valid for 12 hours and survives refreshes in the same tab. Closing the tab or reopening the app requires signing in again (two taps).</p></details><details class="sec"><summary>How does a new friend join?</summary><p>Open the site and follow the 4-step onboarding → sign in with GitHub → the member record (owner key) is created automatically and uploads work right away. No approval or application form.</p></details><details class="sec"><summary>How do I upload?</summary><p>My Gallery / Upload → choose a photo → it is cropped to 9:16 and compressed → fill in the prompt (model optional) → upload. Up to 20 uploads per day.</p></details><details class="sec"><summary>What are the image requirements?</summary><p>JPEG, portrait near 9:16 (min 300×500), ≤ 2 MB.</p></details><details class="sec"><summary>How do I edit or delete my work?</summary><p>Open your own photo → pencil to edit the prompt, bin to delete, arrows or long-press drag to reorder. Nobody else can edit your works (the server blocks it).</p></details><details class="sec"><summary>Does a deleted photo disappear immediately?</summary><p>New requests stop seeing it at once; browsers or caches may still show the old image for up to about 1 hour.</p></details><details class="sec"><summary>How do I change my avatar?</summary><p>My profile → the + on the avatar → pick a photo → drag to position and use the slider to zoom → Save avatar.</p></details><details class="sec"><summary>How do I add to the home screen?</summary><p>My profile → Add to home screen. Android Chrome: three-dot menu → Add to Home screen / Install app. iPhone Safari: Share → Add to Home Screen.</p></details><details class="sec"><summary>What about the old URL or old home-screen icon?</summary><p>The old URL redirects automatically to the new one. Remove the old home-screen icon and add the new site once; old links keep working.</p></details><details class="sec"><summary>Can someone edit my works or impersonate me?</summary><p>No. The backend checks your immutable GitHub numeric ID; editing, deleting or reordering someone else's work returns 403.</p></details><details class="sec"><summary>New phone or a friend's device?</summary><p>Each device signs in independently. On a shared device, sign out in My profile → GitHub sign-in → Sign out of this device.</p></details><details class="sec"><summary>What is Daily auto?</summary><p>It is your own AI tool's schedule (optional), not a MUSEA server feature; today only host Roy's flow is supported. Ordinary members can ask their AI to draft prompts / generate images daily and then upload themselves.</p></details><details class="sec"><summary>Does it cost anything?</summary><p>No, it is free.</p></details>
+    </div></div>
+  <button class="dlgclose" id="hbFaqClose" type="button">Close</button>
 </dialog>
 <dialog id="aProfDlg">
   <div class="dscroll">
@@ -1787,6 +1794,8 @@ if (location.hostname === "fung2222.github.io") { try { if (navigator.serviceWor
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
   $("#hbBtnPrompt").onclick = function () { openDlg("#hbPrompt"); };
   $("#hbBtnAI").onclick = function () { openDlg("#hbAI"); };
+  $("#hbBtnFaq").onclick = function () { openDlg("#hbFaq"); };
+  $("#hbFaqClose").onclick = function () { dlgClose($("#hbFaq")); };
   $("#hbAuthorClose").onclick = function () { dlgClose($("#hbAuthor")); };
   $("#hbPromptClose").onclick = function () { dlgClose($("#hbPrompt")); };
   $("#hbAIClose").onclick = function () { dlgClose($("#hbAI")); };
