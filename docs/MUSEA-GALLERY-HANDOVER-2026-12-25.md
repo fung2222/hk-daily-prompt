@@ -640,7 +640,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - [ ] 測試 PR 修改 Guard／測試程式不能令 PR 自我放行。
 - [ ] 測試 PR 引用其他 owner 的 media 必須失敗。
 - [ ] 現有 gallery 全部圖片通過新 validator。
-- [ ] Join workflow 全域序列化後，新會員加入及重複申請正常；以實際 run 驗證 GITHUB_TOKEN 觸發限制，不可猜測。
+- [ ] Join 的 durable queue 尚未完成。GitHub concurrency 不等於 FIFO queue；需建立 scheduled batch processor 或外部 queue，並測試多個 Issue 同時提交、pending 不遺失、重試及重複申請。
+- [ ] 自助加入 PR 由 GITHUB_TOKEN 建立時，不能假設會觸發 pull_request / pull_request_target workflow；需以 GitHub App installation token 或可信任的 workflow_run 驗證橋接處理，並實際測試後才可設 required status checks。
 - [ ] Ruleset 的 approving review、CODEOWNERS review、required status checks 尚未由工具設定。
 - [ ] 手機上載代理未部署；Android Chrome／PWA／iPhone Safari 真機上載未驗證。
 - [ ] musea-v38 尚未在真機確認 activated。
