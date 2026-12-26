@@ -334,7 +334,7 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 ## 2026-12-26 — Secure Cloudflare backend implementation
 
 - Added cloudflare/worker/src/index.js, D1 migrations, one-time seed and Wrangler config. Existing gallery is seeded (2 members, 17 works); legacy GitHub Pages media paths and the existing Roy avatar remain intact.
-- New members are auto-provisioned on first GitHub OAuth sign-in. Identity is bound to GitHub numeric user ID; login changes update the existing member row. No repo collaborator access or PAT is required.
+- New members are auto-provisioned on first GitHub OAuth sign-in. Identity is bound to GitHub numeric user ID; login changes update the existing member row. Existing Roy and Nyck IDs are seeded directly; username reuse cannot claim their legacy works. No repo collaborator access or PAT is required.
 - D1 stores new work metadata and member identity; private R2 stores new JPEG works and avatars. Public gallery reads combine all members/items from D1.
 - Frontend index.html and en.html now use the Worker API for upload, avatar, prompt edit, delete and reorder. Browser-held GitHub PAT writer code was removed. OAuth session is stored in sessionStorage for 12 hours.
 - Worker validates JPEG, 2 MB max, minimum dimensions, near-9:16 ratio, prompt max 2,000 chars and max 20 uploads/member/24h. API verifies ownership server-side for every write.
