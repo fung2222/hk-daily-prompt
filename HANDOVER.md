@@ -319,3 +319,13 @@ Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (pl
 - Join automation now waits for the exact PR head SHA to receive `musea/trusted-validate=success` from `github-actions[bot]`, rather than guessing the newest workflow_dispatch run (which could belong to a different PR).
 - Before merge it rechecks the PR remains open, targets main, and has not changed head SHA.
 - Still not production-accepted: trusted workflow must first be present on main and exercised; ordinary member uploads still require a deployed GitHub App + Cloudflare Worker gateway and owner-controlled secrets.
+
+
+## Latest security branch state — 2026-12-26
+
+- PR #19 remains open and unmerged. Latest head before this handover update: `c5260be88fb6656ef02eac94efde82263d84de60` (the next documentation commit will advance it again).
+- Join queue now paginates all open issues and selects the oldest exact-title application. It waits for `musea/trusted-validate` on the exact newly-created PR head SHA, rather than guessing a workflow_dispatch run ID.
+- Branch smoke run `51899377702` succeeded for join/guard tests, inline JS syntax, gallery validation and Guard. This is not trusted-base acceptance because main has not yet received the new workflow.
+- Temporary branch-only push triggers used for syntax/smoke validation have been removed.
+- Do not set a global 1-approval rule blindly: it blocks the automated membership PR unless a narrowly controlled exception is designed. Preserve PR-required protection; after main trusted validation is proven, require the `musea/trusted-validate` status.
+- Main and Pages are unchanged. The ordinary-member upload gateway is still not deployed; no friend should be told mobile upload is ready. Full production launch requires GitHub App + Cloudflare Worker setup, secrets, integration and real-device tests.
