@@ -9,8 +9,10 @@ permissions:
   issues: write
   pull-requests: write
 
-# Serialize repeat submissions from the same GitHub account. Different users
-# receive distinct deterministic keys; the processor also checks collisions.
+# Temporary overlap reduction only. GitHub concurrency keeps at most one pending run;
+# it is NOT a durable FIFO queue and a newer pending run can replace an older one.
+# Do not claim concurrent join requests are losslessly queued until a scheduled
+# batch processor or external durable queue is deployed.
 concurrency:
   group: musea-membership-queue
   cancel-in-progress: false
