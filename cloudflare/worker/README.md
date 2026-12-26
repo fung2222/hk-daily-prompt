@@ -60,7 +60,7 @@ After deployment:
 - Uploads accept JPEG only, <=2 MB, minimum dimensions, near-9:16 ratio, prompt <=2,000 characters, and at most 20 new works per member per rolling 24 hours.
 - R2 stays private; Worker streams only registered, non-deleted artwork and avatars.
 - Members need no repository write permission, PAT, or collaborator role.
-- Existing member records are matched by GitHub login once and upgraded to immutable numeric GitHub IDs at first OAuth login.
+- Existing members are seeded with their immutable numeric GitHub IDs; mutable usernames are never used to claim an existing owner.
 
 ## Important deployment boundary
 
