@@ -156,7 +156,7 @@ def item_media_errors(old_items, new_items, actor, mine):
         owner = str(item.get("owner") or "")
         if mine is None or owner != mine:
             continue
-        if not re.fullmatch(re.escape(mine) + r"-\\d{8}-\\d{2,}", item_id):
+        if not re.fullmatch(re.escape(mine) + r"-\d{8}-\d{2,}", item_id):
             errors.append(f"{item_id!r} 的作品 ID 必須以自己的 owner key、日期及流水號組成")
         expected = f"media/{item_id}.jpg"
         if item.get("media") != expected:
@@ -233,9 +233,9 @@ def main():
             if not p.startswith("media/") or p.endswith(("favicon.svg", "placeholder.svg", "icon-180.png", "icon-192.png", "icon-512.png")):
                 continue
             bn = os.path.basename(p)
-            if mine is not None and re.fullmatch(r"avatar-" + re.escape(mine) + r"(-\\d+)?\\.jpg", bn):
+            if mine is not None and re.fullmatch(r"avatar-" + re.escape(mine) + r"(-\d+)?\.jpg", bn):
                 continue
-            if mine is None or not re.fullmatch(re.escape(mine) + r"-\\d{8}-\\d{2,}\\.jpg", bn):
+            if mine is None or not re.fullmatch(re.escape(mine) + r"-\d{8}-\d{2,}\.jpg", bn):
                 errs.append(f"media 檔 {p} 唔符合自己作品／頭像命名規則")
                 continue
             old_gallery = show_json(base, "data/gallery.json") or {}
