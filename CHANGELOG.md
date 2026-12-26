@@ -19,6 +19,8 @@
 
 - 2026-12-26 規則頁加第四本手冊「常見問題 Q&A」（15 條：登入、Token、有效期、加入、上載、規格、改刪、快取、頭像、主畫面、舊網址、冒充、換機、每日自動、收費）；中英同步；sw musea-v44。
 
+- 2026-12-26 「分享給我的 AI」指示（`cpFullText`）加返網站新網址一行（中英同步）；sw musea-v45。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
