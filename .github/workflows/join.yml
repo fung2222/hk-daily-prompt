@@ -48,9 +48,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 100 \
+          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 1000 \
             --json number,title,author,createdAt,body > /tmp/open-issues.json
-          jq '[.[] | select(.title == "加入 MUSEA Gallery")] | sort_by(.createdAt) | .[0] // empty' \
+          jq '[.[] | select(.title == "加入 MUSEA Gallery" and (.author.is_bot != true))] | sort_by(.createdAt) | .[0] // empty' \
             /tmp/open-issues.json > /tmp/pending-join.json
           if [[ ! -s /tmp/pending-join.json ]]; then
             echo "found=false" >> "$GITHUB_OUTPUT"
