@@ -45,7 +45,7 @@ jobs:
       - name: Select oldest pending application
         id: pick
         env:
-          GH_TOKEN: ${ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           # Paginate every open issue; the CLI list limit is capped.
@@ -67,7 +67,7 @@ jobs:
         id: proc
         if: steps.pick.outputs.found == 'true'
         env:
-          LOGIN: ${ steps.pick.outputs.login }}
+          LOGIN: ${{ steps.pick.outputs.login }}
         run: |
           set +e
           ISSUE_BODY="$(cat /tmp/join-body.md)" ISSUE_AUTHOR="$LOGIN" python3 tools/join.py > /tmp/join-output.txt 2>&1
@@ -82,8 +82,8 @@ jobs:
       - name: Invalid application
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit != '0'
         env:
-          GH_TOKEN: ${ github.token }}
-          N: ${ steps.pick.outputs.number }}
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pick.outputs.number }}
         run: |
           REASON=$(grep '^FAIL ' /tmp/join-output.txt | head -1 | cut -c6-)
           if [[ -z "$REASON" ]]; then REASON="系統未能處理申請"; fi
@@ -93,9 +93,9 @@ jobs:
       - name: Already a member
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'already'
         env:
-          GH_TOKEN: ${ github.token }}
-          N: ${ steps.pick.outputs.number }}
-          KEY: ${ steps.proc.outputs.MEMBER_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pick.outputs.number }}
+          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
         run: |
           gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "👋 你已經是 MUSEA Gallery 會員！你的 owner key 是 $KEY，原有顯示名稱及作品都沒有改動。歡迎回來！"
           gh issue close "$N" -R "$GITHUB_REPOSITORY"
@@ -104,10 +104,10 @@ jobs:
         id: submit
         if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'add'
         env:
-          GH_TOKEN: ${ github.token }}
-          N: ${ steps.pick.outputs.number }}
-          LOGIN: ${ steps.pick.outputs.login }}
-          KEY: ${ steps.proc.outputs.MEMBER_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pick.outputs.number }}
+          LOGIN: ${{ steps.pick.outputs.login }}
+          KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
         run: |
           set -euo pipefail
           python3 -m unittest discover -s tools -p 'test_join.py'
@@ -184,9 +184,9 @@ jobs:
       - name: Failed processing — keep application for retry
         if: failure() && steps.pick.outputs.found == 'true'
         env:
-          GH_TOKEN: ${ github.token }}
-          N: ${ steps.pick.outputs.number }}
-          PR_NUMBER: ${ steps.submit.outputs.pr_number }}
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pick.outputs.number }}
+          PR_NUMBER: ${{ steps.submit.outputs.pr_number }}
         run: |
           if [[ -n "$PR_NUMBER" ]]; then
             gh pr close "$PR_NUMBER" --delete-branch || true
