@@ -48,10 +48,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 1000 \
-            --json number,title,author,createdAt,body > /tmp/open-issues.json
-          jq '[.[] | select(.title == "加入 MUSEA Gallery" and (.author.is_bot != true))] | sort_by(.createdAt) | .[0] // empty' \
-            /tmp/open-issues.json > /tmp/pending-join.json
+          # Paginate the complete open-issue collection. gh issue list --limit
+          # 1000 is capped and may silently miss older pending applications.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | select(.title == "加入 MUSEA Gallery") | select(.user.type == "User") | {number, title, createdAt: .created_at, body, author: {login: .user.login}}' \
+            > /tmp/pending-joins.ndjson
+          jq -s 'sort_by(.createdAt) | .[0] // empty' /tmp/pending-joins.ndjson > /tmp/pending-join.json
           if [[ ! -s /tmp/pending-join.json ]]; then
             echo "found=false" >> "$GITHUB_OUTPUT"
             echo "No pending join applications."
@@ -137,18 +139,56 @@ jobs:
           # GITHUB_TOKEN-created PRs do not reliably trigger pull_request_target.
           # workflow_dispatch is explicitly allowed and loads the workflow from main.
           PR_HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
-          BEFORE_RUN_ID=$(gh run list --workflow validate.yml --event workflow_dispatch --branch main --limit 1 --json databaseId --jq '.[0].databaseId // 0')
           gh workflow run validate.yml --ref main -f pr_number="$PR_NUMBER"
 
-          RUN_ID=""
-          for attempt in {1..30}; do
-            RUNS_JSON=$(gh run list --workflow validate.yml --event workflow_dispatch --branch main --limit 20 --json databaseId)
-            RUN_ID=$(jq -r --argjson before "$BEFORE_RUN_ID" '[.[] | select(.databaseId > $before)] | sort_by(.databaseId) | last | .databaseId // empty' <<< "$RUNS_JSON")
-            if [[ -n "$RUN_ID" ]]; then break; fi
-            sleep 2
+          # Do not select "the newest workflow_dispatch run": another manual
+          # dispatch could race and make us watch the wrong PR. This PR branch
+          # has a fresh, unique head SHA, so wait for its exact trusted status.
+          VALIDATION_STATE=""
+          for attempt in {1..120}; do
+            CURRENT_HEAD=$(gh pr view "$PR_NUMBER" --json headRefOid,state,baseRefName --jq '[.headRefOid,.state,.baseRefName] | @tsv')
+            IFS=
+          gh pr view "$PR_NUMBER" --json state --jq 'select(.state == "MERGED")' >/dev/null
+
+          cat > /tmp/join-success.md <<EOF
+          ✅ 歡迎加入 MUSEA Gallery！
+          - GitHub 帳號：$LOGIN
+          - 你的 owner key：$KEY
+
+          返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
+          不需要安裝 GitHub 手機 App；使用瀏覽器登入 GitHub 即可。
+          會員登記不會授予 Repository 寫入權限；普通會員手機上載代理尚待部署。
+          EOF
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body-file /tmp/join-success.md
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
+
+      - name: Failed processing — keep application for retry
+        if: failure() && steps.pick.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ steps.pick.outputs.number }}
+          PR_NUMBER: ${{ steps.submit.outputs.pr_number }}
+        run: |
+          if [[ -n "$PR_NUMBER" ]]; then
+            gh pr close "$PR_NUMBER" --delete-branch || true
+          fi
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 自動加入程序遇到技術問題，申請仍然保留，系統會定時重試。主持可查看 GitHub Actions run 的錯誤紀錄。"
+\t' read -r CURRENT_SHA CURRENT_STATE CURRENT_BASE <<< "$CURRENT_HEAD"
+            test "$CURRENT_STATE" = "OPEN"
+            test "$CURRENT_BASE" = "main"
+            test "$CURRENT_SHA" = "$PR_HEAD_SHA"
+
+            STATUS_JSON=$(gh api "repos/$GITHUB_REPOSITORY/commits/$PR_HEAD_SHA/status")
+            VALIDATION_STATE=$(jq -r '[.statuses[] | select(.context == "musea/trusted-validate" and .creator.login == "github-actions[bot]")] | sort_by(.created_at) | last | .state // empty' <<< "$STATUS_JSON")
+            if [[ "$VALIDATION_STATE" == "success" ]]; then break; fi
+            if [[ "$VALIDATION_STATE" == "failure" || "$VALIDATION_STATE" == "error" ]]; then
+              echo "Trusted validation failed for $PR_HEAD_SHA"
+              exit 1
+            fi
+            sleep 5
           done
-          test -n "$RUN_ID"
-          gh run watch "$RUN_ID" --exit-status
+          test "$VALIDATION_STATE" = "success"
+
           CURRENT_HEAD=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
           test "$CURRENT_HEAD" = "$PR_HEAD_SHA"
 
