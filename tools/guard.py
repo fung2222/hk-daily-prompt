@@ -171,6 +171,7 @@ def main():
 
     if not base:
         base = "HEAD~1"
+    head = os.environ.get("GUARD_HEAD") or "HEAD"
     if git("rev-parse", "--verify", base).returncode != 0:
         print(f"guard: 搵唔到 base {base!r} — 跳過（例如首次 commit）")
         return 0
