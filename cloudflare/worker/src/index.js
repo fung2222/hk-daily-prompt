@@ -185,6 +185,9 @@ async function upload(request, env, member) {
   if (!(file instanceof File) || file.size < 100 || file.size > MAX_IMAGE_BYTES) return json({ error: "圖片必須為 JPEG，壓縮後不可超過 2MB。" }, 413);
   if (file.type !== "image/jpeg") return json({ error: "只接受 JPEG 圖片。" }, 415);
   if (!prompt || prompt.length > MAX_PROMPT) return json({ error: "提示詞不可空白或超過 2,000 字。" }, 400);
+  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const daily = await env.DB.prepare("SELECT COUNT(*) AS n FROM items WHERE owner_key=? AND created_at>=?").bind(member.owner_key, since).first();
+  if (Number(daily?.n || 0) >= 20) return json({ error: "每個會員每日最多上載 20 件作品，請明天再試。" }, 429);
   const bytes = new Uint8Array(await file.arrayBuffer()), dim = jpegDimensions(bytes);
   if (!dim || dim.w < 300 || dim.h < 500) return json({ error: "圖片格式無效或尺寸太小。" }, 400);
   if (Math.abs(dim.w / dim.h - 9 / 16) > 0.06) return json({ error: "請使用 9:16 直幅圖片。" }, 400);
