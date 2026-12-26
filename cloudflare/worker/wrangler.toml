@@ -6,6 +6,7 @@ workers_dev = true
 [vars]
 ALLOWED_ORIGINS = "https://fung2222.github.io"
 GITHUB_CLIENT_ID = "SET_AFTER_CREATING_GITHUB_OAUTH_APP"
+STATIC_GALLERY_URL = "https://raw.githubusercontent.com/fung2222/musea-gallery/main/data/gallery.json"
 
 [[d1_databases]]
 binding = "DB"
