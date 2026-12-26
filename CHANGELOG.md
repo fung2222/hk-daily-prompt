@@ -5,7 +5,7 @@
 - 移除加入後自動邀請 `push` collaborator 的 `JOIN_ADMIN_TOKEN` 步驟；會員登記與 Repository 寫入權限分離。
 - Join Bot 不再享有 Guard 全域信任，只可新增一筆格式正確的新會員；加入程序增加 join／guard 測試、Inline JS 檢查及完整 gallery validate。
 - 中英文網站加入彈窗、規則卡、使用者手冊及新手指引同步簡化；GitHub 手機 App 非必要，瀏覽器登入即可；Service Worker cache 更新至 `musea-v37`。
-- 本次程式碼待 PR CI／Pages deployment 完成後再記錄實際驗證結果；未把自動化檢查當作真手機驗收。
+- PR #18 最新 head 的 Validate workflow 已成功：Join／Guard 回歸測試、Inline JS、完整 gallery validate 及 guard 全部通過；合併後仍需確認 Pages deployment，Android 真手機流程未驗收。
 
 - 新增 Roy 作品 `roy-20261226-02`：K11 氣質藝術風格冰川冰洞，半透明寶藍冰拱配金色夕陽洞口，細小旅人剪影，暖金對冷藍大膽對比，9:16 直幅手機桌布，無文字；model: Muse；ord: -1（排第一）。
 
