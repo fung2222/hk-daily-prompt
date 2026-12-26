@@ -79,6 +79,15 @@ jobs:
             echo "actor=${{ github.actor }}" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify fetched PR head matches the requested commit
+        if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'
+        env:
+          MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
+          EXPECTED_HEAD: ${{ steps.target.outputs.head }}
+        run: |
+          ACTUAL_HEAD=$(git -C "$MUSEA_WORKTREE" rev-parse HEAD)
+          test "$ACTUAL_HEAD" = "$EXPECTED_HEAD"
+
       - name: Inline JavaScript syntax check (trusted parser)
         env:
           MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
