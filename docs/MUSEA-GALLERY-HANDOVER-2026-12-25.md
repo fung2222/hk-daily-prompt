@@ -835,3 +835,14 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - 修正：Worker `apiGallery` 將 `legacy_media` 轉絕對 URL：`STATIC_MEDIA_BASE`（預設 `https://raw.githubusercontent.com/fung2222/musea-gallery/main/`）＋原本相對 media 路徑；已 deploy。實測 `roy-20261226-03` media URL 200（476934 bytes），headless 畫廊所有作品圖 loaded（bad img 只剩空 src placeholder）。
 - 之後 AI 新圖即時顯示，唔使重新 deploy 網站 assets。舊有 static `data/gallery.json` 仍作 fallback（會滯後，API 正常時不用）。
 
+### 19.24 兩個獨立顧問評分（2026-12-26，Grok + Gemini，經 NAS Chrome）
+**Grok（grok.com）**：UX 8/10、安全 9/10、可維護性 8/10、整體 8/10。
+- 風險：GitHub raw URL 與 commit 同步失敗會影響圖片可用性；免費層配額可能觸頂；30 日 session 與單一主持 AI 權限集中。
+- 改進建議：上傳/同步失敗重試與監控告警；上傳進度/錯誤提示/篩選；可配置上限與審計日誌。
+**Gemini（gemini.google.com）**：UX 7.5/10、安全 7.8/10、可維護性 7.2/10、整體 7.5/10。
+- 風險：KV 存圖與 raw URL 雙軌快取不一致；免費層超額無降級；缺細粒度 rate limit。
+- 改進建議：統一圖片儲存與快取策略；API 層加每 IP/帳號 rate limit；CI 加越權 403／OAuth 重放／每日上限回歸測試。
+
+**處理**：以上屬日後優先次序參考（未影響今次完工）：兩邊都指「免費層配額／raw 同步」係主要長期風險，同 19.17 已記錄嘅 KV 1GB（≈3,000 張）上限一致；如日後人數／上載量大，先做 rate limit、同步監控、再考慮搬 R2（要綁卡）或加 domain。
+**最終狀態**：核心功能、權限、安全修正、文件、FAQ、CI 全綠，已可正式開始使用。
+
