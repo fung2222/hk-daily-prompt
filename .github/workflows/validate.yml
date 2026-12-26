@@ -1,5 +1,4 @@
 name: validate
-run-name: ${{ inputs.pr_number && format('Trusted validate PR #{0}', inputs.pr_number) || 'Validate' }}
 
 on:
   push:
