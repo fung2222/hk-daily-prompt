@@ -685,3 +685,12 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - Join workflow 不再以「最新 workflow_dispatch run ID」判斷驗證結果，避免主持同時手動 dispatch 另一個 PR 時，錯誤監察另一個 run。
 - 改為等待該次新建 PR 的唯一 head SHA 上，出現由 `github-actions[bot]` 建立、context 精確等於 `musea/trusted-validate` 的成功 commit status；同時每次輪詢確認 PR 仍然 open、base 仍是 main、head SHA 未變。Failure/error 即停止，不會合併。
 - 此修正已推到 PR #19 分支，commit `ef329876ed8454f5775ff66bbf7b8face6beeddb`。尚未有 main 上的 trusted workflow 實際運行，因此仍未完成驗收；不可以合併／開放朋友使用作為已驗證結論。
+
+
+### 19.10 最新狀態更正（2026-12-26）
+- PR #19 最新 head：`55e79550ae5cbacf61687c835710ed8ac20136ac`；PR 仍 open，未 merge；main／live 未改。
+- Join workflow 已修正為完整分頁掃描及按精確 PR head SHA 等待 trusted status；曾經的中途編輯版本有 workflow parse failure，已重寫並修正 GitHub Actions expression syntax。臨時 branch-only push trigger 已移除。
+- 分支 smoke run `51899377702` completed success：join + guard tests、inline JS syntax、gallery validation、Guard 全部通過。這是 branch push smoke test，**不是 main trusted-base 驗收**。
+- PR body 已同步目前限制及狀態。下一個真正閘口仍然係：人工檢視並合併 bootstrap PR #19，之後由 main 版 workflow 做獨立 test PR／workflow_dispatch 驗收。
+- Ruleset 不可盲目加全域 1 個 approval：目前 join bot 需要自動合併會員資料 PR，若要求所有 PR 一個 approval，會令新朋友加入卡住。先保留 PR 必須制；trusted status 在 main 驗收後再設 required。CODEOWNERS review 需另行考慮，因目前只有 repo owner 可審批自己以外的 PR。
+- 普通會員手機上載仍未完成；GitHub App／Cloudflare Worker、OAuth、secrets、部署及真機驗收都未做。未完成前不可以開放正式使用。
