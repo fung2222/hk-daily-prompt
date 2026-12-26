@@ -1,3 +1,9 @@
+## 2026-12-26 — CI 修正補充
+
+- 移除舊的 pull_request trigger，只保留 pull_request_target 作 PR 驗證，避免不可信任 merge-ref workflow 與 trusted-base workflow 同時產生同名 validate check。
+- PR 初次測試的失敗 run 51897032637 已查閱完整 log：失敗原因係較早提交的 guard.py 在宣告 head 前使用 head（NameError）；不是 gallery 資料或媒體權限測試失敗。該 run 的 join／guard 單元測試、JS syntax 及 gallery validator 均通過。
+- 之後的 pull_request run 51897112362 曾成功，但它係舊 pull_request trigger 的 run，不能視為最終 trusted pull_request_target 驗收。新 workflow 修正後必須重新觸發並檢查。
+- 注意：GitHub Actions concurrency group 只保留一個 pending run，不是持久 FIFO queue；全域 concurrency 不能單獨保證多人加入請求不會被取代。本 PR 不宣稱已解決 durable membership queue，必須另設可重試的排隊處理。
 ## 2026-12-26 — 安全審核修正（PR 待驗收）
 
 - Guard 新增作品媒體所有權檢查：作品 ID 必須以作者 owner key＋日期＋流水號組成，`media` 必須精確等於 `media/<item-id>.jpg`；不可藉新增作品引用其他會員圖片。
