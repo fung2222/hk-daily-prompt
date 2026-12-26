@@ -575,7 +575,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `tools/join.py` 自動產生 2–20 字 owner key；長 GitHub login 使用短前綴＋雜湊，並檢查現有 key；同一 login 重複申請回覆 already，不會改名或覆蓋資料；顯示名會清理控制字元及 HTML 特殊字元。
 - 加入流程先跑 `test_join.py`、`test_guard.py`、`check_inline_js.py` 及 `validate.py)，再建立 PR／合併；失敗時保留 Issue 供主持檢查。
 - `tools/guard.py` 移除 `github-actions[bot]` 全域信任：Bot 只可修改 `data/gallery.json)，只新增一個新會員，不能修改舊會員、作品或其他欄位。
-- 移除加入後使用 `JOIN_ADMIN_TOKEN` 自動邀請 `push` collaborator 的步驟。會員加入不會取得 Repository 寫入權限；手機直接上載仍需要自己的 Fine-grained token 及 Contents write 權限。無寫入權限時可用 AI fork → PR。
+- 移除加入後使用 `JOIN_ADMIN_TOKEN` 自動邀請 `push` collaborator 的步驟。會員加入不會取得 Repository 寫入權限。此段為舊方案紀錄；截至第 19 節，普通會員尚無已部署手機上載代理或 fork → PR 自助流程，只有主持具 main bypass 權限的帳號可直接上載。
 - `validate.yml` 加入 join regression tests；中英文網站、`AGENTS.md`、`CHANGELOG.md` 同步更新；Service Worker cache 更新至 `musea-v37`。
 - **GitHub 手機 App 非必要**：瀏覽器登入 GitHub 已可建立 Issue；如果手機自動跳轉 App，使用者亦可改用瀏覽器開啟 GitHub 網站。
 - **驗收狀態：** 此節記錄為本次分支實作內容。合併前必須查看 PR 的 Validate 結果；合併後再確認 Pages deployment。GitHub Actions 自動測試不等於 Android 真手機實際操作驗收。
@@ -583,4 +583,152 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - **CI：** PR head `2de770514914b5048c66baa8d61997b0b5dcca06` 的 Validate workflow success；合併後 main commit `aaaab864f8e386c69b18c235229ade848ce42612` 的 Validate workflow 亦 success。join／guard tests、Inline JS、validate.py 及 guard.py 全部通過。
 - **GitHub Pages：** deployment run `51895004756` 已 success（2026-12-26）；網站已部署合併版本。
 - **仍待驗收：** Android 真手機完整加入流程未實測；GitHub Issue Form 瀏覽器登入不需要安裝 GitHub 手機 App。
+
+
+
+## 19. 安全審核修正及目前交接狀態（2026-12-26）
+
+### 19.1 本輪核對基線
+- 本輪重新讀取 GitHub main：36f8d01428265cfc0e6f420cc2b00d79568b7a2b（與交接要求提供的 SHA 相同）。
+- Service Worker：musea-v37（本修正分支更新至 musea-v38）。
+- Repository ruleset ID：30440220，目標 refs/heads/main，仍要求 PR，禁止刪除及 force push。
+- 現行 Ruleset 仍未要求任何 approving review（count=0），亦未啟用 CODEOWNERS review；沒有 required status checks。CODEOWNERS 雖已有重要路徑規則，但未啟用 code owner review 前並非有效審批閘門。
+- 本輪發現舊開啟 PR #12（Roy 排序修改）；新安全修正另開獨立 PR，不覆蓋或擅自關閉 #12。
+
+### 19.2 本修正分支已實作
+分支：security/trusted-pr-validation-media-ownership
+
+- tools/guard.py：新增 item_media_errors()；新增／修改作品 ID 必須符合 owner key＋日期＋流水號，media 必須精確等於 media/<item-id>.jpg；修改 media 路徑時必須有自己名下作品引用，禁止引用其他會員圖片。支援 MUSEA_WORKTREE、GUARD_BASE、GUARD_HEAD。
+- tools/validate.py：驗證 owner key 格式、作品 ID owner 前綴、media 路徑與 item ID 一致；拒絕非預期路徑及 .. 路徑穿越；支援 MUSEA_WORKTREE。
+- tools/test_guard.py：新增跨 owner 圖片引用、media 與 item ID 不一致、正確自有 media 三項回歸測試。
+- tools/check_inline_js.py：支援指定 PR worktree。
+- .github/workflows/validate.yml：PR 驗證改用 pull_request_target；checkout base SHA；PR head 只 fetch 成獨立 worktree，不執行 PR 提交的 Python、workflow 或測試程式。可信任 base 版本執行回歸測試、JS parser、gallery validator 及 Guard。驗證工作只有 contents/read 及 pull-requests/read 權限。
+- .github/workflows/join.yml：加入工作改為全域 concurrency queue，只接受精確 Issue Form 標題「加入 MUSEA Gallery」，減少多人同時更新 members JSON 的衝突。
+- index.html、en.html：只接受 github_pat_ Fine-grained PAT；明確提示 Token 不會提升帳號 Repository 權限，以及 localStorage 非加密儲存、XSS／瀏覽器擴充功能風險。
+- sw.js：cache 更新至 musea-v38。
+- CHANGELOG.md：記錄本輪修改及未完成事項。
+
+### 19.3 手機上載：目前不能聲稱已修好
+現有前端 doUpload() 仍然嘗試直接把圖片及 data/gallery.json 寫入上游 main，沒有完整 fork／PR 上載流程。普通會員加入畫廊只會登記 owner key，不會取得 Repository push 權限；Fine-grained PAT 亦不能把沒有寫入角色的 GitHub 帳號提升成 collaborator。Main ruleset 又要求 PR，因此目前不能把「輸入自己的 token」當作普通會員可用的上載方案。
+
+建議正式方案：GitHub App + Cloudflare Worker（或同等可信任 serverless API）。
+1. 主持建立 GitHub App，只安裝於 fung2222/musea-gallery，授權 Contents: Read and write、Pull requests: Read and write、Metadata: Read；App private key 只存 Worker Secret。
+2. Worker 使用 GitHub OAuth App 完成登入，從 GitHub /user 取得真實 login；讀取 gallery members，確認 members[owner].github 與登入帳號完全對應。
+3. 上載端只接受 session 綁定會員身份，不接受前端自行指定 owner；限制 JPEG、9:16、≤2MB、prompt 長度及 rate limit。
+4. 每次上載以 UUID 建立獨立 branch；從最新 main 讀取 gallery.json，計算不重複 ID；用 Git Data API 將圖片及 JSON 一次建立成同一個 commit，避免先上圖後寫 JSON 留下無主圖片。
+5. Worker 建立 PR；不自動寫 main、不自動繞過 ruleset。回傳 PR number、commit SHA、圖片路徑；再 GET 驗證 PR／commit／檔案存在後才向手機回報成功。
+6. 以 KV／Durable Object 做 idempotency、每會員節流及 gallery JSON 更新鎖；失敗時刪除未合併 branch，或留下可追蹤狀態供重試。
+7. AI 上載使用已登入網站 session 或一次性短效上載流程；不得要求使用者把 GitHub PAT／App private key 貼入 AI 對話或文件。
+
+方案比較：
+- Fork + PR（未實作）：技術上不需要 upstream collaborator，但每位朋友要建立／維護自己的 fork、建立 Fine-grained token、同步 upstream；手機操作及 JSON 衝突管理較繁瑣。現時網站沒有自助 fork → PR 實作，不可向朋友聲稱已可使用。
+- 伺服器端代理：最符合目前靜態 Pages 架構及手機流程，但必須有可信任登入、會員身份核對、伺服器端 Secret、節流及 PR；不可把 App private key 或主持 PAT 放入前端。
+- 只改前端：無法安全取得上游寫入權限，不能解決。
+
+部署限制：本輪 GitHub repository 工具沒有 Cloudflare 帳戶／Worker Secret／GitHub App 建立權限；因此只完成設計，尚未部署代理。未完成前，普通會員手機上載仍屬未解決。
+
+### 19.4 Ruleset 必須由主持完成的設定
+目前 ruleset：required_approving_review_count=0、require_code_owner_review=false、無 required status checks。主持須到 Repository → Settings → Rules → main 保護規則：
+1. 設定至少 1 個 approving review；啟用 Require review from Code Owners。
+2. 本 PR 成功跑出 Validate check 後，核對實際 check name，再設為 required status check。
+3. 確認自助加入 PR 仍可由 join workflow 執行可信任測試後合併；不可取消 PR 保護作 workaround。
+4. 確認只有主持／指定自動化角色有必要 bypass 權限；一般會員不得 bypass。
+5. 不可單憑 CODEOWNERS 檔案存在就宣稱審批保護已生效。
+
+### 19.5 必須留待 PR／部署驗證
+- [ ] 本安全 PR 的 Validate workflow 成功；確認 pull_request_target base workflow、PR worktree、trusted base Guard、trusted validator 全部正確。
+- [ ] 測試 PR 修改 Guard／測試程式不能令 PR 自我放行。
+- [ ] 測試 PR 引用其他 owner 的 media 必須失敗。
+- [ ] 現有 gallery 全部圖片通過新 validator。
+- [ ] Join 的 durable queue 尚未完成。GitHub concurrency 不等於 FIFO queue；需建立 scheduled batch processor 或外部 queue，並測試多個 Issue 同時提交、pending 不遺失、重試及重複申請。
+- [ ] 自助加入 PR 由 GITHUB_TOKEN 建立時，不能假設會觸發 pull_request / pull_request_target workflow；需以 GitHub App installation token 或可信任的 workflow_run 驗證橋接處理，並實際測試後才可設 required status checks。
+- [ ] Ruleset 的 approving review、CODEOWNERS review、required status checks 尚未由工具設定。
+- [ ] 手機上載代理未部署；Android Chrome／PWA／iPhone Safari 真機上載未驗證。
+- [ ] musea-v38 尚未在真機確認 activated。
+
+交接原則：以上分支改動未合併前，不可當成 main／live 已修復。不可聲稱手機上載已解決；不可索取、輸出或將主持 Token 放入程式碼。保留原有三分頁、深色畫廊、9:16 作品及會員自助加入體驗。
+
+
+### 19.6 Join durable recovery queue + bot PR validation dispatch（本輪追加）
+- PR #19： https://github.com/fung2222/musea-gallery/pull/19
+- 最新 PR head：341e9e43e17fa7e4e5fa28a284aface362361d70（未合併）。
+- 不能把 GitHub Actions concurrency 當作 FIFO queue：GitHub 只保留一個 pending run，新 pending run 可能取代較早 pending run。
+- join.yml 因此加入每 5 分鐘 scheduled sweep；每次執行會由 GitHub API 找出最舊、標題完全等於「加入 MUSEA Gallery」的開啟申請，一次只處理一宗。Issue opened/reopened 仍作即時喚醒；如果大量事件令 pending run 被取代，下一次 schedule 會重新掃描未處理申請。全域 concurrency 只負責避免同時寫入，scheduled sweep 才負責補回遺漏。
+- 非法申請會留言並關閉，修正後可重新開啟；技術失敗會保留 Issue，schedule 會重試。已是會員的重複申請會回覆並關閉。
+- validate.yml 加入 workflow_dispatch(pr_number)：join workflow 建立 PR 後，使用 GITHUB_TOKEN 主動 dispatch main 上的 trusted workflow；該 workflow 從 main 讀取 PR metadata、fetch PR head 到 worktree、執行 trusted base scripts，並在 PR head SHA 寫入 commit status context：musea/trusted-validate。只有該 trusted validation 成功後 join workflow 才會 merge。
+- 這個 workflow_dispatch 路徑是為解決 GITHUB_TOKEN 建立 PR 不一定觸發 pull_request_target 的限制；不是依賴假設 PR event 一定會觸發。
+- Ruleset 日後可將 musea/trusted-validate 設為 required status check；但現行 main ruleset 尚未設定，須等可信任 run 真正產生後由主持手動選取。
+- **驗證界線：** 以上追加 workflow 尚未在 main 啟用；PR #19 未合併前，無法用 main 上的 pull_request_target／workflow_dispatch 定義驗證自己。此前 run 51897112362 是舊 pull_request workflow 的成功結果，不是 trusted-base 驗收。PR #19 的 bootstrap 變更須主持人工檢查；合併後要用測試 PR 或手動 dispatch 驗證 trusted workflow 及 join bot 路徑。
+
+
+### 19.7 本輪 CI 實際結果（2026-12-26）
+- PR #19：https://github.com/fung2222/musea-gallery/pull/19（以 GitHub PR 頁面顯示的最新 head 為準）。
+- PR smoke Validate runs 51897555306、51897625592、51897654929：completed / success。
+- 成功步驟包括 Join + Guard 單元測試、雙語 inline JavaScript syntax、gallery validation（成員 2、作品 17、prompt 齊全）及 Guard。
+- 這些 runs 係 PR 分支的 unprivileged pull_request smoke workflow；由於 main 尚未包含本輪 pull_request_target／workflow_dispatch 版本，**不可以當作 trusted-base 最終驗收**。
+- 較早 run 51897032637 失敗原因是 Guard 在定義 head 前使用 head（NameError）；已修正並由後續 smoke runs 通過。
+- 本輪最新增加的 workflow_dispatch base SHA 對齊檢查，仍須在 workflow 合併至 main 後，透過手動 dispatch／自助加入測試驗證。
+- main Validate 與 Pages deployment 尚未因本 PR 更新；live 網站仍然是 main 舊版，不可聲稱新 Guard／新 CI／musea-v38 已上線。
+
+
+
+### 19.8 最後安全修正：不要在 untrusted pull_request job 暴露 status-write token
+- Validate workflow 不再有 pull_request trigger；只保留 push(main)、pull_request_target 及 workflow_dispatch。
+- 原因：本 workflow 需要 statuses:write 發佈 musea/trusted-validate；若同一個 workflow 同時在 pull_request merge-ref 執行，PR 可修改 workflow／步驟，增加暴露 write-capable GITHUB_TOKEN 的風險。
+- pull_request_target 由 base/main 載入可信任 workflow；只 checkout base SHA，PR head 只 fetch 到 worktree 作資料檢查，絕不執行 PR 提交的 Python／workflow／測試程式。
+- workflow_dispatch 同樣由 main 載入可信任 workflow，專門讓 join workflow 在 GITHUB_TOKEN 建立 PR 後主動觸發驗證。
+- 因此 PR #19 自身未能用尚未合併的 pull_request_target 定義驗證自己；本 PR 的 smoke tests 是較早版本的 unprivileged PR smoke runs，並非 trusted-base 驗收。最新 head 以 PR #19 頁面為準；目前仍未合併。
+
+
+### 19.9 本輪再修正：Join queue 完整分頁及精確 trusted status 配對（2026-12-26）
+- `.github/workflows/join.yml` 不再用 `gh issue list --limit 1000`，因為結果上限可能令較舊申請被遺漏；改用 GitHub Issues REST API `--paginate` 完整掃描所有開啟 issue，再排最舊申請處理。
+- Join workflow 不再以「最新 workflow_dispatch run ID」判斷驗證結果，避免主持同時手動 dispatch 另一個 PR 時，錯誤監察另一個 run。
+- 改為等待該次新建 PR 的唯一 head SHA 上，出現由 `github-actions[bot]` 建立、context 精確等於 `musea/trusted-validate` 的成功 commit status；同時每次輪詢確認 PR 仍然 open、base 仍是 main、head SHA 未變。Failure/error 即停止，不會合併。
+- 此修正已推到 PR #19 分支，commit `ef329876ed8454f5775ff66bbf7b8face6beeddb`。尚未有 main 上的 trusted workflow 實際運行，因此仍未完成驗收；不可以合併／開放朋友使用作為已驗證結論。
+
+
+### 19.10 最新狀態更正（2026-12-26）
+- PR #19 最新 head：`55e79550ae5cbacf61687c835710ed8ac20136ac`；PR 仍 open，未 merge；main／live 未改。
+- Join workflow 已修正為完整分頁掃描及按精確 PR head SHA 等待 trusted status；曾經的中途編輯版本有 workflow parse failure，已重寫並修正 GitHub Actions expression syntax。臨時 branch-only push trigger 已移除。
+- 分支 smoke run `51899377702` completed success：join + guard tests、inline JS syntax、gallery validation、Guard 全部通過。這是 branch push smoke test，**不是 main trusted-base 驗收**。
+- PR body 已同步目前限制及狀態。下一個真正閘口仍然係：人工檢視並合併 bootstrap PR #19，之後由 main 版 workflow 做獨立 test PR／workflow_dispatch 驗收。
+- Ruleset 不可盲目加全域 1 個 approval：目前 join bot 需要自動合併會員資料 PR，若要求所有 PR 一個 approval，會令新朋友加入卡住。先保留 PR 必須制；trusted status 在 main 驗收後再設 required。CODEOWNERS review 需另行考慮，因目前只有 repo owner 可審批自己以外的 PR。
+- 普通會員手機上載仍未完成；GitHub App／Cloudflare Worker、OAuth、secrets、部署及真機驗收都未做。未完成前不可以開放正式使用。
+
+
+### 19.11 Secure Cloudflare backend and OAuth integration (2026-12-26)
+- Added Worker backend at cloudflare/worker/: GitHub OAuth sign-in, one-time browser-bound OAuth state, signed 12-hour session, D1 member/work database, private R2 media/avatar storage.
+- D1 migrations create schema and seed the current 2 members and 17 existing works. Existing Pages media URLs and legacy avatar are retained; seeded records already contain immutable GitHub numeric IDs (Roy 228278311; Nyck 352342935); mutable usernames are never used to claim a legacy owner.
+- Both index.html and en.html now call the backend for new member sign-in, image upload, avatar upload, prompt editing, deletion and ordering. Browser PAT storage and direct GitHub Contents API mutation paths have been removed.
+- Server checks identity and ownership; upload restrictions: JPEG only, <=2 MB, minimum dimensions, near-9:16, prompt <=2,000 chars, <=20 works/member/rolling 24h. New works sort to top.
+- Added Worker JavaScript syntax, bilingual inline JS, join/guard tests, gallery validation, architecture Guard and D1 seed tests in worker-validate.yml.
+- This is code and branch-level test work only. No Cloudflare account resources or secrets have been provisioned; data/backend.json deliberately has a placeholder URL. Owner setup instructions are in cloudflare/worker/README.md.
+- LAUNCH BLOCKER REMAINS: deploy Worker, update backend URL, test OAuth popup and all write paths, verify cross-account denial, then test Android Chrome/PWA and iPhone Safari. Main and live Pages remain unchanged.
+
+
+### 19.12 Preserve host AI uploads without weakening member isolation
+- Worker fetches protected main data/gallery.json (60-second cache, 2 MB maximum) and imports only new safe items whose owner already exists in D1. It validates owner-prefixed item IDs, media paths, timestamps and prompt length; D1 insert batches are capped at 50.
+- Existing D1 rows are never overwritten by static sync, so web edits and deletions remain authoritative. This keeps host Roy's existing AI/GitHub upload workflow compatible while ordinary members use the authenticated Worker API.
+- AI prompts and manuals are now owner-aware: host Roy may use the repo workflow only with actual write access; ordinary members never modify the repo or supply a token and upload via the site.
+- Existing Roy and Nyck accounts are seeded with immutable GitHub numeric IDs (228278311 and 352342935). No username-based legacy account claiming is allowed.
+
+
+### 19.13 Final branch verification snapshot (2026-12-26)
+- Latest full Worker validation run checked: 51902675973. Worker JS syntax, join tests, Guard tests, bilingual inline JS, gallery validation, architecture Guard and D1 schema/security tests all passed; only runner cleanup remained at the time checked.
+- The site and Worker code are still on the PR branch only. No main merge, Pages deployment, Cloudflare deployment, OAuth live test or mobile device test has occurred.
+- Cloudflare resource creation, GitHub OAuth App, Worker secrets and final API URL remain mandatory before public rollout.
+
+### 19.14 Cloudflare 部署完成（Worker deployed，等主持批准合併 PR #19）— 2026-12-26
+- 帳戶：Cloudflare `Fung22222@gmail.com's Account`（workers.dev subdomain `musea-gallery`；Roy 自己喺 NAS Chrome 登入並授權 wrangler OAuth）。
+- Worker：`https://musea-gallery-api.musea-gallery.workers.dev`（`/health` 200）。`data/backend.json` 已由 placeholder 改為此 URL（只喺 PR 分支）。
+- 資源：D1 `musea-gallery`（id `10a161f6-a1f6-40c3-b2bb-0f0e42d32353`）；KV `musea-gallery-oauth`（`a5ec2801282248edad937fe688329aae`）；KV `musea-gallery-artworks`（`a74874dabe994480a3cf6ca105c0a1b5`，binding `ARTWORKS`）。
+- R2：Cloudflare 要綁信用卡先啟動 → Roy 唔想綁卡 → 儲存層改用 KV（`artworks(env)` adapter，put/delete/get 同 R2 用法一致；免費 1 GB）。`wrangler.toml` 由 `[[r2_buckets]]` 改為 `[[kv_namespaces]] ARTWORKS`。
+- Migrations：`0001_init.sql`、`0002_seed_gallery.sql` 已 apply（D1：members 2、items 17，seed 順序同 `data/gallery.json` ord 一致）。
+- Secrets（只知名字，值存放在 NAS `/opt/data/.secrets/`，600）：`GITHUB_CLIENT_SECRET`、`SESSION_SECRET`。
+- GitHub OAuth App：`MUSEA Gallery`（fung2222），Client ID `Ov23livu2nRr0ePBcQ8G`（公開，已寫入 `wrangler.toml`），callback `https://musea-gallery-api.musea-gallery.workers.dev/auth/callback`，scope `read:user`，device flow 關。第一個 secret 曾短暫出現喺工具輸出 → 已即時 generate 新 secret 並 delete 舊嗰條。
+- 修正（部署時發現）：`identifyMember()` 舊碼每次登入都 `display_name = GitHub name`，令 Roy 變 `fung2222` → 已改為只更新 `github_login`，並將 D1 `roy.display_name` 還原 `Roy`。
+- 測試（Worker 直測，2026-12-26）：`/health` 200；`/api/gallery` 17 件、2 成員（ord 還原後同 main gallery 順序一樣）；OAuth 完整登入（Chrome 登入 fung2222 → Authorize → callback → session token payload `owner:roy`）；上載測試 JPEG（刪除後還原 17 件）；改 prompt 200；排序 200；頭像 200（之後還原 legacy avatar 並刪 KV key）；另一成員（nyck 簽發 session）改／刪／排 roy 作品全部 403；PNG 415；正方形 400；>2MB 413；空 prompt 400；每日 20 張上限 429（插 20 行測試後已清）；`/auth/callback` 壞 state → 400。
+- 前端（本地 preview 指向 Worker API）：畫廊由 API 載入 17 件、顯示名 Roy／Nyck、無 JS error；登入 popup／sessionStorage 只做過 API 層測試。
+- 未驗／待做：真手機（Android）登入＋上載；GitHub Pages（main）仍然係舊版（PR #19 未合併）；合併後要喺 live site 再驗一次 OAuth 彈窗流程。
+- 回滾：`data/backend.json` 喺 main 仍係 placeholder → 合併前主站不受影響；要撤回 Worker 就 `wrangler delete` 或留空；D1／KV 資料可由 `data/gallery.json` 重建。
 

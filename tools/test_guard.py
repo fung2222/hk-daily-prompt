@@ -3,7 +3,7 @@
 """Regression tests for non-host MUSEA gallery permissions."""
 import unittest
 
-from guard import item_change_errors, join_bot_change_errors, members_avatar_only
+from guard import item_change_errors, item_media_errors, join_bot_change_errors, members_avatar_only
 
 
 class GuardOwnershipTests(unittest.TestCase):
@@ -34,6 +34,33 @@ class GuardOwnershipTests(unittest.TestCase):
     def test_member_cannot_delete_another_owners_item(self):
         old = [{"id": "roy-01", "owner": "roy", "prompt": "old"}]
         self.assertTrue(item_change_errors("friend-login", "friend", old, []))
+
+    def test_member_cannot_reference_another_owners_media(self):
+        old = []
+        new = [{
+            "id": "friend-20261226-01",
+            "owner": "friend",
+            "media": "media/roy-20261225-01.jpg",
+        }]
+        errors = item_media_errors(old, new, "friend-login", "friend")
+        self.assertTrue(errors)
+        self.assertIn("media/friend-20261226-01.jpg", errors[0])
+
+    def test_member_must_use_media_derived_from_own_item_id(self):
+        new = [{
+            "id": "friend-20261226-01",
+            "owner": "friend",
+            "media": "media/friend-20261226-02.jpg",
+        }]
+        self.assertTrue(item_media_errors([], new, "friend-login", "friend"))
+
+    def test_member_can_reference_own_id_derived_media(self):
+        new = [{
+            "id": "friend-20261226-01",
+            "owner": "friend",
+            "media": "media/friend-20261226-01.jpg",
+        }]
+        self.assertEqual([], item_media_errors([], new, "friend-login", "friend"))
 
 
 class GuardMemberTests(unittest.TestCase):

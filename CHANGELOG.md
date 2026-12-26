@@ -1,3 +1,40 @@
+## 2026-12-26 — Validate token boundary
+
+- 移除 privileged Validate workflow 的 pull_request trigger；保留 pull_request_target 與 workflow_dispatch，避免 PR 修改 merge-ref workflow 後接觸 statuses:write token。
+- PR #19 仍屬 bootstrap PR，不能用未合併的 trusted workflow 自我驗收；此前 smoke runs 不等於 trusted-base 驗收。
+
+- 2026-12-26 Cloudflare 部署：Worker `musea-gallery-api` 已上線（D1＋2 個 KV；R2 因要綁卡改用 KV 存圖）；`identifyMember` 唔再覆寫 display_name（Roy 還原）；OAuth App + secrets 已設；Worker API 全項測試通過（見 Handover 19.14）；等主持批准才合併 PR #19。
+
+## 2026-12-26 — PR #19 smoke validation
+
+- PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
+- 以上係 PR 分支 unprivileged smoke，並非 trusted-base pull_request_target／workflow_dispatch 驗收；後者要待 PR 合併後用測試 PR／dispatch 驗證。
+- 較早 Guard NameError（run 51897032637）已修正；不把舊失敗 run 當作目前測試結果。
+
+## 2026-12-26 — Join queue recovery and trusted validation dispatch
+
+- Join workflow 加入每 5 分鐘 scheduled sweep，按建立時間處理最舊開啟申請；全域 concurrency 只防重疊，scheduled sweep 負責補回被 GitHub 單一 pending concurrency slot 取代的事件。
+- 非法申請留言後關閉（可修正後 reopen）；已存在會員的重複申請回覆後關閉；技術失敗保留 Issue，交由排程重試。
+- Validate workflow 新增 workflow_dispatch(pr_number)：join workflow 用 GITHUB_TOKEN 建立 PR 後主動 dispatch main 上的 trusted validator，驗證 PR head worktree，並在 head SHA 發佈 musea/trusted-validate commit status；通過後才 merge。
+- 注意：workflow_dispatch／trusted pull_request_target 目前只存在 PR #19 分支，未合併前不會成為 main 的可信任 workflow；PR #19 bootstrap 驗證仍須主持人工檢查。
+
+## 2026-12-26 — CI 修正補充
+
+- 移除舊的 pull_request trigger，只保留 pull_request_target 作 PR 驗證，避免不可信任 merge-ref workflow 與 trusted-base workflow 同時產生同名 validate check。
+- PR 初次測試的失敗 run 51897032637 已查閱完整 log：失敗原因係較早提交的 guard.py 在宣告 head 前使用 head（NameError）；不是 gallery 資料或媒體權限測試失敗。該 run 的 join／guard 單元測試、JS syntax 及 gallery validator 均通過。
+- 之後的 pull_request run 51897112362 曾成功，但它係舊 pull_request trigger 的 run，不能視為最終 trusted pull_request_target 驗收。新 workflow 修正後必須重新觸發並檢查。
+- 注意：GitHub Actions concurrency group 只保留一個 pending run，不是持久 FIFO queue；全域 concurrency 不能單獨保證多人加入請求不會被取代。本 PR 不宣稱已解決 durable membership queue，必須另設可重試的排隊處理。
+## 2026-12-26 — 安全審核修正（PR 待驗收）
+
+- Guard 新增作品媒體所有權檢查：作品 ID 必須以作者 owner key＋日期＋流水號組成，`media` 必須精確等於 `media/<item-id>.jpg`；不可藉新增作品引用其他會員圖片。
+- `validate.py` 同步檢查 owner key、作品 ID 與 media 路徑一致，並拒絕任意／穿越路徑。
+- Validate workflow 改用 `pull_request_target`，只 checkout PR base 的可信任 workflow／腳本；PR head 只作為獨立 worktree 的待檢查資料，可信任的 base 版本執行 JS syntax、gallery validation 及 Guard。PR 自己修改的 Guard／測試不會成為該次最終保護依據。
+- Guard、validate 及 inline JS checker 可由可信任 base script 指向 PR worktree；新增跨會員 media 引用及 item/media 不一致回歸測試。
+- Join workflow 改為全域序列化加入請求，並只接受精確 Issue Form 標題，減少不同會員同時更新 members JSON 的衝突。
+- 中英文 Token 格式只接受 `github_pat_` Fine-grained PAT；介面明確說明 Token 不會提升帳號 Repository 權限，以及 localStorage 的 XSS／擴充功能風險。
+- Service Worker 更新至 `musea-v38`。
+- **未完成／不可誤報：** 手機上載的安全伺服器代理尚未部署；目前靜態 Pages 無法安全代替普通會員寫入上游 Repository。GitHub Ruleset 的 required review／required status checks 尚未啟用（現有設定 approving review count=0、code owner review=false）；需主持在 GitHub Rulesets 設定。PR／Actions／Pages 結果待本 PR 實際執行後填寫；Android／iPhone 真機未驗證。
+
 ## 2026-12-26 — GitHub 自助加入流程簡化
 
 - 新會員只需使用自己的 GitHub 帳號登入並提交 Issue Form；不再要求手動輸入 GitHub login 或 owner key，顯示名稱可留空，系統自動產生不重複 owner key。
@@ -312,3 +349,17 @@
 - 「加到手機主畫面」：`manifest.json`、`sw.js`、`media/icon-180/192/512.png`。
 - 權限：`en.html`、`manifest.json`、`sw.js` 加入 guard 保護；`join.py` 同時接受英文欄位名。
 - Roy 五件作品依畫面補回豐富提示詞（`data/gallery.json`）。
+
+
+## 2026-12-26 — Secure member backend (Cloudflare Worker)
+- Replace browser-held GitHub PAT mutation paths in both Traditional Chinese and English pages with GitHub OAuth sign-in and short-lived session tokens held in sessionStorage.
+- Add Cloudflare Worker API, D1 schema and one-time seed for the current 2 members / 17 works; existing Pages media and avatar URLs are preserved.
+- New uploads and avatars are stored in a private R2 bucket. Members are mapped by immutable GitHub numeric ID; the server ignores client-supplied owner identity.
+- Server-side ownership checks now cover upload, avatar replacement, prompt edits, delete and reorder. New works appear at the top of the member gallery.
+- Add 2 MB JPEG / 9:16 / prompt length checks, 20 uploads per member per rolling 24 hours, single-use OAuth state cookie and 12-hour signed sessions.
+- Add Worker syntax, bilingual inline-JS, gallery validator, Guard and D1 seed regression tests.
+- Deployment remains pending: Cloudflare resources, GitHub OAuth App and Worker secrets must be created by the owner; then update data/backend.json with the actual Worker URL and run integration / real-device tests.
+
+
+- Compatibility bridge: Worker reads the protected main-branch gallery JSON (cached 60 seconds) and imports only new, validated items for members already present in D1. This preserves the host Roy's existing AI/GitHub upload and Daily Auto workflow while ordinary members use the secure website API. Existing D1 edits/deletions are never overwritten.
+- Existing member identities are seeded with immutable GitHub numeric IDs (Roy 228278311; Nyck 352342935); mutable username reuse cannot claim their historical works.

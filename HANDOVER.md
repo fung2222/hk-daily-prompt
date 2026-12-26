@@ -1,9 +1,9 @@
 # HANDOVER.md — MUSEA Gallery 交接報告（畀接手嘅 AI 睇）
 
 
-> **接手 AI 必讀（2026-12-25）：** 本文件保留技術歷史及較早操作紀錄。最新產品方向、設計規範、現行上載流程、部署狀態及完整測試清單，以 [最新 AI 交接文件](docs/MUSEA-GALLERY-HANDOVER-2026-12-25.md) 為準；視覺規範見 [MUSEA Design System](docs/MUSEA-DESIGN-SYSTEM.md)。舊段落如與新文件有衝突，以新文件為準。
+> **接手 AI 必讀（2026-12-26）：** 本文件保留歷史技術紀錄。最新安全審核、可信任 CI、作品媒體所有權、手機上載限制、未完成設定及驗收清單，一律以 [權威交接文件第 19 節](docs/MUSEA-GALLERY-HANDOVER-2026-12-25.md#19-安全審核修正及目前交接狀態2026-12-26) 為準；視覺規範見 [MUSEA Design System](docs/MUSEA-DESIGN-SYSTEM.md)。如舊段落與第 19 節有衝突，以第 19 節為準。
 
-> 最後更新：2026-12-25（MUSEA 2.0 UX／架構整理）
+> 最後更新：2026-12-26（安全審核修正分支；未合併前不代表 live 已修復）
 > 目標：任何人（同佢嘅 AI）接手改呢個 project，讀完呢份就知成個系統點運作、邊度唔可以掂、點樣測試。
 
 ---
@@ -310,3 +310,59 @@ python3 -m http.server 8000   # 手機尺寸睇一次（Chrome DevTools 390×844
 ## 2026-12-25 hotfix — stray upload modal markup
 
 The Chinese and English pages contained a second, obsolete upload-dialog fragment immediately after the new `#upDlg` had already closed. Because that fragment was ordinary document markup (not inside a dialog), it rendered at the bottom of the Rules page on mobile. Removed the complete orphaned fragment from both `index.html` and `en.html`, leaving only the current upload dialog. Also bumped the service-worker cache key from `musea-v3` to `musea-v4` so installed PWAs fetch the corrected HTML. Verify that `#upDlg` occurs once per language page and that legacy upload labels/IDs (`上載作品` orphan, `Upload work` orphan, duplicate `aiShare`, `upPick`, `upFile`, `upBody`) do not occur outside the dialog. Automated Actions checks are expected after push; a real Android browser/PWA interaction pass is still required.
+
+
+## 2026-12-26 — Join queue race-condition fix
+
+Latest security branch follow-up: `ef329876ed8454f5775ff66bbf7b8face6beeddb` (plus handover documentation commit `76e9f2827510893af39d97a6d6f0202f4aa86156`).
+- Join issue scan now uses paginated GitHub Issues API rather than a capped 1,000-issue list.
+- Join automation now waits for the exact PR head SHA to receive `musea/trusted-validate=success` from `github-actions[bot]`, rather than guessing the newest workflow_dispatch run (which could belong to a different PR).
+- Before merge it rechecks the PR remains open, targets main, and has not changed head SHA.
+- Still not production-accepted: trusted workflow must first be present on main and exercised; ordinary member uploads still require a deployed GitHub App + Cloudflare Worker gateway and owner-controlled secrets.
+
+
+## Latest security branch state — 2026-12-26
+
+- PR #19 remains open and unmerged. Latest head before this handover update: `c5260be88fb6656ef02eac94efde82263d84de60` (the next documentation commit will advance it again).
+- Join queue now paginates all open issues and selects the oldest exact-title application. It waits for `musea/trusted-validate` on the exact newly-created PR head SHA, rather than guessing a workflow_dispatch run ID.
+- Branch smoke run `51899377702` succeeded for join/guard tests, inline JS syntax, gallery validation and Guard. This is not trusted-base acceptance because main has not yet received the new workflow.
+- Temporary branch-only push triggers used for syntax/smoke validation have been removed.
+- Do not set a global 1-approval rule blindly: it blocks the automated membership PR unless a narrowly controlled exception is designed. Preserve PR-required protection; after main trusted validation is proven, require the `musea/trusted-validate` status.
+- Main and Pages are unchanged. The ordinary-member upload gateway is still not deployed; no friend should be told mobile upload is ready. Full production launch requires GitHub App + Cloudflare Worker setup, secrets, integration and real-device tests.
+
+
+## 2026-12-26 — Secure Cloudflare backend implementation
+
+- Added cloudflare/worker/src/index.js, D1 migrations, one-time seed and Wrangler config. Existing gallery is seeded (2 members, 17 works); legacy GitHub Pages media paths and the existing Roy avatar remain intact.
+- New members are auto-provisioned on first GitHub OAuth sign-in. Identity is bound to GitHub numeric user ID; login changes update the existing member row. Existing Roy and Nyck IDs are seeded directly; username reuse cannot claim their legacy works. No repo collaborator access or PAT is required.
+- D1 stores new work metadata and member identity; private R2 stores new JPEG works and avatars. Public gallery reads combine all members/items from D1.
+- Frontend index.html and en.html now use the Worker API for upload, avatar, prompt edit, delete and reorder. Browser-held GitHub PAT writer code was removed. OAuth session is stored in sessionStorage for 12 hours.
+- Worker validates JPEG, 2 MB max, minimum dimensions, near-9:16 ratio, prompt max 2,000 chars and max 20 uploads/member/24h. API verifies ownership server-side for every write.
+- Added .github/workflows/worker-validate.yml; latest full branch smoke run must be checked from Actions before accepting this branch.
+- NOT DEPLOYED: data/backend.json intentionally contains a placeholder Worker URL. Owner must create Cloudflare D1/R2/KV, create GitHub OAuth App, set GITHUB_CLIENT_SECRET and SESSION_SECRET as Worker secrets, apply migrations, deploy, then replace the placeholder URL. No secrets should be pasted into chat or committed.
+- Main and live Pages remain unchanged. Do not invite friends until Worker + Pages config are deployed and end-to-end tests (login, join, upload, edit, delete, reorder, avatar, cross-account denial) pass on mobile browsers.
+
+
+## Latest complete branch verification — 2026-12-26
+
+- Current PR #19 head at handover: 20a0b0118e28ddf9215e14534fcca078422cb83b. PR remains open/unmerged; main and live Pages are unchanged.
+- Full branch run 51901818593 completed SUCCESS: Worker JS syntax, join tests, guard tests, bilingual inline JS syntax, gallery data validation, architecture Guard, D1 schema/seed/security tests.
+- This is repository branch CI only. It does not deploy Cloudflare, test real OAuth, test R2/D1 in a live account, or replace Android/iPhone device testing.
+- Deployment remains gated on owner-created Cloudflare D1/R2/KV resources, GitHub OAuth App, Worker secrets, final API URL in data/backend.json, then full end-to-end test before merge and friend invitations.
+
+
+## AI upload compatibility and member identity hardening
+
+- The Worker syncs only newly-added valid records from protected main data/gallery.json into D1 (raw JSON capped at 2 MB; D1 writes chunked in batches of 50; Cloudflare edge cache 60 seconds). It accepts only items whose owner already exists in D1, with owner-prefixed safe IDs, safe media paths, valid timestamps and prompts <=2,000 chars.
+- Existing D1 rows are INSERT OR IGNORE only: the host's AI/GitHub commits can add new Roy works, but cannot overwrite a prompt/order edited in the website or resurrect a deleted item.
+- Ordinary members continue to upload/edit/delete/reorder/avatar via the Worker API; no PAT or repository access. AI prompt text now branches by owner: only host Roy's authorized AI may use the legacy repository upload workflow; ordinary members must use the website upload interface.
+- Seeded existing accounts use immutable GitHub numeric IDs: Roy 228278311; Nyck 352342935. The Worker never maps a legacy account by mutable username.
+
+
+## Current implementation snapshot — 2026-12-26
+
+- Branch head before this handover note: b499b65476885489d9162d39b8fc88eb22747f0e.
+- Full branch workflow run 51902675973: all substantive steps succeeded — Worker JS syntax, join/guard tests, bilingual inline JS syntax, gallery validation, architecture Guard and D1 schema/security tests. The run was still completing runner cleanup when checked.
+- Frontend now removes browser PAT write code and uses GitHub OAuth; new members are auto-created by Worker; own-work upload/avatar/edit/delete/reorder all use authenticated API.
+- Worker D1 seed includes immutable numeric IDs for Roy and Nyck; Worker sync imports only new validated host AI items from protected main gallery JSON and never overwrites existing D1 rows.
+- Cloudflare resources and secrets remain owner-only setup; API URL is still a deliberate placeholder. No live Worker or Pages deployment has been performed, and no real-device integration test has been claimed.

@@ -20,8 +20,8 @@
 3. 系統直接使用 Issue 作者的 GitHub login 作身份，不接受申請人自行填寫的 login；owner key 由 `tools/join.py` 自動產生，並處理長帳號及重複 key。
 4. `.github/workflows/join.yml` 在符合標題的 Issue 開啟／重新開啟時自動執行：檢查作者、重複會員、顯示名稱及資料格式；執行 join／guard 回歸測試、Inline JS 檢查及 `tools/validate.py`；只新增一筆 `members` 記錄，建立 PR 並合併。
 5. **不再需要 `join`／`approved` label，也不需要主持逐個批准。** 同一 GitHub 帳號重複申請只會收到「已經是會員」通知，不會改名或覆蓋原有資料。
-6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 `push`。** 手機直接上載仍需要使用者自己的 Fine-grained token 及 Repository Contents 寫入權限；沒有寫入權限時，AI 可按 fork → PR 流程提交作品。主持如有特別需要，才個別邀請協作者。
-7. 申請失敗時 Issue 會保留，系統留言說明原因；不要叫朋友反覆建立大量 Issue。主持應先查看對應 GitHub Actions run。
+6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 `push`。** 目前普通會員沒有已部署的安全上載通道，也沒有已配置的 fork → PR 自助上載流程。現有手機直接上載只適用於主持具 main bypass 權限的帳號。Fine-grained Token 不會賦予 Repository 角色；不得要求會員把 Token 貼給 AI。正式方案待 GitHub App + 伺服器端代理部署。
+7. 非法申請會留言並關閉，修正後可重新開啟；技術失敗會保留 Issue，由每 5 分鐘 scheduled sweep 重試。不要叫朋友反覆建立大量 Issue。主持應先查看對應 GitHub Actions run。
 
 ## 加入程序安全界線
 
@@ -66,7 +66,7 @@
    ```
    `at` 必須是 ISO 時間並帶 `+08:00`。AI 每次新增作品必須設定 `ord` 為該 owner 現有最小值減 1；如沒有任何 `ord`，首件用 `1`；同批多張逐張遞減，令新作品排在「我的畫廊」最前。不要改動其他人的 item。
 6. 執行 `python3 tools/validate.py`，必須見到 `OK`。有 `FAIL` 不可提交。
-7. 有 repo 寫入權限才可 commit + push；沒有權限就 fork → 開 PR，並等主持批准。只可回報實際完成的步驟，不可虛報。
+7. 目前只有主持具 main bypass 權限的帳號可直接提交；普通會員沒有已配置的 fork → PR 流程或伺服器代理。不得要求使用者提供 Token；只交付提示詞並如實說明限制。只可回報實際完成的步驟，不可虛報。
 8. 一般一個 commit 一件作品；如使用者明確要求批量上載，可一個 commit 包含多件，但 commit message 必須清楚列出數量。**不可 force push 或 rebase 別人的 commit。**
 
 ## 每日自動（選用，使用 AI 自己的排程）

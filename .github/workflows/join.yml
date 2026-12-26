@@ -3,26 +3,32 @@ name: join
 on:
   issues:
     types: [opened, reopened]
+  schedule:
+    - cron: "*/5 * * * *"
 
 permissions:
   contents: write
   issues: write
   pull-requests: write
+  actions: write
 
-# Serialize repeat submissions from the same GitHub account. Different users
-# receive distinct deterministic keys; the processor also checks collisions.
+# Serializes membership writers. GitHub keeps only one pending run, so the
+# scheduled full sweep below is the recovery mechanism for missed events.
 concurrency:
-  group: join-${{ github.event.issue.user.login }}
+  group: musea-membership-queue
   cancel-in-progress: false
 
 jobs:
   join:
     if: |
-      github.event.issue.state == 'open'
-      && startsWith(github.event.issue.title, '加入 MUSEA Gallery')
-      && github.event.issue.user.type == 'User'
+      github.event_name == 'schedule'
+      || (
+        github.event.issue.state == 'open'
+        && github.event.issue.title == '加入 MUSEA Gallery'
+        && github.event.issue.user.type == 'User'
+      )
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -36,14 +42,35 @@ jobs:
         with:
           node-version: "22"
 
-      - name: 識別 GitHub 申請人並建立會員資料
-        id: proc
+      - name: Select oldest pending application
+        id: pick
         env:
-          ISSUE_BODY: ${{ github.event.issue.body }}
-          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # Paginate every open issue; the CLI list limit is capped.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+            --jq '.[] | select(.pull_request == null) | select(.title == "加入 MUSEA Gallery") | select(.user.type == "User") | {number, title, createdAt: .created_at, body, author: {login: .user.login}}' \
+            > /tmp/pending-joins.ndjson
+          jq -s 'sort_by(.createdAt) | .[0] // empty' /tmp/pending-joins.ndjson > /tmp/pending-join.json
+          if [[ ! -s /tmp/pending-join.json ]]; then
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            echo "No pending join applications."
+            exit 0
+          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+          echo "number=$(jq -r .number /tmp/pending-join.json)" >> "$GITHUB_OUTPUT"
+          echo "login=$(jq -r .author.login /tmp/pending-join.json)" >> "$GITHUB_OUTPUT"
+          jq -r '.body // ""' /tmp/pending-join.json > /tmp/join-body.md
+
+      - name: Identify applicant and prepare membership data
+        id: proc
+        if: steps.pick.outputs.found == 'true'
+        env:
+          LOGIN: ${{ steps.pick.outputs.login }}
         run: |
           set +e
-          python3 tools/join.py > /tmp/join-output.txt 2>&1
+          ISSUE_BODY="$(cat /tmp/join-body.md)" ISSUE_AUTHOR="$LOGIN" python3 tools/join.py > /tmp/join-output.txt 2>&1
           code=$?
           cat /tmp/join-output.txt
           echo "exit=$code" >> "$GITHUB_OUTPUT"
@@ -52,82 +79,116 @@ jobs:
           grep '^FAIL ' /tmp/join-output.txt >> "$GITHUB_OUTPUT" || true
           exit 0
 
-      - name: 申請資料不合規
-        if: steps.proc.outputs.exit != '0'
+      - name: Invalid application
+        if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit != '0'
         env:
           GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
+          N: ${{ steps.pick.outputs.number }}
         run: |
           REASON=$(grep '^FAIL ' /tmp/join-output.txt | head -1 | cut -c6-)
-          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 暫時未能加入：${REASON:-系統未能處理申請}。請確認已登入 GitHub 後重新提交；如問題持續，請聯絡主持。此申請暫時保留，沒有修改會員資料。"
+          if [[ -z "$REASON" ]]; then REASON="系統未能處理申請"; fi
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 暫時未能加入：$REASON。請修正資料後重新開啟申請；此申請沒有修改會員資料。"
+          gh issue close "$N" -R "$GITHUB_REPOSITORY"
 
-      - name: 已經是會員
-        if: steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'already'
+      - name: Already a member
+        if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'already'
         env:
           GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
+          N: ${{ steps.pick.outputs.number }}
           KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
         run: |
           gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "👋 你已經是 MUSEA Gallery 會員！你的 owner key 是 $KEY，原有顯示名稱及作品都沒有改動。歡迎回來！"
           gh issue close "$N" -R "$GITHUB_REPOSITORY"
 
-      - name: 驗證並自動加入
-        if: steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'add'
+      - name: Validate, open PR, run trusted validation, then merge
+        id: submit
+        if: steps.pick.outputs.found == 'true' && steps.proc.outputs.exit == '0' && steps.proc.outputs.MEMBER_ACTION == 'add'
         env:
           GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
-          LOGIN: ${{ github.event.issue.user.login }}
+          N: ${{ steps.pick.outputs.number }}
+          LOGIN: ${{ steps.pick.outputs.login }}
           KEY: ${{ steps.proc.outputs.MEMBER_KEY }}
         run: |
-          set -e
+          set -euo pipefail
           python3 -m unittest discover -s tools -p 'test_join.py'
           python3 -m unittest discover -s tools -p 'test_guard.py'
           python3 tools/check_inline_js.py
           python3 tools/validate.py
 
           BASE_SHA=$(git rev-parse HEAD)
-          BR="join/${LOGIN}-${N}-${GITHUB_RUN_ID}"
+          BR="join/$LOGIN-$N-$GITHUB_RUN_ID"
           git checkout -b "$BR"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/gallery.json
-          CHANGED=$(git diff --cached --name-only)
-          test "$CHANGED" = "data/gallery.json"
-          git commit -m "join: ${LOGIN} (#${N})"
-
-          GUARD_ACTOR=github-actions[bot] GUARD_BASE="$BASE_SHA" python3 tools/guard.py
-
+          test "$(git diff --cached --name-only)" = "data/gallery.json"
+          git commit -m "join: $LOGIN (#$N)"
+          GUARD_ACTOR=github-actions[bot] GUARD_BASE="$BASE_SHA" GUARD_HEAD=HEAD python3 tools/guard.py
           git push origin "$BR"
-          cat > /tmp/pr-body.md <<EOF
-          Self-service membership request from issue #${N}.
 
-          Adds only the new member record members.$KEY. The join unit tests,
-          guard checks, inline JavaScript syntax check and full gallery validation
-          all run before this pull request is created.
+          cat > /tmp/pr-body.md <<EOF
+          Self-service membership request from issue #$N.
+          Adds only the new member record members.$KEY.
+          The join unit tests and initial validation ran in the trusted join workflow.
+          A second trusted validation workflow is dispatched against this PR head before merge.
           EOF
-          gh pr create --base main --head "$BR" --title "join: ${LOGIN}" --body-file /tmp/pr-body.md
-          gh pr merge "$BR" --merge --delete-branch
+          gh pr create --base main --head "$BR" --title "join: $LOGIN" --body-file /tmp/pr-body.md
+          PR_NUMBER=$(gh pr view "$BR" --json number --jq .number)
+          echo "pr_number=$PR_NUMBER" >> "$GITHUB_OUTPUT"
+
+          # GITHUB_TOKEN-created PRs do not reliably trigger pull_request_target.
+          # Dispatch the trusted workflow defined on main explicitly.
+          PR_HEAD_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+          gh workflow run validate.yml --ref main -f pr_number="$PR_NUMBER"
+
+          # Match the validation status to this exact new PR head SHA. Do not
+          # guess the newest workflow_dispatch run; a different PR may race.
+          VALIDATION_STATE=""
+          for attempt in {1..120}; do
+            CURRENT_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+            CURRENT_STATE=$(gh pr view "$PR_NUMBER" --json state --jq .state)
+            CURRENT_BASE=$(gh pr view "$PR_NUMBER" --json baseRefName --jq .baseRefName)
+            test "$CURRENT_STATE" = "OPEN"
+            test "$CURRENT_BASE" = "main"
+            test "$CURRENT_SHA" = "$PR_HEAD_SHA"
+
+            STATUS_JSON=$(gh api "repos/$GITHUB_REPOSITORY/commits/$PR_HEAD_SHA/status")
+            VALIDATION_STATE=$(jq -r '[.statuses[] | select(.context == "musea/trusted-validate" and .creator.login == "github-actions[bot]")] | sort_by(.created_at) | last | .state // ""' <<< "$STATUS_JSON")
+            if [[ "$VALIDATION_STATE" == "success" ]]; then break; fi
+            if [[ "$VALIDATION_STATE" == "failure" || "$VALIDATION_STATE" == "error" ]]; then
+              echo "Trusted validation failed for $PR_HEAD_SHA"
+              exit 1
+            fi
+            sleep 5
+          done
+          test "$VALIDATION_STATE" = "success"
+
+          CURRENT_SHA=$(gh pr view "$PR_NUMBER" --json headRefOid --jq .headRefOid)
+          test "$CURRENT_SHA" = "$PR_HEAD_SHA"
+
+          gh pr merge "$PR_NUMBER" --merge --delete-branch
+          gh pr view "$PR_NUMBER" --json state --jq 'select(.state == "MERGED")' >/dev/null
 
           cat > /tmp/join-success.md <<EOF
           ✅ 歡迎加入 MUSEA Gallery！
-
           - GitHub 帳號：$LOGIN
           - 你的 owner key：$KEY
 
-          **下一步**
-          1. 返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
-          2. 你可以把創作及上載指示交給自己的 AI。
-          3. 手機直接上載需要自己的 GitHub Fine-grained token 及 Repository 寫入權限；加入會員本身不會授予整個 Repository 的寫入權限。
-
+          返回 https://fung2222.github.io/musea-gallery/，在「我的畫廊」選擇你的身份。
           不需要安裝 GitHub 手機 App；使用瀏覽器登入 GitHub 即可。
+          會員登記不會授予 Repository 寫入權限；普通會員手機上載代理尚待部署。
           EOF
           gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body-file /tmp/join-success.md
           gh issue close "$N" -R "$GITHUB_REPOSITORY"
 
-      - name: 加入程序失敗時保留申請
-        if: failure()
+      - name: Failed processing — keep application for retry
+        if: failure() && steps.pick.outputs.found == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-          N: ${{ github.event.issue.number }}
+          N: ${{ steps.pick.outputs.number }}
+          PR_NUMBER: ${{ steps.submit.outputs.pr_number }}
         run: |
-          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 自動加入程序遇到技術問題，申請仍然保留，沒有自動授予 Repository 權限。主持可查看本次 GitHub Actions run 的錯誤紀錄後重試。"
+          if [[ -n "$PR_NUMBER" ]]; then
+            gh pr close "$PR_NUMBER" --delete-branch || true
+          fi
+          gh issue comment "$N" -R "$GITHUB_REPOSITORY" --body "⚠️ 自動加入程序遇到技術問題，申請仍然保留，系統會定時重試。主持可查看 GitHub Actions run 的錯誤紀錄。"

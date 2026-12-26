@@ -3,34 +3,124 @@ name: validate
 on:
   push:
     branches: [main]
-  pull_request:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to validate using trusted main scripts
+        required: true
+        type: string
 
 permissions:
   contents: read
+  pull-requests: read
+  statuses: write
 
 jobs:
   gallery:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
+      # For pull_request_target this checks out the trusted base commit, never
+      # the PR merge ref. The scripts below therefore cannot be replaced by PR code.
       - uses: actions/checkout@v5
         with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
           fetch-depth: 0
+
+      - name: Fetch PR head as data only
+        if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "pull/${PR_NUMBER}/head:refs/remotes/pr/${PR_NUMBER}"
+          git worktree add "$RUNNER_TEMP/musea-pr" "refs/remotes/pr/${PR_NUMBER}"
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Inline JavaScript 語法檢查（Node）
-        run: python3 tools/check_inline_js.py
-      - name: Join + Guard 權限回歸測試
+
+      # Only trusted base workflows execute this job; PR head is never checked out as code.
+      - name: Join + Guard regression tests
         run: |
           python3 -m unittest discover -s tools -p 'test_join.py'
           python3 -m unittest discover -s tools -p 'test_guard.py'
-      - name: 驗證畫廊資料（validate.py）
-        run: python3 tools/validate.py
-      - name: 架構保護（guard.py）
+
+      - name: Select candidate worktree
+        id: target
+        shell: bash
         env:
-          GUARD_ACTOR: ${{ github.event.pull_request.user.login || github.actor }}
-          GUARD_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || inputs.pr_number }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request_target" ]]; then
+            echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
+            echo "base=${{ github.event.pull_request.base.sha }}" >> "$GITHUB_OUTPUT"
+            echo "head=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+            echo "actor=${{ github.event.pull_request.user.login }}" >> "$GITHUB_OUTPUT"
+          elif [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            PR_DATA="$(gh pr view "$PR_NUMBER" --json baseRefOid,headRefOid,author,state,baseRefName)"
+            test "$(jq -r .state <<< "$PR_DATA")" = "OPEN"
+            test "$(jq -r .baseRefName <<< "$PR_DATA")" = "main"
+            BASE_SHA=$(jq -r .baseRefOid <<< "$PR_DATA")
+            test "$(git rev-parse HEAD)" = "$BASE_SHA"
+            echo "root=$RUNNER_TEMP/musea-pr" >> "$GITHUB_OUTPUT"
+            echo "base=$BASE_SHA" >> "$GITHUB_OUTPUT"
+            echo "head=$(jq -r .headRefOid <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+            echo "actor=$(jq -r .author.login <<< "$PR_DATA")" >> "$GITHUB_OUTPUT"
+          else
+            echo "root=$GITHUB_WORKSPACE" >> "$GITHUB_OUTPUT"
+            echo "base=${{ github.event.before }}" >> "$GITHUB_OUTPUT"
+            echo "head=${{ github.sha }}" >> "$GITHUB_OUTPUT"
+            echo "actor=${{ github.actor }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify fetched PR head matches the requested commit
+        if: github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch'
+        env:
+          MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
+          EXPECTED_HEAD: ${{ steps.target.outputs.head }}
+        run: |
+          ACTUAL_HEAD=$(git -C "$MUSEA_WORKTREE" rev-parse HEAD)
+          test "$ACTUAL_HEAD" = "$EXPECTED_HEAD"
+
+      - name: Inline JavaScript syntax check (trusted parser)
+        env:
+          MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
+        run: python3 tools/check_inline_js.py
+
+      - name: Gallery data validation (trusted validator)
+        env:
+          MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
+        run: python3 tools/validate.py
+
+      - name: Architecture and ownership guard (trusted base version)
+        env:
+          MUSEA_WORKTREE: ${{ steps.target.outputs.root }}
+          GUARD_ACTOR: ${{ steps.target.outputs.actor }}
+          GUARD_BASE: ${{ steps.target.outputs.base }}
+          GUARD_HEAD: ${{ steps.target.outputs.head }}
         run: python3 tools/guard.py
+
+      - name: Publish trusted validation status on PR head
+        if: always() && (github.event_name == 'pull_request_target' || github.event_name == 'workflow_dispatch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_HEAD: ${{ steps.target.outputs.head }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [[ -z "$PR_HEAD" ]]; then
+            echo "No PR head SHA; no commit status published."
+            exit 0
+          fi
+          STATE=success
+          if [[ "$JOB_STATUS" != "success" ]]; then STATE=failure; fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/statuses/$PR_HEAD" \
+            -f state="$STATE" \
+            -f context="musea/trusted-validate" \
+            -f description="Trusted base validation: $JOB_STATUS"

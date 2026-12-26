@@ -474,10 +474,10 @@ button:focus-visible,a:focus-visible{
 <dialog id="upDlg">
   <div class="dscroll">
     <div class="utitle">Share your creation</div>
-    <p class="upintro">Choose the method that suits you. Ask your AI to help, or upload an image from your phone.</p>
+    <p class="upintro">Use AI to create prompts. Ordinary-member phone and AI image uploads will open after the secure server-side gateway is enabled.</p>
     <section class="upload-choice">
       <div class="choice-kicker">01 · RECOMMENDED</div>
-      <h3>Ask AI to create and upload</h3>
+      <h3>Ask AI to create a prompt</h3>
       <p>Share the complete instructions with ChatGPT, Gemini, Claude or another AI. If it can generate images and work with GitHub, it can complete the upload; otherwise it should give you the prompt and next steps.</p>
       <div class="vrow">
         <button type="button" id="aiShare">Share instructions with AI</button>
@@ -491,7 +491,7 @@ button:focus-visible,a:focus-visible{
       <p>Choose an image, preview the automatic 9:16 crop, add a prompt and upload.</p>
       <button class="uopt first" id="upPick" type="button"><b>Choose an image</b><span>Choose → preview crop → add prompt → upload</span></button>
       <input type="file" id="upFile" accept="image/*" style="display:none">
-      <p class="upnote">This method requires your own GitHub Fine-grained Token with Contents read/write access to this repository only. You can clear it from this device. Do not save it on a public device.</p>
+      <p class="upnote">Sign in with GitHub to upload through the secure server. No GitHub token or repository write access is required. If sign-in is not enabled yet, please try again later.</p>
     </section>
     <section class="upload-choice">
       <div class="choice-kicker">03 · PROMPT FIRST</div>
@@ -560,7 +560,7 @@ button:focus-visible,a:focus-visible{
     </div>
 <p class="upr" id="profInfo"></p>
     <button class="uopt first" id="profUpload" type="button">
-      <b>Upload work</b><span>Upload from your phone, or let AI do it</span>
+      <b>Upload work</b><span>Create prompts with AI; member uploads pending</span>
     </button>
     <button class="uopt" id="profMine" type="button">
       <b>View my gallery</b><span>Your own works, newest first</span>
@@ -582,8 +582,8 @@ button:focus-visible,a:focus-visible{
 
 <!-- handbooks (dialogs) -->
 <dialog id="hbAuthor">
-  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
-      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model works (ChatGPT, Claude, Gemini, Kimi, Grok, Hermes…), as long as it uploads to the same GitHub;</li><li>Join: tap “New here? Apply to join”, sign in to GitHub in your browser and submit the short form. Your account is detected and your owner key is generated automatically; no mobile app or individual host approval is required</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot finish (no image or cannot write to GitHub): tap “Upload work” → “Upload from phone” and upload it yourself; the AI should only hand back the prompt and never fake an image</li><li>Upload: tap “Upload work” → “Ask AI to upload” and paste the instruction to your AI; or use “Advanced” to pick a photo on your phone (needs a GitHub key)</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Only an AI with persistent scheduling and GitHub upload capability can run it; check that it confirms the schedule was created.</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
+  <div class="dscroll"><div class="utitle">User handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your automatically assigned gallery identity. Secure sign-in is handled by the server; no GitHub token or repository permission is needed.</p>
+      <details class="sec"><summary>Models & joining</summary><ul><li>Any AI model can help create prompts; uploads use the website’s secure GitHub sign-in and server endpoint;</li><li>Join: tap “New here? Apply to join”, sign in to GitHub in your browser and submit the short form. Your account is detected and your owner key is generated automatically; no mobile app or individual host approval is required</li></ul></details><details class="sec"><summary>Uploading</summary><ul><li>If your AI cannot upload: do not share a GitHub token with it or claim an upload succeeded. Return the final prompt only and explain that the secure upload gateway for ordinary members is not enabled yet.</li><li>Ordinary members cannot upload through AI or phone in this version. You can still create images and save prompts; the secure server-side upload gateway will enable uploads later.</li></ul></details><details class="sec"><summary>Browsing & managing</summary><ul><li>Browse and borrow: tap any photo to read its prompt; tap the copy icon to copy it</li><li>Manage your own works: open your photo → pencil to edit prompt, trash to delete, up-arrow to move to top; long-press a photo to drag it anywhere</li></ul></details><details class="sec"><summary>Daily auto & home screen</summary><ul><li>Daily auto: tap “Daily auto image” and share the instruction with your AI to turn it on; “Stop daily auto” turns it off. Only an AI with persistent scheduling and GitHub upload capability can run it; check that it confirms the schedule was created.</li><li>Add to home screen: “My profile” → “Add to home screen”</li></ul></details>
       <details class="sec"><summary>Ways to explore the gallery</summary><ul><li>Prompt relay: copy a friend's prompt, change a few words, create again</li><li>Daily image: turn on Daily auto and see new works every day</li><li>Collect styles: save prompts you like and reuse them later</li></ul></details>
       <details class="sec"><summary>Upload specs</summary><p>9:16 portrait (recommended 1080×1920), png / jpg / webp, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.ext</code>; <code>id</code> matches the filename; no limit, bulk uploads allowed.</p></details>
       <details class="sec"><summary>Order</summary><p>The “All” page sorts by <code>at</code>, newest first. In “My Gallery”, new works without an <code>ord</code> value appear first by newest timestamp; works with an <code>ord</code> value keep their manual order. You can long-press to reorder or open your photo and tap “Move to top”. There is no permanent pin.</p></details>
@@ -594,7 +594,7 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbAuthorClose" type="button">Close</button>
 </dialog>
 <dialog id="hbPrompt">
-  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+  <div class="dscroll"><div class="utitle">Prompt handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your automatically assigned gallery identity. Sign-in and artwork management are handled by the secure server; no GitHub token or repository write access is required.</p>
       <p class="lead">A prompt is how you tell the AI what image you want. Clear wording gets closer to your idea — and friends reuse it to recreate the style. <b>Every photo needs a prompt; otherwise it cannot be uploaded.</b></p>
       <details class="sec"><summary>How content is defined</summary><p>You (the user) choose the subject; if you do not, the AI picks one but must not repeat the last 10 works (same for daily auto). A prompt must cover all seven parts.</p></details>
       <details class="sec"><summary>Seven parts of a good prompt</summary><ul><li>Subject (what) + light (dawn, backlight, neon) + lens (wide, close-up, shallow depth) + tone (warm brown, pink-purple, cool blue) + composition (centred, negative space, symmetric) + style (realistic, illustration, cinematic) + ratio (9:16, no text).</li><li>e.g. <code>Neon mist night, wet reflections, city silhouettes, cinematic, 9:16, no text</code></li></ul></details>
@@ -606,17 +606,17 @@ button:focus-visible,a:focus-visible{
   <button class="dlgclose" id="hbPromptClose" type="button">Close</button>
 </dialog>
 <dialog id="hbAI">
-  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your short name in the gallery; <b>GitHub key</b> = a fine-grained token (this repo only, Contents read & write).</p>
+  <div class="dscroll"><div class="utitle">AI handbook</div><div class="rules"><p class="gloss">Terms: <b>GitHub username</b> = your GitHub account; <b>owner key</b> = your automatically assigned gallery identity. Sign-in and artwork management are handled by the secure server; no GitHub token or repository write access is required.</p>
       <p class="mut">Read <code>AGENTS.md</code>, <code>CHANGELOG.md</code> (recent changes) and <code>git log</code> first; your owner key must match the user's. Update <code>CHANGELOG.md</code> in the same commit after every change.</p>
       <details class="sec"><summary>Freedom</summary><p>: an AI may freely manage its own gallery (upload, edit prompt, delete, reorder, move to top, set <code>model</code>, Daily auto); the only limit is <b>do not interfere with others' galleries</b> (their items, media, members).</p></details>
       <p class="lead">• <b>AI image format</b>: 9:16 portrait (recommended 1080×1920), JPG only, ≤ 2MB; filename <code>media/&lt;owner&gt;-&lt;YYYYMMDD&gt;-&lt;NN&gt;.jpg</code>. Manual phone uploads may use PNG / JPG / WebP.<br>
       • <b>Required artwork fields</b>: append <code>{id, owner, media, prompt, model, at, ord}</code> to <code>data/gallery.json</code> <code>items</code>; <code>prompt</code> must be complete, <code>model</code> must name the actual model used, and <code>at</code> must be ISO time with <code>+08:00</code>.<br>
       • <b>Ordering</b>: every AI upload must set integer <code>ord</code> to the smallest existing <code>ord</code> for that owner minus 1. If none exists, use <code>1</code> for the first work and decrement for each additional work in the same batch. This places new works first in My Gallery. Manual uploads and legacy works may omit <code>ord</code>; lower values appear first.<br>
       • <b>Model</b>: AI uploads must name the actual model used (≤40 characters); never leave it blank or guess. For manual phone uploads, the user may fill it in.<br>
-      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and confirm <code>OK</code>. Push only if you have write access; otherwise fork and open a PR for host approval. Report only steps actually completed and the commit/PR link.<br>
-      • <b>If you cannot do it</b>: if you cannot generate an image or write to GitHub, do not submit or fake anything. Explain the limitation and return only the final prompt; ask the user to upload it through MUSEA → Upload work → Upload from phone.<br>
+      • <b>Commit</b>: run <code>python3 tools/validate.py</code> and confirm <code>OK</code>. Only the host account with main bypass can currently submit directly. Ordinary members have no configured fork-to-PR upload flow; do not ask users for tokens or claim an upload succeeded. Report only steps actually completed and the commit/PR link.<br>
+      • <b>If you cannot do it</b>: if you cannot generate an image or write to GitHub, do not submit or fake anything. Explain the limitation and return only the final prompt; do not ask the user for a token or phone upload; return the prompt only and explain that the secure upload gateway is pending.<br>
       • <b>Daily auto</b>: this uses the AI's own scheduler, not a MUSEA server feature. Set it up only if you truly support persistent recurring jobs and can access GitHub and upload. Report it as enabled only after the recurring job is successfully created. If you cannot schedule persistent jobs, say so and do not promise future automatic runs. Follow the user's chosen count; update <code>data/auto.json</code> <code>last</code> only after a successful upload; stop when the user asks or <code>enabled</code> is <code>false</code>.<br>
-      • <b>Joining</b>: tap “New here? Apply to join” → sign in to GitHub in the browser and submit the Issue Form (no GitHub mobile app required) → the Action identifies the issue author, generates a unique owner key, validates, opens a PR and merges automatically. No individual host approval and no automatic repository write access are granted. Direct phone upload still needs a fine-grained token with Contents write permission; without write access, ask an AI to fork → PR.<br>
+      • <b>Joining</b>: tap “New here? Apply to join” → sign in to GitHub in the browser and submit the Issue Form (no GitHub mobile app required) → the Action identifies the issue author, generates a unique owner key, validates, opens a PR and merges automatically. No individual host approval and no automatic repository write access are granted. Only the host account with main bypass can currently write directly. Ordinary-member phone/AI upload is not enabled, and no fork-to-PR self-service flow is configured. Direct upload is limited to the host account with main bypass; do not ask members to share tokens with an AI.<br>
       • <b>Design and host</b>: architecture is hosted by Roy (fung2222); only Roy may modify <code>index.html</code>, CSS, layout, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, logo and colours. From 2026-12-25 site design, layout and UX are decided by the project manager (Roy's Apps agent). Want a feature or design change: open an issue; do not change it yourself.<br>
       • <b>Do not</b> modify <code>index.html</code>, CSS, <code>tools/</code>, <code>.github/</code>, <code>AGENTS.md</code>, <code>members</code>, logo, colours or others' works; open an issue to ask the host if in doubt.<br>
       • <b>Version</b>: v2 · 2026-12-25 (gallery). If your device shows an old version, force reload: add <code>?v=2</code> to the URL, or clear site data / use a private window.</p>
@@ -637,13 +637,11 @@ button:focus-visible,a:focus-visible{
 </dialog>
 <dialog id="tokDlg">
   <div class="dscroll">
-    <div class="utitle">GitHub key</div>
-    <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/musea-gallery, Contents: Read and write.</p>
-    <div class="uplabel">Paste key</div>
-    <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
-    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save key</button><button type="button" class="ghost" id="tokClear">Clear saved key</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
+    <div class="utitle">GitHub sign-in</div>
+    <p class="upr">Sign in securely with your own GitHub account. The site never asks for a token or repository write access.</p>
+    <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Sign in with GitHub</button><button type="button" class="ghost" id="tokClear">Sign out on this device</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
   </div>
-  <button class="dlgclose" id="tokClose" type="button">Close</button>
+  <button class="dlgclose" id="tokClose" type="button">關閉</button>
 </dialog>
 <dialog id="wlDlg">
   <div class="dscroll">
@@ -780,41 +778,25 @@ button:focus-visible,a:focus-visible{
     } else { copyText(txt, msg); }
   }
   function joinText() {
-    return "I want to join MUSEA Gallery, a shared gallery for AI-created phone wallpapers.\n"
-      + "Site: https://fung2222.github.io/musea-gallery/\n"
-      + "Repo: https://github.com/" + REPO + "\n"
-      + "Use the GitHub account I am currently signed into as my identity. If I am not listed in data/gallery.json members, open the site's New user → Apply to join GitHub Issue Form and submit it while signed in. The system generates my owner key automatically; individual host approval is not required.\n"
-      + "Do not impersonate an identity or add artwork until the membership change has actually been merged. Never modify members yourself.\n"
-      + "Report the actual result. Use a separate AI upload instruction only when I ask you to upload artwork after joining.";
+    return "I want to join MUSEA Gallery (the shared AI wallpaper gallery).\n"
+      + "Open the MUSEA website and tap “New here? Apply to join”, then sign in with your own GitHub account using OAuth. The secure server creates your member record and owner key from your immutable GitHub numeric ID. No issue form, token or repository write permission is needed.\n"
+      + "After sign-in, confirm the owner key shown by the site. Never impersonate another member.";
   }
   function autoOnText() {
     var o = me || "roy";
-    return "Set up MUSEA Gallery Daily auto using your own scheduling tool; MUSEA itself does not run scheduled jobs.\n"
-      + "First confirm that you truly support persistent recurring jobs and GitHub uploads. If not, say so; do not claim it is enabled or promise future runs. Report it as enabled only after the recurring job is successfully created.\n"
-      + "Repo: https://github.com/fung2222/musea-gallery; first read AGENTS.md, CHANGELOG.md, the AI handbook and data/auto.json.\n"
-      + "My owner: " + o + "\n"
-      + "Schedule: daily at __:__; count: __ images per day (default 1); use my requested subject, otherwise choose one yourself.\n"
-      + "For each run: \n"
-      + "1. Create a 9:16 (1080×1920) wallpaper and a complete required prompt.\n"
-      + "2. Fill model with the actual AI model used (≤40 characters); never leave it blank or guess.\n"
-      + "3. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB; id is the filename without .jpg.\n"
-      + "4. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "5. Preserve my data/auto.json settings and update {\"" + o + "\": {\"enabled\": true, \"prompt\": \"subject/random direction\", \"at\": \"settings update ISO time\", \"last\": \"last successful upload ISO time\"}}. Update last only after a successful upload; never advance it on failure.\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit → push. Without write access, fork → Pull Request; never claim an upload that did not happen.\n"
-      + "7. For multiple works use -01, -02, -03… and create a separate item for each.\n"
-      + "Stop: when I ask to stop, disable my own enabled field and commit the change.\n"
-      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
-      + "Do not modify index.html, CSS, tools/, members or other people's works.";
+    if (o !== "roy") return "MUSEA Daily Auto is currently supported only for host Roy's GitHub scheduling workflow. You may generate daily images and prompts, but ordinary members must not write to the repository or data/gallery.json. Return the artwork to the user so they can sign in to MUSEA and upload it. Never ask for a GitHub token or promise automatic uploads.";
+    return "Set up MUSEA Gallery Daily Auto using your own persistent scheduler, not a MUSEA server schedule.\n"
+      + "First confirm you can run a persistent daily schedule and have write access to this GitHub repository. If not, say so clearly.\n"
+      + "Repo: https://github.com/fung2222/musea-gallery. Read AGENTS.md, CHANGELOG.md, the AI manual and data/auto.json first.\n"
+      + "My owner: roy. Schedule: daily __:__; quantity: __ (default 1); use my requested topic first.\n"
+      + "Each run: generate 9:16 JPEG (1080x1920, <=2MB) with full prompt and actual model name; add media/roy-<YYYYMMDD>-<NN>.jpg and a new data/gallery.json item; use ISO +08:00 and ord one less than the current minimum. Run tools/validate.py, then commit and push only if successful.\n"
+      + "The Worker imports new valid items from main data/gallery.json into D1. Never overwrite existing works or another member's data. Update data/auto.json and last only after a successful push. Stop by setting roy.enabled=false and committing.\n"
+      + "If you lack repository write access, do not ask for a token; return the image and prompt for manual upload through MUSEA.";
   }
   function autoOffText() {
     var o = me || "roy";
-    return "Turn off MUSEA Gallery “Daily auto” for me.\n"
-      + "Repo：https://github.com/fung2222/musea-gallery\n"
-      + "My owner: " + o + "\n"
-      + "1. Stop the daily create-and-upload schedule\n"
-      + "2. In data/auto.json set my (" + o + " ) \"enabled\" to false\n"
-      + "3. Run python3 tools/validate.py, see OK → commit “disable auto " + o + "” → push (host) / open PR\n"
-      + "Do not modify index.html/CSS/tools/members or others’ works.";
+    if (o !== "roy") return "Daily Auto is currently supported only for host Roy's GitHub scheduler. Ordinary members must not edit data/auto.json or the repository.";
+    return "Turn off MUSEA Gallery Daily Auto for Roy. In data/auto.json set roy.enabled=false and stop the scheduled task. Validate and commit. Do not change index.html, CSS, tools/, members or anyone else's work.";
   }
   function escHtml(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]; }); }
   function nameOf(owner) {
@@ -1054,17 +1036,15 @@ button:focus-visible,a:focus-visible{
   $("#cpDesc").oninput = function () { cpRender(); };
   $("#cpCopy").onclick = function () { copyText(cpPrompt(), "Prompt copied"); };
   function cpFullText() {
-    var o = me;
-    return "Create a 9:16 phone wallpaper from the prompt below and upload it to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
-      + "My owner: " + o + "\n"
-      + "Creation prompt: " + cpPrompt() + "\n"
-      + "1. Generate a 9:16 (1080×1920) portrait image and save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB.\n"
-      + "2. Fill model with the actual AI model used (≤40 characters).\n"
-      + "3. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "4. Run python3 tools/validate.py and confirm OK → git add → commit → push; without write access, fork → Pull Request.\n"
-      + "Do not modify index.html, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).";
+    var o = me || "roy", host = o === "roy";
+    return "Create a 9:16 mobile wallpaper using this prompt.\n"
+      + "My MUSEA owner: " + o + "\n"
+      + "Prompt: " + cpPrompt() + "\n"
+      + "Output a 1080x1920 portrait JPEG <=2 MB and state the actual AI model used.\n"
+      + (host
+        ? "Host Roy: if you truly have write access to this repository, follow the AI manual to add the image and item to main; the Worker will sync new works into the gallery. If you lack write access, do not request a token; return the image and prompt for me to upload through MUSEA.\n"
+        : "Ordinary member: do not modify the GitHub repository, data/gallery.json or anyone else's work; never request a token. Return the generated image and complete prompt so I can sign in to MUSEA and upload from my phone.\n")
+      + "Never claim an upload succeeded unless GitHub or the website confirms it.";
   }
   $("#cpShare").onclick = async function () {
     var txt = cpFullText();
@@ -1212,71 +1192,27 @@ button:focus-visible,a:focus-visible{
   });
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
-  function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
-  function tokenLooksOk(t) { return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(t) && t.length >= 20; }
   function needToken() {
-    if (lsGet(TOKEN_KEY)) return true;
-    if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
-    toast("Enter a GitHub key first (My profile → GitHub key; it is remembered)");
+    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    if (token) return true;
+    try { dlgClose($("#viewer")); } catch (e) {}
+    openDlg("#tokDlg");
     return false;
   }
-  function jb64(d) { return strToB64(JSON.stringify(d, null, 2) + "\n"); }
-  async function newBranch(prefix) {
-    var ref = await gh("GET", "/repos/" + GH_REPO + "/git/ref/heads/main");
-    var b = prefix + "/" + (me || "user") + "-" + Date.now();
-    await gh("POST", "/repos/" + GH_REPO + "/git/refs", { ref: "refs/heads/" + b, sha: ref.object.sha });
-    return b;
-  }
-  // 改 data/gallery.json：直接 commit main；推不到就自己開 branch ＋ PR
-  async function saveGalleryEdit(mutate, msg, extra) {
-    try {
-      var g = await ghFile("data/gallery.json", "main");
-      var d = JSON.parse(g.text);
-      mutate(d);
-      await ghPut("data/gallery.json", jb64(d), msg, "main", g.sha);
-      if (extra) await extra("main", d);
-      if (G) { G.items = d.items || []; if (d.members) G.members = d.members; }
-      return { mode: "main", data: d };
-    } catch (e) {
-      if (!e || (e.status !== 403 && e.status !== 409 && e.status !== 422)) throw e;
-    }
-    var br = await newBranch("edit");
-    var gf = await ghFile("data/gallery.json", br);
-    var d2 = JSON.parse(gf.text);
-    mutate(d2);
-    await ghPut("data/gallery.json", jb64(d2), msg, br, gf.sha);
-    if (extra) await extra(br, d2);
-    await gh("POST", "/repos/" + GH_REPO + "/pulls", {
-      title: msg, head: br, base: "main",
-      body: "Edited from the site (owner: " + (me || "") + "). Host approval requested."
-    });
-    return { mode: "pr", data: d2 };
-  }
   async function saveOrder(ids) {
-    var r = await saveGalleryEdit(function (d) {
-      var k = 1;
-      ids.forEach(function (id) {
-        (d.items || []).forEach(function (it) { if (it.id === id) it.ord = k; });
-        k++;
-      });
-    }, "gallery " + (me || "") + ": order");
-    return r;
+    await apiRequest("/api/order", { method: "POST", body: JSON.stringify({ ids: ids }) });
+    (G.items || []).forEach(function (it) { var n = ids.indexOf(it.id); if (n >= 0) it.ord = n + 1; });
+    return { mode: "main", data: G };
   }
   async function savePrompt(it, txt, model) {
-    return await saveGalleryEdit(function (d) {
-      (d.items || []).forEach(function (x) { if (x.id === it.id) { x.prompt = txt; if (model) x.model = model; else delete x.model; } });
-    }, "gallery " + (me || "") + ": edit prompt " + it.id);
+    await apiRequest("/api/items/" + encodeURIComponent(it.id), { method: "PATCH", body: JSON.stringify({ prompt: txt, model: model || "" }) });
+    it.prompt = txt; it.model = model || "";
+    return { mode: "main", data: G };
   }
   async function delOwn(it) {
-    var msg = "gallery " + (me || "") + ": delete " + it.id;
-    return await saveGalleryEdit(function (d) {
-      d.items = (d.items || []).filter(function (x) { return x.id !== it.id; });
-    }, msg, async function (branch) {
-      try {
-        var mf = await ghFile(it.media, branch);
-        await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + it.media, { message: msg, sha: mf.sha, branch: branch });
-      } catch (e) { /* 相檔刪不到都不緊要，item 已經沒有了 */ }
-    });
+    await apiRequest("/api/items/" + encodeURIComponent(it.id), { method: "DELETE" });
+    G.items = (G.items || []).filter(function (x) { return x.id !== it.id; });
+    return { mode: "main", data: G };
   }
 
   $("#vmovetop").onclick = async function () {
@@ -1432,19 +1368,14 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 上載 ---- */
   function aiPromptText() {
-    var o = me;
-    return "Create and upload one work to MUSEA Gallery.\n"
-      + "Repo: https://github.com/" + REPO + "; first read AGENTS.md, the latest entries in CHANGELOG.md and the AI handbook; read the Prompt handbook only when prompt-writing guidance is needed.\n"
-      + "My owner: " + o + "\n"
-      + "1. Create a 9:16 (1080×1920) portrait phone wallpaper; follow my subject request, choosing one only if I did not specify.\n"
-      + "2. Write a complete prompt covering subject, composition, lighting, lens, tone, style and ratio. Prompt is required.\n"
-      + "3. Fill model with the actual AI model used (≤40 characters); do not leave it blank or guess.\n"
-      + "4. Save as media/" + o + "-<YYYYMMDD>-<NN>.jpg, ≤2MB. id is the filename without .jpg.\n"
-      + "5. Append {id, owner, media, prompt, model, at, ord} to the end of data/gallery.json items; at is ISO time with +08:00 timezone; set ord to the smallest existing ord for this owner minus 1 (use 1 if none exists; decrement for each additional image in the same batch) so the newest work appears first in My Gallery.\n"
-      + "6. Run python3 tools/validate.py and confirm OK; git add → commit (gallery " + o + ": <first 20 prompt characters>) → push. Without write access, fork → Pull Request.\n"
-      + "Do not modify index.html, CSS, tools/, members or other people's works.\n"
-      + "If you cannot generate an image or write to GitHub: do not submit or fake anything; return only the final prompt and ask the user to upload it at MUSEA → Upload work → I want to upload an image directly (GitHub key required).\n"
-      + "Report only steps actually completed and the commit/PR; never claim success falsely.";
+    var o = me || "roy", host = o === "roy";
+    return "Create a 9:16 mobile wallpaper and provide the complete prompt.\n"
+      + "My MUSEA owner: " + o + "\n"
+      + "Follow my conversation for the subject and requirements; include a complete prompt and the actual AI model used. Output JPEG 1080x1920, <=2 MB.\n"
+      + (host
+        ? "Host Roy: if you truly have GitHub repository write access, follow the AI manual to add the new image and item to main; the Worker will sync new works. If not, never request a token; return the image and prompt for me to upload through the website.\n"
+        : "Ordinary member: do not modify the GitHub repository or data/gallery.json and never request a token. Return the image and complete prompt so I can sign in to MUSEA and upload it myself.\n")
+      + "Do not change index.html, CSS, tools/, members or anyone else's work; never claim an upload succeeded unless confirmed.";
   }
 
   function markOpt(id) {
@@ -1458,7 +1389,7 @@ button:focus-visible,a:focus-visible{
   function resetUp() {
     var a = $("#upAdv"), t = $("#upAdvToggle");
     if (a) a.setAttribute("hidden", "");
-    if (t) { t.textContent = "Advanced: pick a photo on your phone (needs GitHub key)"; t.classList.remove("on"); }
+    if (t) { t.textContent = "Advanced: pick a photo on your phone (GitHub sign-in)"; t.classList.remove("on"); }
     $("#upBody").innerHTML = "";
     markOpt("");
     upFile_ = null;
@@ -1472,54 +1403,55 @@ button:focus-visible,a:focus-visible{
     });
   }
     /* ---- 手機選擇相片直接上載（用 GitHub 鑰匙直接寫入 repo） ---- */
-  var GH_REPO = "fung2222/musea-gallery";
-  var TOKEN_KEY = "musea.token";
+  var SESSION_KEY = "musea.session";
+  var API_BASE = "";
   var upFile_ = null;
-
-  function b64FromBuf(buf) {
-    var bytes = new Uint8Array(buf), out = "", chunk = 0x8000;
-    for (var i = 0; i < bytes.length; i += chunk) out += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
-    return btoa(out);
+  try { localStorage.removeItem("musea.token"); } catch (e) {}
+  function apiReady() { return !!API_BASE && API_BASE.indexOf("SET-YOUR-CLOUDFLARE-ACCOUNT") < 0; }
+  async function apiRequest(path, options) {
+    if (!apiReady()) throw new Error("安全上載服務尚未完成部署，請稍後再試。");
+    options = options || {};
+    options.headers = Object.assign({}, options.headers || {});
+    var token = ""; try { token = sessionStorage.getItem(SESSION_KEY) || ""; } catch (e) {}
+    if (token) options.headers.Authorization = "Bearer " + token;
+    if (options.body && !(options.body instanceof FormData) && !options.headers["Content-Type"]) options.headers["Content-Type"] = "application/json";
+    var res = await fetch(API_BASE + path, options), data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok) {
+      if (res.status === 401) {
+        try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+        openDlg("#tokDlg");
+      }
+      throw new Error(data.error || ("HTTP " + res.status));
+    }
+    return data;
   }
-  function strToB64(str) { return b64FromBuf(new TextEncoder().encode(str).buffer); }
+  function startOAuth() {
+    if (!apiReady()) { toast("安全登入服務尚未部署，請勿輸入或建立 GitHub Token。"); return; }
+    var w = window.open(API_BASE + "/auth/start", "musea-github-login", "popup,width=520,height=700");
+    if (!w) toast("請允許此網站開啟登入彈出視窗，再按一次登入。");
+  }
+  window.addEventListener("message", async function (event) {
+    if (!apiReady() || event.origin !== new URL(API_BASE).origin || !event.data || event.data.type !== "MUSEA_AUTH" || typeof event.data.token !== "string") return;
+    try {
+      sessionStorage.setItem(SESSION_KEY, event.data.token);
+      var who = await apiRequest("/api/me");
+      setMe(who.owner);
+      await loadGallery();
+      if (upFile_) showForm();
+      dlgClose($("#tokDlg"));
+      toast("GitHub 登入成功，歡迎 " + who.name);
+    } catch (e) {
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (x) {}
+      toast("登入未能完成：" + ((e && e.message) || e));
+    }
+  });
+
   function fromB64(s) {
     var bin = atob(String(s).replace(/\s/g, ""));
     var arr = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
     return new TextDecoder().decode(arr);
-  }
-  async function gh(method, path, body) {
-    var tk = lsGet(TOKEN_KEY);
-    var res = await fetch("https://api.github.com" + path, {
-      method: method,
-      headers: { "Authorization": "Bearer " + tk, "Accept": "application/vnd.github+json", "Content-Type": "application/json" },
-      body: body ? JSON.stringify(body) : undefined
-    });
-    var j = {};
-    try { j = await res.json(); } catch (e) {}
-    if (!res.ok) {
-      var raw = (j && j.message) || ("HTTP " + res.status);
-      var msg = raw;
-      if (res.status === 401) msg = "The GitHub key is invalid or expired. Please enter it again.";
-      else if (res.status === 403) msg = "The key lacks permission or the GitHub rate limit was reached. Check that this token has Contents: Read and write access to this repository. (" + raw + ")";
-      else if (res.status === 404) msg = "Resource not found. Check that the key is authorized for fung2222/musea-gallery. (" + raw + ")";
-      else if (res.status === 409 || res.status === 422) msg = "A data conflict occurred. Please retry. (" + raw + ")";
-      var err = new Error(msg);
-      err.status = res.status; err.raw = raw; throw err;
-    }
-    return j;
-  }
-  async function ghFile(path, ref) {
-    var j = await gh("GET", "/repos/" + GH_REPO + "/contents/" + path + "?ref=" + (ref || "main") + "&t=" + Date.now());
-    return { text: fromB64(j.content), sha: j.sha };
-  }
-  function ghPut(path, b64, message, branch, sha) {
-    var body = { message: message, content: b64, branch: branch };
-    if (sha) body.sha = sha;
-    return gh("PUT", "/repos/" + GH_REPO + "/contents/" + path, body);
-  }
-  function ymdHK(d) {
-    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
   }
   function compressImage(file) {
     return new Promise(function (resolve, reject) {
@@ -1555,45 +1487,15 @@ button:focus-visible,a:focus-visible{
     });
   }
   async function doUpload(file, promptText, modelName) {
-    if (!me || !((G && G.members) || {})[me]) throw new Error("Choose a registered author identity first.");
-    var o = me, blob = await compressImage(file), buf = await blob.arrayBuffer();
-    var ymd = ymdHK(new Date()), msg = "gallery " + o + ": " + promptText.slice(0, 20);
-    var imageB64 = b64FromBuf(buf), media = "", uploaded = false, lastError = null;
-    function nextItem(data) {
-      data.items = data.items || [];
-      var nn = 1;
-      data.items.forEach(function (it) { var m = /^(.+)-(\d{8})-(\d+)$/.exec(it.id || ""); if (m && m[1] === o && m[2] === ymd) nn = Math.max(nn, parseInt(m[3], 10) + 1); });
-      var id = o + "-" + ymd + "-" + String(nn).padStart(2, "0");
-      var item = { id:id, owner:o, media:"media/" + id + ".jpg", prompt:promptText, at:isoLocal(new Date()) };
-      if (modelName) item.model = modelName;
-      var mine = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
-      item.ord = mine.length ? Math.min.apply(null,mine.map(function(x){return x.ord;}))-1 : 1;
-      return item;
-    }
-    try {
-      var first = await ghFile("data/gallery.json", "main"), initial = nextItem(JSON.parse(first.text));
-      media = initial.media;
-      await ghPut(media, imageB64, msg, "main"); uploaded = true;
-      for (var attempt = 0; attempt < 3; attempt++) {
-        var current = await ghFile("data/gallery.json", "main"), data = JSON.parse(current.text);
-        var item = initial;
-        if (data.items.some(function(x){return x.id===item.id || x.media===item.media;})) throw new Error("作品編號已被其他上載使用，請重新選擇圖片再試。");
-        var mineNow = data.items.filter(function(x){return x.owner===o && typeof x.ord==="number";});
-        item.ord = mineNow.length ? Math.min.apply(null,mineNow.map(function(x){return x.ord;}))-1 : 1;
-        data.items.push(item);
-        try {
-          await ghPut("data/gallery.json", strToB64(JSON.stringify(data, null, 2) + "\n"), msg, "main", current.sha);
-          return { mode:"main", id:item.id, item:item };
-        } catch (err) { lastError = err; if (err.status !== 409 && err.status !== 422) throw err; }
-      }
-      throw lastError || new Error("Gallery update conflict. Please retry.");
-    } catch (err) {
-      if (uploaded && media) {
-        try { var imageFile = await ghFile(media, "main"); await gh("DELETE", "/repos/" + GH_REPO + "/contents/" + media, { message:"cleanup failed upload " + o, sha:imageFile.sha, branch:"main" }); }
-        catch (cleanupError) { err.message = (err.message || "Upload failed") + "; image cleanup failed: " + media + ". Ask the host to remove it."; }
-      }
-      throw err;
-    }
+    if (!sessionStorage.getItem(SESSION_KEY)) throw new Error("請先使用 GitHub 登入。");
+    if (!me || !((G && G.members) || {})[me]) throw new Error("登入後請重新載入你的會員身份。");
+    var blob = await compressImage(file);
+    var form = new FormData();
+    form.append("image", new File([blob], "musea-upload.jpg", { type: "image/jpeg" }));
+    form.append("prompt", promptText);
+    form.append("model", modelName || "");
+    var result = await apiRequest("/api/upload", { method: "POST", body: form });
+    return { mode: "main", id: result.item.id, item: result.item };
   }
 
   function showPick() {
@@ -1604,16 +1506,11 @@ button:focus-visible,a:focus-visible{
     $("#upFile").click();
   }
   function showForm() {
-    var hasTok = !!lsGet(TOKEN_KEY);
     var h = '<div class="upform"><img id="upPrev" class="upprev" alt="">'
       + '<div class="uplabel">Prompt (required)</div>'
-      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="subject, light, lens, tone, style, 9:16"></textarea>'
-      + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> ';
-    if (!hasTok) {
-      h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
-        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
-        + '<p class="upr" style="margin:8px 0 0">No key? Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>, choose <b>Only select repositories → fung2222/musea-gallery</b>, permission <b>Contents: Read and write</b>. The key stays on your phone.</p>';
-    }
+      + '<textarea id="upPrompt" class="upinput" rows="3" placeholder="Subject, lighting, lens, colours, style, 9:16"></textarea>'
+      + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> '
+      + '<div class="upr">Sign in with GitHub to upload securely. No token is needed.</div>';
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
       + '<button type="button" class="ghost" id="upCancel">Cancel</button></div>'
       + '<div class="ucopied" id="upMsg"></div></div>';
@@ -1624,10 +1521,7 @@ button:focus-visible,a:focus-visible{
     $("#upCancel").onclick = function () { $("#upBody").innerHTML = ""; upFile_ = null; markOpt(""); };
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
-      var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
-      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "Invalid key format (should start with github_pat_ or ghp_)"; return; }
-      if (tk) localStorage.setItem(TOKEN_KEY, tk);
-      if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
+      if (!sessionStorage.getItem(SESSION_KEY)) { openDlg("#tokDlg"); msgEl.textContent = "Sign in with GitHub first, then tap Upload again."; return; }
       var pr = ($("#upPrompt").value || "").trim();
       var modelName = ($("#upModel").value || "").trim();
       if (!pr) { msgEl.textContent = "Prompt is required"; return; }
@@ -1667,7 +1561,7 @@ button:focus-visible,a:focus-visible{
     var f = this.files && this.files[0];
     if (!f) return;
     upFile_ = f;
-    if (!me) { pendingAfterWho = "__pick__"; askWho(); return; }
+    if (!me) { if (apiReady()) { openDlg("#tokDlg"); startOAuth(); } else { pendingAfterWho = "__pick__"; askWho(); } return; }
     showForm();
   };
   function joinIssueUrl() {
@@ -1679,8 +1573,13 @@ button:focus-visible,a:focus-visible{
   };
   $("#apClose").onclick = function () { dlgClose($("#applyDlg")); };
   $("#apGo").onclick = function () {
-    $("#apMsg").textContent = "Opening GitHub. Sign in with your own account if asked, then submit the issue form. The GitHub mobile app is not required.";
-    window.open(joinIssueUrl(), "_blank", "noopener");
+    if (apiReady()) {
+      dlgClose($("#applyDlg"));
+      openDlg("#tokDlg"); startOAuth();
+    } else {
+      $("#apMsg").textContent = "Secure sign-in is not deployed yet; using the legacy GitHub application form for now.";
+      window.open(joinIssueUrl(), "_blank", "noopener");
+    }
   };
   $("#btnJoinAi").onclick = function () {
     $("#joinTxt").textContent = joinText();
@@ -1745,22 +1644,14 @@ button:focus-visible,a:focus-visible{
     if (!file) return;
     var msg = $("#profAvaMsg");
     function say(t) { if (msg) msg.textContent = t; }
-    if (!lsGet(TOKEN_KEY)) { say("Enter a GitHub key first: My profile → Upload work → Advanced"); return; }
-    say("Uploading photo…");
+    if (!sessionStorage.getItem(SESSION_KEY)) { say("Sign in with GitHub, then choose your avatar again."); openDlg("#tokDlg"); return; }
+    say("Uploading avatar securely…");
     try {
-      var bmp = await compressAvatar(file);
-      var b64 = b64FromBuf(await bmp.arrayBuffer());
-      var path = "media/avatar-" + me + "-" + Date.now() + ".jpg";
-      var sha = null;
-      try { var old = await ghFile(path, "main"); sha = old.sha; } catch (e) {}
-      await ghPut(path, b64, "avatar " + me, "main", sha);
-      var r = await saveGalleryEdit(function (d) {
-        if (!d.members) d.members = {};
-        if (!d.members[me]) d.members[me] = {};
-        d.members[me].avatar = path;
-      }, "gallery " + me + ": avatar");
-      if (G && G.members && G.members[me]) G.members[me].avatar = path;
-      paintProfile(); say(r.mode === "pr" ? "Submitted — waiting for host approval." : "Photo updated");
+      var bmp = await compressAvatar(file), form = new FormData();
+      form.append("image", new File([bmp], "musea-avatar.jpg", { type: "image/jpeg" }));
+      var result = await apiRequest("/api/avatar", { method: "POST", body: form });
+      if (G && G.members && G.members[me]) G.members[me].avatar = result.avatar;
+      paintProfile(); renderAll(); say("Avatar updated");
     } catch (e) { say("Failed: " + ((e && e.message) || e)); }
   }
   function compressAvatar(file){
@@ -1795,7 +1686,7 @@ button:focus-visible,a:focus-visible{
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
     paintAvatar();
-    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub key: " + (lsGet(TOKEN_KEY) ? "set · tap to change" : "not set · tap to add");
+    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub sign-in: " + (sessionStorage.getItem(SESSION_KEY) ? "signed in · manage" : "not signed in · tap to sign in");
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
@@ -1804,7 +1695,7 @@ button:focus-visible,a:focus-visible{
       : "Choose who you are first.";
   }
   $("#btnProfile").onclick = function () {
-    if (!me) { askWho(); return; }
+    if (!me) { if (apiReady()) openDlg("#tokDlg"); else askWho(); return; }
     paintProfile(); openDlg("#profDlg");
   };
   $("#profClose").onclick = function () { dlgClose($("#profDlg")); };
@@ -1852,9 +1743,14 @@ button:focus-visible,a:focus-visible{
 
   avaBind();
   $("#profAvaFile").onchange = function () { var f = this.files && this.files[0]; if (f) avaOpen(f); };
-  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { askWho(); return; } openUp(); };
+  $("#profUpload").onclick = function () { dlgClose($("#profDlg")); if (!me) { if (apiReady()) { openDlg("#tokDlg"); startOAuth(); } else askWho(); return; } openUp(); };
   $("#profMine").onclick = function () { dlgClose($("#profDlg")); switchView("mine"); window.scrollTo(0, 0); };
-  $("#profSwitch").onclick = function () { dlgClose($("#profDlg")); askWho(); };
+  $("#profSwitch").onclick = function () {
+    dlgClose($("#profDlg"));
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    setMe("");
+    if (apiReady()) openDlg("#tokDlg"); else askWho();
+  };
   var INSTALL_EVT = null;
   window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); INSTALL_EVT = e; });
   $("#profInstall").onclick = function () {
@@ -1871,16 +1767,15 @@ button:focus-visible,a:focus-visible{
   };
   $("#installClose").onclick = function () { dlgClose($("#installDlg")); };
   $("#profGuide").onclick = function () { dlgClose($("#profDlg")); WL_I = 0; wlShow(); openDlg("#wlDlg"); };
-  $("#profTokBtn").onclick = function () { if (!me) { askWho(); return; } $("#tokIn").value = ""; $("#tokIn").placeholder = (lsGet(TOKEN_KEY) ? "Key saved (leave empty to keep)" : "github_pat_..."); openDlg("#tokDlg"); };
+  $("#profTokBtn").onclick = function () { openDlg("#tokDlg"); };
   $("#tokClose").onclick = function () { dlgClose($("#tokDlg")); };
   $("#tokCancel").onclick = function () { dlgClose($("#tokDlg")); };
-  $("#tokGo").onclick = function () {
-    var v = cleanToken($("#tokIn").value);
-    if (!v) { if (lsGet(TOKEN_KEY)) { dlgClose($("#tokDlg")); return; } toast("Enter a key first"); return; }
-    if (!tokenLooksOk(v)) { toast("Invalid key format (should start with github_pat_ or ghp_)"); return; }
-    localStorage.setItem(TOKEN_KEY, v); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Key saved"); paintProfile();
+  $("#tokGo").onclick = function () { startOAuth(); };
+  $("#tokClear").onclick = function () {
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+    toast("Signed out on this device");
+    dlgClose($("#tokDlg")); paintProfile();
   };
-  $("#tokClear").onclick = function () { localStorage.removeItem(TOKEN_KEY); $("#tokIn").value = ""; dlgClose($("#tokDlg")); toast("Saved key cleared from this device"); paintProfile(); };
   $("#aProfClose").onclick = function () { dlgClose($("#aProfDlg")); };
   $("#aProfGalleryBtn").onclick = function () { dlgClose($("#aProfDlg")); goAuthor(AP_OWNER); };
   $("#hbBtnAuthor").onclick = function () { openDlg("#hbAuthor"); };
@@ -1951,7 +1846,10 @@ button:focus-visible,a:focus-visible{
         .then(function (r) { if (!r.ok) throw new Error("api"); return r.json(); })
         .then(function (j) { return JSON.parse(fromB64(j.content)); });
     }
-    return fromApi().catch(fromPages)
+    var source = apiReady()
+      ? fetch(API_BASE + "/api/gallery", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("gallery api"); return r.json(); })
+      : fromApi().catch(fromPages);
+    return source
       .then(function (data) {
         G = data;
         if (me && !(G.members || {})[me]) me = "";
@@ -1966,7 +1864,12 @@ button:focus-visible,a:focus-visible{
         $("#allEmpty").innerHTML = msg;
       });
   }
-  loadGallery();
+  fetch("data/backend.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : {}; }).then(async function (cfg) {
+    API_BASE = String((cfg && cfg.apiBase) || "").replace(/\/$/, "");
+    if (apiReady() && sessionStorage.getItem(SESSION_KEY)) {
+      try { var who = await apiRequest("/api/me"); setMe(who.owner); } catch (e) { sessionStorage.removeItem(SESSION_KEY); }
+    }
+  }).catch(function () {}).finally(function () { loadGallery(); });
 
   // 重新整理後：停留原本分頁、返到頂部
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
