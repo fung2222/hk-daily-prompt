@@ -17,19 +17,19 @@
 
 1. 網站「規則」頁撳「新使用者？申請加入」，會開啟 GitHub Issue Form。
 2. 朋友只需要用自己的 GitHub 帳號登入並提交；**不需要安裝 GitHub 手機 App**，瀏覽器登入已經可以。表格只提供一個可選的顯示名稱。
-3. 系統直接使用 Issue 作者的 GitHub login 作身份，不接受申請人自行填寫的 login；owner key 由 \`tools/join.py\` 自動產生，並處理長帳號及重複 key。
-4. \`.github/workflows/join.yml\` 在符合標題的 Issue 開啟／重新開啟時自動執行：檢查作者、重複會員、顯示名稱及資料格式；執行 join／guard 回歸測試、Inline JS 檢查及 \`tools/validate.py\`；只新增一筆 \`members\` 記錄，建立 PR 並合併。
-5. **不再需要 \`join\`／\`approved\` label，也不需要主持逐個批准。** 同一 GitHub 帳號重複申請只會收到「已經是會員」通知，不會改名或覆蓋原有資料。
-6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 \`push\`。** 手機直接上載仍需要使用者自己的 Fine-grained token 及 Repository Contents 寫入權限；沒有寫入權限時，AI 可按 fork → PR 流程提交作品。主持如有特別需要，才個別邀請協作者。
+3. 系統直接使用 Issue 作者的 GitHub login 作身份，不接受申請人自行填寫的 login；owner key 由 `tools/join.py` 自動產生，並處理長帳號及重複 key。
+4. `.github/workflows/join.yml` 在符合標題的 Issue 開啟／重新開啟時自動執行：檢查作者、重複會員、顯示名稱及資料格式；執行 join／guard 回歸測試、Inline JS 檢查及 `tools/validate.py`；只新增一筆 `members` 記錄，建立 PR 並合併。
+5. **不再需要 `join`／`approved` label，也不需要主持逐個批准。** 同一 GitHub 帳號重複申請只會收到「已經是會員」通知，不會改名或覆蓋原有資料。
+6. 加入會員不等於取得 Repository 寫入權限。**不會自動邀請任何人做 collaborator，也不會自動授予 `push`。** 手機直接上載仍需要使用者自己的 Fine-grained token 及 Repository Contents 寫入權限；沒有寫入權限時，AI 可按 fork → PR 流程提交作品。主持如有特別需要，才個別邀請協作者。
 7. 申請失敗時 Issue 會保留，系統留言說明原因；不要叫朋友反覆建立大量 Issue。主持應先查看對應 GitHub Actions run。
 
 ## 加入程序安全界線
 
-- \`ISSUE_AUTHOR\` 是唯一身份來源；不使用 Issue body 自行填寫的 GitHub login。
+- `ISSUE_AUTHOR` 是唯一身份來源；不使用 Issue body 自行填寫的 GitHub login。
 - Join workflow 只可新增一個新會員記錄；不可修改既有會員、作品、其他 gallery 欄位或任何其他檔案。
-- \`github-actions[bot]\` 在 \`tools/guard.py\` 不再享有全域信任；只可通過「單一新會員加入」專用檢查。
+- `github-actions[bot]` 在 `tools/guard.py` 不再享有全域信任；只可通過「單一新會員加入」專用檢查。
 - 加入任務完成本地 join tests、guard tests、Inline JS check 及全畫廊 validate 後才建立 PR。
-- \`JOIN_ADMIN_TOKEN\` 不再由加入程序使用；不要重新加入自動 collaborator 邀請功能。
+- `JOIN_ADMIN_TOKEN` 不再由加入程序使用；不要重新加入自動 collaborator 邀請功能。
 
 ## 先搞清楚：邊個可以改咩
 
