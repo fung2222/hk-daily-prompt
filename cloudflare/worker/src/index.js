@@ -114,7 +114,9 @@ async function syncStaticGallery(env) {
   try {
     const res = await fetch(env.STATIC_GALLERY_URL, { cf: { cacheTtl: 60, cacheEverything: true } });
     if (!res.ok) return;
-    const source = await res.json();
+    const raw = await res.text();
+    if (raw.length > 2 * 1024 * 1024) return;
+    const source = JSON.parse(raw);
     if (!source || !Array.isArray(source.items)) return;
     const known = await env.DB.prepare("SELECT owner_key FROM members").all();
     const owners = new Set(known.results.map(x => x.owner_key));
@@ -131,7 +133,7 @@ async function syncStaticGallery(env) {
       inserts.push(env.DB.prepare("INSERT OR IGNORE INTO items(id,owner_key,prompt,model,created_at,sort_order,legacy_media) VALUES(?,?,?,?,?,?,?)")
         .bind(it.id, it.owner, it.prompt.trim(), model, at, ord, it.media));
     }
-    if (inserts.length) await env.DB.batch(inserts);
+    for (let i = 0; i < inserts.length; i += 50) await env.DB.batch(inserts.slice(i, i + 50));
   } catch (e) {
     console.warn("Static gallery sync skipped", e?.message || e);
   }
