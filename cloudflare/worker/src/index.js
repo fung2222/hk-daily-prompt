@@ -238,10 +238,10 @@ export default {
       const member = await requireMember(request, env);
       if (!member) return response(request, env, { error: "請先使用 GitHub 登入。" }, 401);
       if (path === "/api/me" && request.method === "GET") return response(request, env, { owner: member.owner_key, github: member.github_login, name: member.display_name });
-      if (path === "/api/upload" && request.method === "POST") return upload(request, env, member);
-      if (path === "/api/order" && request.method === "POST") return orderItems(request, env, member);
+      if (path === "/api/upload" && request.method === "POST") return withCors(await upload(request, env, member), request, env);
+      if (path === "/api/order" && request.method === "POST") return withCors(await orderItems(request, env, member), request, env);
       const im = path.match(/^\/api\/items\/([A-Za-z0-9_-]+)$/);
-      if (im && (request.method === "PATCH" || request.method === "DELETE")) return itemAction(request, env, member, im[1]);
+      if (im && (request.method === "PATCH" || request.method === "DELETE")) return withCors(await itemAction(request, env, member, im[1]), request, env);
       return response(request, env, { error: "找不到 API 路徑。" }, 404);
     } catch (e) {
       console.error("MUSEA API error", e?.stack || e);
