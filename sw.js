@@ -1,6 +1,6 @@
 // MUSEA 畫廊 service worker：淨係為咗「加到主畫面」可以安裝，同離線時有返回。
 // 網絡優先（network-first）：有網永遠攞最新；斷網先用快取。
-const CACHE = "musea-v43";
+const CACHE = "musea-v44";
 
 self.addEventListener("install", function () {
   self.skipWaiting();
