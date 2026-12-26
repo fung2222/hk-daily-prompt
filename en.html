@@ -1698,7 +1698,7 @@ button:focus-visible,a:focus-visible{
   function paintProfile() {
     $("#profTitle").textContent = me ? (nameOf(me) + "’s profile") : ">My profile<";
     paintAvatar();
-    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub key: " + (lsGet(TOKEN_KEY) ? "set · tap to change" : "not set · tap to add");
+    var tb = $("#profTokBtn"); if (tb) tb.textContent = "GitHub sign-in: " + (sessionStorage.getItem(SESSION_KEY) ? "signed in · manage" : "not signed in · tap to sign in");
     var n = me ? sortedItems().filter(function (it) { return it.owner === me; }).length : 0;
     var a = me ? AUTO[me] : null;
     $("#profInfo").innerHTML = me
