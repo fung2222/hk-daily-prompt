@@ -678,3 +678,10 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - pull_request_target 由 base/main 載入可信任 workflow；只 checkout base SHA，PR head 只 fetch 到 worktree 作資料檢查，絕不執行 PR 提交的 Python／workflow／測試程式。
 - workflow_dispatch 同樣由 main 載入可信任 workflow，專門讓 join workflow 在 GITHUB_TOKEN 建立 PR 後主動觸發驗證。
 - 因此 PR #19 自身未能用尚未合併的 pull_request_target 定義驗證自己；本 PR 的 smoke tests 是較早版本的 unprivileged PR smoke runs，並非 trusted-base 驗收。最新 head 以 PR #19 頁面為準；目前仍未合併。
+
+
+### 19.9 本輪再修正：Join queue 完整分頁及精確 trusted status 配對（2026-12-26）
+- `.github/workflows/join.yml` 不再用 `gh issue list --limit 1000`，因為結果上限可能令較舊申請被遺漏；改用 GitHub Issues REST API `--paginate` 完整掃描所有開啟 issue，再排最舊申請處理。
+- Join workflow 不再以「最新 workflow_dispatch run ID」判斷驗證結果，避免主持同時手動 dispatch 另一個 PR 時，錯誤監察另一個 run。
+- 改為等待該次新建 PR 的唯一 head SHA 上，出現由 `github-actions[bot]` 建立、context 精確等於 `musea/trusted-validate` 的成功 commit status；同時每次輪詢確認 PR 仍然 open、base 仍是 main、head SHA 未變。Failure/error 即停止，不會合併。
+- 此修正已推到 PR #19 分支，commit `ef329876ed8454f5775ff66bbf7b8face6beeddb`。尚未有 main 上的 trusted workflow 實際運行，因此仍未完成驗收；不可以合併／開放朋友使用作為已驗證結論。
