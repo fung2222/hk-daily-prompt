@@ -136,7 +136,8 @@ async function syncStaticGallery(env) {
   }
 }
 async function apiGallery(request, env) {
-  await syncStaticGallery(env);\n  const [ms, its] = await Promise.all([
+  await syncStaticGallery(env);
+  const [ms, its] = await Promise.all([
     env.DB.prepare("SELECT owner_key,display_name,github_login,avatar_key,legacy_avatar FROM members ORDER BY created_at").all(),
     env.DB.prepare("SELECT id,owner_key,prompt,model,created_at,sort_order,legacy_media,object_key FROM items WHERE deleted_at IS NULL ORDER BY sort_order ASC,created_at DESC").all()
   ]);
