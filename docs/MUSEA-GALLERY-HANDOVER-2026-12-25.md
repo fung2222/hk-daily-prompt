@@ -580,6 +580,7 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - **GitHub 手機 App 非必要**：瀏覽器登入 GitHub 已可建立 Issue；如果手機自動跳轉 App，使用者亦可改用瀏覽器開啟 GitHub 網站。
 - **驗收狀態：** 此節記錄為本次分支實作內容。合併前必須查看 PR 的 Validate 結果；合併後再確認 Pages deployment。GitHub Actions 自動測試不等於 Android 真手機實際操作驗收。
 - **PR：** #18（`https://github.com/fung2222/musea-gallery/pull/18`），分支 `improve/self-service-join`。
-- **CI：** PR 最新 head `2de770514914b5048c66baa8d61997b0b5dcca06` 的 Validate workflow 已完成 success；join／guard tests、Inline JS、validate.py 及 guard.py 全部通過。
-- **部署：** PR 合併後再確認 GitHub Pages deployment；Android 真手機加入流程仍待實際操作驗收。
+- **CI：** PR head `2de770514914b5048c66baa8d61997b0b5dcca06` 的 Validate workflow success；合併後 main commit `aaaab864f8e386c69b18c235229ade848ce42612` 的 Validate workflow 亦 success。join／guard tests、Inline JS、validate.py 及 guard.py 全部通過。
+- **GitHub Pages：** deployment run `51895004756` 已 success（2026-12-26）；網站已部署合併版本。
+- **仍待驗收：** Android 真手機完整加入流程未實測；GitHub Issue Form 瀏覽器登入不需要安裝 GitHub 手機 App。
 
