@@ -10,6 +10,8 @@
 
 - 2026-12-26 頭像上載加裁切彈窗：選圖後可拖動移位＋滑桿縮放（1–3×），圓形預覽，儲存後照舊 256×256 圓頭像；中英同步；sw musea-v36。
 
+- 2026-12-26 join workflow 加 `autolabel` job：手機 GitHub app 開「申請加入」issue 會丟失 `labels=join` → 依標題自動補返 join label 並留言提示等 `approved`。
+
 ## 2026-12-25 — Repo rename 後續安全修正
 - 英文版 GitHub API 錯誤提示與中文版同步，對 401／403／404／409／422 顯示可操作訊息，保留狀態碼供程式判斷。
 - Service Worker 啟用時只清理名稱以 `musea-` 開頭的舊快取，避免刪除同一個 `github.io` origin 下其他 GitHub Pages 專案的 Cache Storage。

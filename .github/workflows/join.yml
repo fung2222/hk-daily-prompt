@@ -30,6 +30,22 @@ jobs:
         run: |
           gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "⏳ 收到申請！等主持喺呢條 issue 加 \`approved\` label 就會自動幫你加入（唔使你撳嘢）。"
 
+  autolabel:
+    # 手機 GitHub app 開 issue 有時會丟失 URL 的 labels=join → 依標題自動補返 join label
+    if: |
+      github.event.action == 'opened'
+      && !contains(github.event.issue.labels.*.name, 'join')
+      && startsWith(github.event.issue.title, '申請加入')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 補 join label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          N: ${{ github.event.issue.number }}
+        run: |
+          gh issue edit "$N" -R "${GITHUB_REPOSITORY}" --add-label join
+          gh issue comment "$N" -R "${GITHUB_REPOSITORY}" --body "⏳ 已自動加上 \`join\` label（手機 app 開 issue 時標籤會失）。等主持加 \`approved\` 就會自動加入。"
+
   join:
     if: |
       github.event.issue.state == 'open'

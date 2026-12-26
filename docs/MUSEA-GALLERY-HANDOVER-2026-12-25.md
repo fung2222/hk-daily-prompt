@@ -559,3 +559,8 @@ The successful GitHub Actions runs above confirm CI and Pages deployment for the
 - `#profAvaFile.onchange` → `avaOpen(file)`；儲存時 canvas → JPEG → 舊 `saveAvatar()` 流程（256×256、GitHub 上載不變）。
 - 測試（390×844 headless）：DataTransfer 選檔 → 彈窗開、canvas 220px、拖動＋縮放 value 2 運作、取消關閉、無 JS error。
 - 未驗：真手機上載一次（需 token）。
+
+### 18.12 手機 app 開申請 issue 冇 label（2026-12-26）
+- 個案：#15（Nyckccs／nyck／Nyck）由手機 GitHub app 開，無 `join` label → workflow 未觸發；朋友自己關咗 issue。
+- 修正：`.github/workflows/join.yml` 加 `autolabel` job（action=opened、標題以「申請加入」開頭、無 join label → `gh issue edit --add-label join` ＋留言）。
+- 未解：#15 已 closed，要主持重新開返＋加 `join`＋`approved` 才會加入。
