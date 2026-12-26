@@ -638,7 +638,7 @@ button:focus-visible,a:focus-visible{
 <dialog id="tokDlg">
   <div class="dscroll">
     <div class="utitle">GitHub key</div>
-    <p class="upr">Needed to edit prompts, change your photo, move to top, drag-reorder and upload directly. Stored only on your phone. Fine-grained token: only fung2222/musea-gallery, Contents: Read and write.</p>
+    <p class="upr">Only github_pat_ Fine-grained Tokens are accepted. A token limits authorization scope; it does not grant an ordinary member repository write access. The secure server-side upload gateway is not enabled yet. The token is stored in localStorage, which is not encrypted storage: same-origin malicious JavaScript or browser extensions may read it. Do not save it on shared/public devices; clear it after use.</p>
     <div class="uplabel">Paste key</div>
     <input id="tokIn" class="upinput" type="password" autocomplete="off" placeholder="github_pat_...">
     <div class="vrow" style="margin-top:14px"><button type="button" id="tokGo">Save key</button><button type="button" class="ghost" id="tokClear">Clear saved key</button><button type="button" class="ghost" id="tokCancel">Cancel</button></div>
@@ -1213,7 +1213,7 @@ button:focus-visible,a:focus-visible{
 
   /* ---- 自己的相：改提示詞／刪除／搬位（要 GitHub 鑰匙） ---- */
   function cleanToken(v) { return String(v || "").replace(/\s+/g, ""); }
-  function tokenLooksOk(t) { return /^(github_pat_|ghp_|gho_|ghu_|ghs_|ghr_)/.test(t) && t.length >= 20; }
+  function tokenLooksOk(t) { return /^github_pat_/.test(t) && t.length >= 20; }
   function needToken() {
     if (lsGet(TOKEN_KEY)) return true;
     if ($("#tokDlg")) { if ($("#tokIn")) $("#tokIn").value = ""; try { dlgClose($("#viewer")); } catch (e) {} openDlg("#tokDlg"); return false; }
@@ -1501,7 +1501,7 @@ button:focus-visible,a:focus-visible{
       var raw = (j && j.message) || ("HTTP " + res.status);
       var msg = raw;
       if (res.status === 401) msg = "The GitHub key is invalid or expired. Please enter it again.";
-      else if (res.status === 403) msg = "The key lacks permission or the GitHub rate limit was reached. Check that this token has Contents: Read and write access to this repository. (" + raw + ")";
+      else if (res.status === 403) msg = "This account may not have repository write access. A Fine-grained token cannot elevate your GitHub account permissions, and main is protected by PR rules. Ordinary members should not keep creating tokens or share them with an AI. (" + raw + ")";
       else if (res.status === 404) msg = "Resource not found. Check that the key is authorized for fung2222/musea-gallery. (" + raw + ")";
       else if (res.status === 409 || res.status === 422) msg = "A data conflict occurred. Please retry. (" + raw + ")";
       var err = new Error(msg);
@@ -1611,7 +1611,7 @@ button:focus-visible,a:focus-visible{
       + '<div class="uplabel">AI model (optional)</div><input id="upModel" class="upinput" type="text" maxlength="40" placeholder="e.g. ChatGPT, Gemini, Grok"> ';
     if (!hasTok) {
       h += '<div class="uplabel">GitHub key (stored on this device only)</div>'
-        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="ghp_… or github_pat_…">'
+        + '<input id="upToken" class="upinput" type="password" autocomplete="off" placeholder="github_pat_…">'
         + '<p class="upr" style="margin:8px 0 0">No key? Go to <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub Fine-grained tokens</a>, choose <b>Only select repositories → fung2222/musea-gallery</b>, permission <b>Contents: Read and write</b>. The key stays on your phone.</p>';
     }
     h += '<div class="vrow" style="margin-top:16px"><button type="button" id="upGo">Upload</button>'
@@ -1625,7 +1625,7 @@ button:focus-visible,a:focus-visible{
     $("#upGo").onclick = async function () {
       var msgEl = $("#upMsg"), btn = this;
       var tk = cleanToken($("#upToken") ? $("#upToken").value : "");
-      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "Invalid key format (should start with github_pat_ or ghp_)"; return; }
+      if (tk && !tokenLooksOk(tk)) { msgEl.textContent = "Invalid key format (only github_pat_ Fine-grained Tokens are accepted)"; return; }
       if (tk) localStorage.setItem(TOKEN_KEY, tk);
       if (!localStorage.getItem(TOKEN_KEY)) { msgEl.textContent = "Enter a GitHub key first"; return; }
       var pr = ($("#upPrompt").value || "").trim();
