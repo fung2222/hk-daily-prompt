@@ -142,8 +142,8 @@ jobs:
 
           RUN_ID=""
           for attempt in {1..30}; do
-            RUN_ID=$(gh run list --workflow validate.yml --event workflow_dispatch --branch main --limit 20 --json databaseId \
-              --jq --argjson before "$BEFORE_RUN_ID" '[.[] | select(.databaseId > $before)] | sort_by(.databaseId) | last | .databaseId // empty')
+            RUNS_JSON=$(gh run list --workflow validate.yml --event workflow_dispatch --branch main --limit 20 --json databaseId)
+            RUN_ID=$(jq -r --argjson before "$BEFORE_RUN_ID" '[.[] | select(.databaseId > $before)] | sort_by(.databaseId) | last | .databaseId // empty' <<< "$RUNS_JSON")
             if [[ -n "$RUN_ID" ]]; then break; fi
             sleep 2
           done
