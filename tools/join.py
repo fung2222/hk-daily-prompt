@@ -43,7 +43,8 @@ def pick(sec, *names):
 
 
 def clean_display_name(value):
-    value = re.sub(r"[\x00-\x1f\x7f<>&\"'\x60\\]", "", str(value or ""))
+    value = re.sub(r"[\\r\\n\\t]+", " ", str(value or ""))
+    value = re.sub(r"[\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f<>&\\"'\\x60\\\\]", "", value)
     return " ".join(value.split())[:20]
 
 
