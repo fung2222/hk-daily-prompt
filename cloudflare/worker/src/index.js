@@ -65,6 +65,12 @@ function ownerSlug(login) {
 async function identifyMember(db, user) {
   const found = await db.prepare("SELECT owner_key, display_name, github_login FROM members WHERE github_id=?").bind(String(user.id)).first();
   if (found) return found;
+  // Match seeded legacy members by login once, then bind the immutable numeric GitHub ID.
+  const legacy = await db.prepare("SELECT owner_key, display_name, github_login FROM members WHERE lower(github_login)=lower(?)").bind(user.login).first();
+  if (legacy) {
+    await db.prepare("UPDATE members SET github_id=? WHERE owner_key=?").bind(String(user.id), legacy.owner_key).run();
+    return legacy;
+  }
   const base = ownerSlug(user.login);
   let owner = base, suffix = 2;
   while (await db.prepare("SELECT owner_key FROM members WHERE owner_key=?").bind(owner).first()) {
