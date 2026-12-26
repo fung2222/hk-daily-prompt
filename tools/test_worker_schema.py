@@ -10,6 +10,7 @@ MIGRATIONS = ROOT / "cloudflare" / "worker" / "migrations"
 class WorkerSchemaTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
+        self.db.execute("PRAGMA foreign_keys=ON")
         self.db.executescript((MIGRATIONS / "0001_init.sql").read_text(encoding="utf-8"))
         self.db.executescript((MIGRATIONS / "0002_seed_gallery.sql").read_text(encoding="utf-8"))
 
