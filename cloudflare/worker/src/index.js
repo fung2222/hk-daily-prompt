@@ -17,6 +17,11 @@ function cors(request, env) {
   return { "access-control-allow-origin": origin, "access-control-allow-methods": "GET,POST,PATCH,DELETE,OPTIONS", "access-control-allow-headers": "Authorization,Content-Type", "access-control-max-age": "86400", "vary": "Origin" };
 }
 function response(request, env, data, status = 200, headers = {}) { return json(data, status, { ...cors(request, env), ...headers }); }
+function withCors(res, request, env) {
+  const h = new Headers(res.headers);
+  for (const [k, v] of Object.entries(cors(request, env))) h.set(k, v);
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
+}
 function randomHex(bytes = 24) {
   const b = crypto.getRandomValues(new Uint8Array(bytes));
   return [...b].map(x => x.toString(16).padStart(2, "0")).join("");
@@ -27,7 +32,8 @@ function b64url(bytes) {
   return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 function fromB64url(s) {
-  const padded = s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4);
+  const normalized = s.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
   return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
 }
 async function hmacKey(env) {
@@ -126,11 +132,17 @@ async function authStart(request, env) {
   u.searchParams.set("redirect_uri", callback);
   u.searchParams.set("scope", "read:user");
   u.searchParams.set("state", state);
-  return Response.redirect(u.toString(), 302);
+  const headers = new Headers({ location: u.toString() });
+  headers.append("set-cookie", "musea_oauth_state=" + state + "; HttpOnly; Secure; SameSite=Lax; Path=/auth/callback; Max-Age=600");
+  return new Response(null, { status: 302, headers });
 }
 async function authCallback(request, env) {
   const u = new URL(request.url), state = u.searchParams.get("state"), code = u.searchParams.get("code");
-  if (!state || !code || !(await env.OAUTH_KV.get("oauth:" + state))) return new Response("登入驗證失敗，請返回網站重試。", { status: 400 });
+  const cookie = request.headers.get("Cookie") || "";
+  const cookieState = (cookie.match(/(?:^|;\\s*)musea_oauth_state=([a-f0-9]+)/) || [])[1] || "";
+  const stateValid = state && cookieState && state === cookieState && await env.OAUTH_KV.get("oauth:" + state);
+  const clearState = "musea_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/auth/callback; Max-Age=0";
+  if (!stateValid || !code) return new Response("登入驗證失敗，請返回網站重試。", { status: 400, headers: { "set-cookie": clearState } });
   await env.OAUTH_KV.delete("oauth:" + state);
   const callback = new URL("/auth/callback", request.url).toString();
   const tr = await fetch("https://github.com/login/oauth/access_token", {
@@ -141,10 +153,21 @@ async function authCallback(request, env) {
   if (!tr.ok || !td.access_token) return new Response("GitHub 登入失敗，請返回網站重試。", { status: 401 });
   const ur = await fetch("https://api.github.com/user", { headers: { authorization: "Bearer " + td.access_token, accept: "application/vnd.github+json", "user-agent": "MUSEA-Gallery" } });
   const user = await ur.json();
-  if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401 });
+  if (!ur.ok || !user.id || !user.login) return new Response("無法確認 GitHub 身份。", { status: 401, headers: { "set-cookie": clearState } });
+  // Revoke the short-lived OAuth access token immediately after identity lookup.
+  try {
+    const basic = btoa(env.GITHUB_CLIENT_ID + ":" + env.GITHUB_CLIENT_SECRET);
+    await fetch("https://api.github.com/applications/" + env.GITHUB_CLIENT_ID + "/grant", {
+      method: "DELETE", headers: { authorization: "Basic " + basic, accept: "application/vnd.github+json", "content-type": "application/json", "user-agent": "MUSEA-Gallery" },
+      body: JSON.stringify({ access_token: td.access_token })
+    });
+  } catch (e) { console.warn("OAuth token revocation failed", e); }
   const member = await identifyMember(env.DB, user), now = Math.floor(Date.now() / 1000);
   const token = await signSession({ githubId: String(user.id), owner: member.owner_key, login: user.login, iat: now, exp: now + SESSION_SECONDS }, env);
-  return htmlCallback(token);
+  const page = htmlCallback(token);
+  const headers = new Headers(page.headers);
+  headers.append("set-cookie", clearState);
+  return new Response(page.body, { status: page.status, headers });
 }
 async function upload(request, env, member) {
   const form = await request.formData(), file = form.get("image");
