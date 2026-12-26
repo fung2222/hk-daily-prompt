@@ -1,3 +1,8 @@
+## 2026-12-26 — Validate token boundary
+
+- 移除 privileged Validate workflow 的 pull_request trigger；保留 pull_request_target 與 workflow_dispatch，避免 PR 修改 merge-ref workflow 後接觸 statuses:write token。
+- PR #19 仍屬 bootstrap PR，不能用未合併的 trusted workflow 自我驗收；此前 smoke runs 不等於 trusted-base 驗收。
+
 ## 2026-12-26 — PR #19 smoke validation
 
 - PR #19 的 pull_request smoke runs 51897555306、51897625592、51897654929 completed / success：Join + Guard tests、inline JS syntax、gallery validation（2 members／17 items）及 Guard 全部通過。
